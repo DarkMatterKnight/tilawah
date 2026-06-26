@@ -1,15 +1,19 @@
 import type { Reciter, Moshaf, Surah } from '@/types'
-import { SURAHS } from '@/data/surahs'
+import { SURAHS, getSurah } from '@/data/surahs'
+import type { FamousRecitation } from '@/data/famousRecitations'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
 import { usePlayerStore } from '@/store/playerStore'
 
-/** Surahs a reciter actually has available (per the chosen moshaf). */
+/**
+ * Surahs a reciter actually hosts (per the chosen moshaf). We intentionally do
+ * NOT fall back to all 114 when the list is sparse — queueing surahs the
+ * reciter doesn't host is exactly what caused "couldn't load" on next().
+ */
 export function availableSurahs(reciter: Reciter, moshaf?: Moshaf): Surah[] {
   const m = moshaf ?? defaultMoshaf(reciter)
   if (!m) return []
   const set = new Set(m.surahList)
-  const list = SURAHS.filter((s) => set.has(s.number))
-  return list.length > 0 ? list : SURAHS
+  return SURAHS.filter((s) => set.has(s.number))
 }
 
 /**
@@ -30,4 +34,23 @@ export function playReciter(reciter: Reciter, opts?: { shuffle?: boolean; moshaf
     usePlayerStore.getState().toggleShuffle()
   }
   usePlayerStore.getState().play(queue[0], reciter, { queue, moshaf: opts?.moshaf })
+}
+
+/** Play a curated famous recitation via its direct audio URL. */
+export function playFamous(entry: FamousRecitation) {
+  const surah = getSurah(entry.surahNumber)
+  if (!surah) return
+  const reciter: Reciter = {
+    id: -Math.abs(hashId(entry.id)),
+    name: entry.reciterName,
+    arabicName: entry.reciterArabic,
+    moshaf: [],
+  }
+  usePlayerStore.getState().play(surah, reciter, { audioUrl: entry.audioUrl, queue: [surah] })
+}
+
+function hashId(s: string): number {
+  let h = 0
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0
+  return h || 1
 }

@@ -6,6 +6,7 @@ import { SURAHS } from '@/data/surahs'
 import { SurahCard } from '@/components/cards/SurahCard'
 import { ReciterCard } from '@/components/cards/ReciterCard'
 import { Section } from '@/components/ui/Section'
+import { useT } from '@/i18n'
 
 function useDebounced<T>(value: T, delay = 300): T {
   const [v, setV] = useState(value)
@@ -21,6 +22,7 @@ export default function Search() {
   const [query, setQuery] = useState(params.get('q') ?? '')
   const debounced = useDebounced(query, 300)
   const { reciters } = useReciters()
+  const t = useT()
 
   useEffect(() => {
     setParams(debounced ? { q: debounced } : {}, { replace: true })
@@ -46,7 +48,7 @@ export default function Search() {
 
   return (
     <div className="px-4 py-6 sm:px-8">
-      <h1 className="text-2xl font-bold text-text-primary">Search</h1>
+      <h1 className="text-2xl font-bold text-text-primary">{t('search.title')}</h1>
 
       <div className="mt-4 flex items-center gap-3 rounded-pill border border-border-default bg-bg-surface px-4">
         <SearchIcon size={18} className="text-text-muted" />
@@ -54,24 +56,24 @@ export default function Search() {
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search surahs and reciters…"
+          placeholder={t('search.placeholder')}
           className="h-12 flex-1 bg-transparent text-base text-text-primary placeholder:text-text-muted focus:outline-none"
-          aria-label="Search"
+          aria-label={t('search.title')}
         />
       </div>
 
       {!q && (
         <p className="mt-12 text-center text-sm text-text-muted">
-          Search across all 114 surahs and {reciters.length || '150+'} reciters.
+          {t('search.hint', { n: reciters.length || '150+' })}
         </p>
       )}
 
       {q && surahResults.length === 0 && reciterResults.length === 0 && (
-        <p className="mt-12 text-center text-sm text-text-muted">No results for “{debounced.trim()}”.</p>
+        <p className="mt-12 text-center text-sm text-text-muted">{t('search.noResults', { q: debounced.trim() })}</p>
       )}
 
       {reciterResults.length > 0 && (
-        <Section title={`Reciters · ${reciterResults.length}`}>
+        <Section title={`${t('search.reciters')} · ${reciterResults.length}`}>
           <div className="grid grid-cols-2 justify-items-center gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {reciterResults.slice(0, 18).map((r) => (
               <ReciterCard key={r.id} name={r.name} reciter={r} />
@@ -81,7 +83,7 @@ export default function Search() {
       )}
 
       {surahResults.length > 0 && (
-        <Section title={`Surahs · ${surahResults.length}`}>
+        <Section title={`${t('search.surahs')} · ${surahResults.length}`}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {surahResults.map((s) => (
               <SurahCard key={s.number} surah={s} />

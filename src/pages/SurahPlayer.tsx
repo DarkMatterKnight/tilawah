@@ -11,7 +11,7 @@ import { usePlayerStore } from '@/store/playerStore'
 import { useSettingsStore, type TextView } from '@/store/settingsStore'
 import { playSurahWithReciter } from '@/lib/playback'
 import { everyayahFolderForReciter } from '@/lib/api/everyayah'
-import { GeometricAvatar } from '@/components/quran/GeometricAvatar'
+import { ReciterAvatar } from '@/components/quran/ReciterAvatar'
 import { SurahArtwork } from '@/components/quran/SurahArtwork'
 import { BismillahHeader } from '@/components/quran/BismillahHeader'
 import { AyahBlock } from '@/components/quran/AyahBlock'
@@ -23,13 +23,15 @@ import { ShareButton } from '@/components/ui/ShareButton'
 import { AyahSkeleton } from '@/components/ui/Skeleton'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
 import { toArabicIndic } from '@/lib/arabic'
+import { useSeo } from '@/lib/seo'
+import { useT, type TranslationKey } from '@/i18n'
 import { cn } from '@/lib/cn'
 import type { Reciter } from '@/types'
 
-const TEXT_VIEWS: { value: TextView; label: string }[] = [
-  { value: 'arabic', label: 'Arabic' },
-  { value: 'both', label: 'Both' },
-  { value: 'translation', label: 'Translation' },
+const TEXT_VIEWS: { value: TextView; labelKey: TranslationKey }[] = [
+  { value: 'arabic', labelKey: 'player.arabic' },
+  { value: 'both', labelKey: 'player.both' },
+  { value: 'translation', labelKey: 'player.translation' },
 ]
 
 export default function SurahPlayer() {
@@ -46,6 +48,7 @@ export default function SurahPlayer() {
   const isPlaying = usePlayerStore((s) => s.isPlaying)
   const playbackMode = usePlayerStore((s) => s.playbackMode)
   const currentAyah = usePlayerStore((s) => s.currentAyah)
+  const ayahTimings = usePlayerStore((s) => s.ayahTimings)
   const togglePlay = usePlayerStore((s) => s.togglePlay)
   const next = usePlayerStore((s) => s.next)
   const prev = usePlayerStore((s) => s.prev)
@@ -58,6 +61,27 @@ export default function SurahPlayer() {
   const fontScale = useSettingsStore((s) => s.arabicFontScale)
   const setFontScale = useSettingsStore((s) => s.setArabicFontScale)
   const tajweed = useSettingsStore((s) => s.tajweed)
+  const t = useT()
+
+  useSeo({
+    path: `/surah/${surahNumber}`,
+    title: surah ? `Surah ${surah.nameTransliteration} (${surah.nameArabic})` : undefined,
+    description: surah
+      ? `Listen to Surah ${surah.nameTransliteration} — ${surah.nameEnglish}, ${surah.ayahCount} verses. Recited Quran with synchronized Arabic text and English translation.`
+      : undefined,
+    jsonLd: surah
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'CreativeWork',
+          name: `Surah ${surah.nameTransliteration}`,
+          alternateName: surah.nameArabic,
+          inLanguage: 'ar',
+          about: 'The Holy Quran',
+          position: surah.number,
+          isPartOf: { '@type': 'Book', name: 'The Holy Quran' },
+        }
+      : undefined,
+  })
 
   // reciter selection for this page
   const [selectedReciter, setSelectedReciter] = useState<Reciter | null>(null)
@@ -72,7 +96,9 @@ export default function SurahPlayer() {
   const verseAvailable = selectedReciter ? !!everyayahFolderForReciter(selectedReciter.name) : false
 
   const [localAyah, setLocalAyah] = useState(1)
-  const activeAyah = isCurrent && playbackMode === 'ayah' ? currentAyah : localAyah
+  // Highlight follows the audio when in verse mode OR when timing data exists.
+  const synced = isCurrent && (playbackMode === 'ayah' || !!ayahTimings)
+  const activeAyah = synced ? currentAyah : localAyah
 
   const handlePlay = () => {
     if (isCurrent) togglePlay()
@@ -81,7 +107,7 @@ export default function SurahPlayer() {
 
   const onAyahClick = (n: number) => {
     setLocalAyah(n)
-    if (isCurrent && playbackMode === 'ayah') goToAyah(n)
+    if (isCurrent) goToAyah(n) // seeks (timed surah mode) or loads the ayah (verse mode)
   }
 
   // ── virtualized ayah list, scrolling against the app's main element ──
@@ -117,15 +143,15 @@ export default function SurahPlayer() {
     rowVirtualizer.measure()
   }, [textView, fontScale, tajweed, rowVirtualizer])
 
-  // auto-scroll active ayah into view in verse mode
+  // auto-scroll the active ayah into view whenever playback drives the highlight
   useEffect(() => {
-    if (isCurrent && playbackMode === 'ayah' && ayahs.length > 0) {
+    if (synced && ayahs.length > 0) {
       rowVirtualizer.scrollToIndex(Math.max(0, activeAyah - 1), { align: 'center', behavior: 'smooth' })
     }
-  }, [activeAyah, isCurrent, playbackMode, ayahs.length, rowVirtualizer])
+  }, [activeAyah, synced, ayahs.length, rowVirtualizer])
 
   if (!surah) {
-    return <p className="px-8 py-24 text-center text-text-muted">Surah not found.</p>
+    return <p className="px-8 py-24 text-center text-text-muted">{t('player.surahNotFound')}</p>
   }
 
   const moshaf = selectedReciter ? defaultMoshaf(selectedReciter) : undefined
@@ -134,13 +160,13 @@ export default function SurahPlayer() {
   const reciterPicker = selectedReciter && (
     <div className="flex items-center gap-2">
       <Link to={`/reciter/${selectedReciter.id}`} className="shrink-0">
-        <GeometricAvatar seed={selectedReciter.name} size={36} showInitials={false} />
+        <ReciterAvatar name={selectedReciter.name} size={36} />
       </Link>
       <select
         value={selectedReciter.id}
         onChange={(e) => setSelectedReciter(reciters.find((r) => r.id === Number(e.target.value)) ?? null)}
         className="max-w-[200px] rounded-pill border border-border-default bg-bg-surface/70 px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
-        aria-label="Choose reciter"
+        aria-label={t('player.chooseReciter')}
       >
         {reciters.map((r) => (
           <option key={r.id} value={r.id}>
@@ -172,7 +198,7 @@ export default function SurahPlayer() {
           <button
             onClick={handlePlay}
             aria-label={playing ? 'Pause' : 'Play'}
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-bg-base shadow-glow-green active:scale-95"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-on-accent shadow-glow-green active:scale-95"
           >
             {playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} className="ml-0.5" fill="currentColor" />}
           </button>
@@ -192,7 +218,7 @@ export default function SurahPlayer() {
                   isCurrent && playbackMode === 'ayah' ? 'border-primary text-primary' : 'border-border-default text-text-secondary',
                 )}
               >
-                <AudioLines size={15} /> Verse
+                <AudioLines size={15} /> {t('player.verse')}
               </button>
             )}
             {selectedReciter && moshaf && <DownloadButton surah={surah} reciter={selectedReciter} moshaf={moshaf} size={17} />}
@@ -225,7 +251,7 @@ export default function SurahPlayer() {
             <button
               onClick={handlePlay}
               aria-label={playing ? 'Pause' : 'Play'}
-              className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-bg-base transition-transform hover:scale-105 hover:bg-primary-dim"
+              className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-on-accent transition-transform hover:scale-105 hover:bg-primary-dim"
             >
               {playing ? <Pause size={28} fill="currentColor" /> : <Play size={28} className="ml-1" fill="currentColor" />}
             </button>
@@ -246,7 +272,7 @@ export default function SurahPlayer() {
                 )}
                 title={isCurrent ? 'Toggle verse-by-verse' : 'Play this surah first'}
               >
-                <AudioLines size={15} /> Verse mode
+                <AudioLines size={15} /> {t('player.verseMode')}
               </button>
             )}
             {selectedReciter && moshaf && <DownloadButton surah={surah} reciter={selectedReciter} moshaf={moshaf} />}
@@ -265,10 +291,10 @@ export default function SurahPlayer() {
                 onClick={() => setTextView(v.value)}
                 className={cn(
                   'rounded-pill px-3 py-1.5 text-xs font-medium transition-colors',
-                  textView === v.value ? 'bg-primary text-bg-base' : 'text-text-secondary hover:text-text-primary',
+                  textView === v.value ? 'bg-primary text-on-accent' : 'text-text-secondary hover:text-text-primary',
                 )}
               >
-                {v.label}
+                {t(v.labelKey)}
               </button>
             ))}
           </div>
@@ -300,9 +326,9 @@ export default function SurahPlayer() {
 
           {error && (
             <div className="flex flex-col items-center gap-3 py-16 text-center">
-              <p className="text-sm text-text-secondary">Couldn't load the text for this surah.</p>
-              <button onClick={retry} className="rounded-pill bg-primary px-5 py-2 text-sm font-semibold text-bg-base">
-                Try again
+              <p className="text-sm text-text-secondary">{t('player.textError')}</p>
+              <button onClick={retry} className="rounded-pill bg-primary px-5 py-2 text-sm font-semibold text-on-accent">
+                {t('common.tryAgain')}
               </button>
             </div>
           )}

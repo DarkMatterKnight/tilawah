@@ -9,6 +9,53 @@
       name="description"
       content="Sama (سماع) — listen to the Holy Quran from 150+ reciters, all 114 surahs, with synchronized Arabic text and translation. Free and open source."
     />
+    <meta
+      name="keywords"
+      content="Quran, Holy Quran, Quran audio, Quran recitation, listen Quran, Quran online, مصحف, القرآن الكريم, تلاوات, قرآن, surah, reciters, Quran mp3, Quran with translation"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Sama" />
+    <link rel="canonical" href="https://quran.4ys.org/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sama · سماع" />
+    <meta property="og:title" content="Sama · سماع — Listen to the Holy Quran" />
+    <meta
+      property="og:description"
+      content="Listen to the Holy Quran from 150+ reciters, all 114 surahs, with synchronized Arabic text and translation. Free, no account."
+    />
+    <meta property="og:url" content="https://quran.4ys.org/" />
+    <meta property="og:image" content="https://quran.4ys.org/og.png" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sama · سماع — Listen to the Holy Quran" />
+    <meta
+      name="twitter:description"
+      content="150+ reciters · all 114 surahs · synchronized Arabic text + translation. Free and open source."
+    />
+    <meta name="twitter:image" content="https://quran.4ys.org/og.png" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Sama",
+        "alternateName": "سماع",
+        "url": "https://quran.4ys.org/",
+        "description": "Listen to the Holy Quran from 150+ reciters, all 114 surahs, with synchronized Arabic text and translation.",
+        "inLanguage": ["en", "ar"],
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://quran.4ys.org/search?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
 
     <!-- iOS / installable PWA -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17,6 +64,27 @@
     <meta name="apple-mobile-web-app-title" content="Sama" />
     <link rel="apple-touch-icon" href="/icon-192.svg" />
     <link rel="mask-icon" href="/favicon.svg" color="#1DB88A" />
+
+    <!-- Apply persisted theme/lang before paint to avoid a flash -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('sama:settings')
+          var s = raw ? JSON.parse(raw).state || {} : {}
+          var mode = s.themeMode || 'system'
+          var dark = s.darkTheme || 'midnight'
+          var accent = s.accent || 'emerald'
+          var lang = s.language || 'en'
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+          var theme = mode === 'light' ? 'light' : mode === 'dark' ? dark : prefersDark ? dark : 'light'
+          var r = document.documentElement
+          r.dataset.theme = theme
+          r.dataset.accent = accent
+          r.lang = lang
+          r.dir = lang === 'ar' ? 'rtl' : 'ltr'
+        } catch (e) {}
+      })()
+    </script>
 
     <title>Sama · سماع — Listen to the Holy Quran</title>
 

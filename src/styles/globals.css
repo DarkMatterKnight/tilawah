@@ -3,8 +3,113 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  /* ── Design tokens as RGB triplets, swapped per theme ── */
+  :root,
+  [data-theme='midnight'] {
     color-scheme: dark;
+    --c-bg-base: 18 19 23;
+    --c-bg-surface: 26 28 34;
+    --c-bg-elevated: 36 38 47;
+    --c-bg-overlay: 44 47 58;
+    --c-text-primary: 242 239 234;
+    --c-text-secondary: 173 169 162;
+    --c-text-muted: 110 106 100;
+    --c-text-arabic: 239 234 225;
+    --c-border-subtle: 35 37 45;
+    --c-border: 48 51 61;
+    --c-border-strong: 68 72 86;
+    --c-gold: 201 168 76;
+    --c-gold-light: 228 199 107;
+    --c-gold-muted: 122 98 48;
+    --c-on-accent: 12 14 18;
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    --shadow-card-hover: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgb(var(--c-primary) / 0.15);
+    --shadow-player: 0 -4px 40px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Cooler neutral dark */
+  [data-theme='charcoal'] {
+    color-scheme: dark;
+    --c-bg-base: 21 22 26;
+    --c-bg-surface: 29 31 37;
+    --c-bg-elevated: 40 43 51;
+    --c-bg-overlay: 50 53 63;
+    --c-text-primary: 237 238 242;
+    --c-text-secondary: 165 168 176;
+    --c-text-muted: 104 107 115;
+    --c-text-arabic: 235 236 240;
+    --c-border-subtle: 38 40 48;
+    --c-border: 52 55 65;
+    --c-border-strong: 72 76 88;
+  }
+
+  /* Warm sepia dark */
+  [data-theme='warm'] {
+    color-scheme: dark;
+    --c-bg-base: 22 19 15;
+    --c-bg-surface: 30 26 20;
+    --c-bg-elevated: 42 36 27;
+    --c-bg-overlay: 52 45 34;
+    --c-text-primary: 244 238 230;
+    --c-text-secondary: 184 174 159;
+    --c-text-muted: 124 114 98;
+    --c-text-arabic: 242 235 224;
+    --c-border-subtle: 40 34 26;
+    --c-border: 56 48 37;
+    --c-border-strong: 78 67 51;
+    --c-gold: 210 176 90;
+    --c-gold-light: 232 203 120;
+    --c-gold-muted: 130 104 52;
+  }
+
+  /* Full light / day theme */
+  [data-theme='light'] {
+    color-scheme: light;
+    --c-bg-base: 247 245 241;
+    --c-bg-surface: 255 255 255;
+    --c-bg-elevated: 240 237 231;
+    --c-bg-overlay: 255 255 255;
+    --c-text-primary: 26 24 21;
+    --c-text-secondary: 92 87 79;
+    --c-text-muted: 144 138 128;
+    --c-text-arabic: 26 24 21;
+    --c-border-subtle: 231 227 220;
+    --c-border: 216 211 201;
+    --c-border-strong: 194 187 174;
+    --c-gold: 154 124 38;
+    --c-gold-light: 183 150 60;
+    --c-gold-muted: 124 100 40;
+    --c-on-accent: 255 255 255;
+    --shadow-card: 0 1px 2px rgba(20, 18, 14, 0.06), 0 0 0 1px rgba(20, 18, 14, 0.05);
+    --shadow-card-hover: 0 8px 24px rgba(20, 18, 14, 0.1), 0 0 0 1px rgb(var(--c-primary) / 0.25);
+    --shadow-player: 0 -4px 30px rgba(20, 18, 14, 0.1);
+  }
+
+  /* ── Accent (overrides primary regardless of theme) ── */
+  :root,
+  [data-accent='emerald'] {
+    --c-primary: 29 184 138;
+    --c-primary-dim: 21 163 122;
+    --c-primary-muted: 13 92 69;
+  }
+  [data-accent='gold'] {
+    --c-primary: 201 168 76;
+    --c-primary-dim: 178 146 60;
+    --c-primary-muted: 92 74 32;
+  }
+  [data-accent='blue'] {
+    --c-primary: 56 142 230;
+    --c-primary-dim: 41 120 201;
+    --c-primary-muted: 24 64 110;
+  }
+  /* Light theme darkens emerald a touch so white-on-accent stays AA */
+  [data-theme='light'][data-accent='emerald'] {
+    --c-primary: 17 150 110;
+    --c-primary-dim: 13 130 95;
+  }
+  [data-theme='light'][data-accent='gold'] {
+    --c-primary: 161 130 42;
+    --c-primary-dim: 140 112 34;
   }
 
   * {

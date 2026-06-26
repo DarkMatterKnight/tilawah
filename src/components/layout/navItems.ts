@@ -1,24 +1,25 @@
 import { Home, Mic2, BookOpen, Heart, Clock, Search } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import type { TranslationKey } from '@/i18n'
 
 export interface NavItem {
   to: string
-  label: string
+  labelKey: TranslationKey
   icon: LucideIcon
 }
 
 export const MAIN_NAV: NavItem[] = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/reciters', label: 'Browse Reciters', icon: Mic2 },
-  { to: '/surahs', label: 'Surahs', icon: BookOpen },
-  { to: '/favorites', label: 'Favorites', icon: Heart },
-  { to: '/recent', label: 'Recently Played', icon: Clock },
+  { to: '/', labelKey: 'nav.home', icon: Home },
+  { to: '/reciters', labelKey: 'nav.browseReciters', icon: Mic2 },
+  { to: '/surahs', labelKey: 'nav.surahs', icon: BookOpen },
+  { to: '/favorites', labelKey: 'nav.favorites', icon: Heart },
+  { to: '/recent', labelKey: 'nav.recent', icon: Clock },
 ]
 
 export const MOBILE_NAV: NavItem[] = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/reciters', label: 'Reciters', icon: Mic2 },
-  { to: '/surahs', label: 'Surahs', icon: BookOpen },
-  { to: '/favorites', label: 'Favorites', icon: Heart },
-  { to: '/search', label: 'Search', icon: Search },
+  { to: '/', labelKey: 'nav.home', icon: Home },
+  { to: '/reciters', labelKey: 'nav.reciters', icon: Mic2 },
+  { to: '/surahs', labelKey: 'nav.surahs', icon: BookOpen },
+  { to: '/favorites', labelKey: 'nav.favorites', icon: Heart },
+  { to: '/search', labelKey: 'nav.search', icon: Search },
 ]

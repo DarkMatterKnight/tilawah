@@ -2,6 +2,7 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { MOBILE_NAV } from './navItems'
 import { useUIStore } from '@/store/uiStore'
+import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 /** Bottom tab navigation shown on mobile in place of the sidebar. */
@@ -9,6 +10,7 @@ export function MobileNav() {
   const openSearch = useUIStore((s) => s.openSearch)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const t = useT()
 
   const isActivePath = (to: string) =>
     to === '/' ? pathname === '/' : pathname.startsWith(to)
@@ -18,7 +20,8 @@ export function MobileNav() {
       {/* faint top glow line */}
       <span className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
       <div className="flex h-16 items-stretch">
-        {MOBILE_NAV.map(({ to, label, icon: Icon }) => {
+        {MOBILE_NAV.map(({ to, labelKey, icon: Icon }) => {
+          const label = t(labelKey)
           const isSearch = to === '/search'
           const active = isSearch ? pathname.startsWith('/search') : isActivePath(to)
 

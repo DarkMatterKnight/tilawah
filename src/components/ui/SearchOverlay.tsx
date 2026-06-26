@@ -6,7 +6,7 @@ import { useUIStore } from '@/store/uiStore'
 import { useReciters } from '@/hooks/useReciters'
 import { SURAHS } from '@/data/surahs'
 import { SurahArtwork } from '@/components/quran/SurahArtwork'
-import { GeometricAvatar } from '@/components/quran/GeometricAvatar'
+import { ReciterAvatar } from '@/components/quran/ReciterAvatar'
 
 function useDebounced<T>(value: T, delay = 300): T {
   const [v, setV] = useState(value)
@@ -142,7 +142,7 @@ export function SearchOverlay() {
                       onClick={() => goReciter(r.id)}
                       className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-bg-elevated"
                     >
-                      <GeometricAvatar seed={r.name} size={36} showInitials={false} />
+                      <ReciterAvatar name={r.name} size={36} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm text-text-primary">{r.name}</p>
                       </div>

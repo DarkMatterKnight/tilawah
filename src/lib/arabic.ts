@@ -26,15 +26,49 @@ export function isSpecialSurah(number: number): boolean {
 
 export const BISMILLAH = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'
 
+// Combining marks / quranic annotation signs to ignore when comparing letters.
+const ARABIC_DIACRITIC = /[ؐ-ًؚ-ٰٟۖ-ۭ]/
+
+/** Reduce a single Arabic char to its bare-letter form ('' if it's a mark). */
+function bareLetter(ch: string): string {
+  if (ARABIC_DIACRITIC.test(ch)) return ''
+  if (ch === 'ـ' || /\s/.test(ch)) return '' // tatweel / whitespace
+  if ('ٱآإأٲٳ'.includes(ch)) return 'ا' // alef variants
+  if ('يىئیۍېﻱﻲ'.includes(ch)) return 'ي' // yeh / alef-maqsura variants (Uthmani uses ـیـ)
+  if ('ةۃ'.includes(ch)) return 'ه' // taa marbuta
+  if ('ؤ'.includes(ch)) return 'و'
+  return ch
+}
+
+function bareWord(s: string): string {
+  let out = ''
+  for (const ch of s) out += bareLetter(ch)
+  return out
+}
+
+const BISMILLAH_BARE = bareWord(BISMILLAH) // بسماللهالرحمنالرحيم
+
 /**
- * AlQuran.cloud prefixes the first ayah of most surahs with the Bismillah text.
- * Strip it so the standalone BismillahHeader isn't duplicated in the verse list.
+ * The Bismillah is prefixed to the first ayah by several editions, in glyph
+ * forms that vary (plain vs Uthmani superscripts). Strip it robustly by
+ * comparing diacritic-stripped letters so the standalone BismillahHeader isn't
+ * duplicated. Returns the remaining ayah text (e.g. "الٓمٓ" for Al-Baqarah).
  */
 export function stripLeadingBismillah(text: string, surahNumber: number): string {
   if (isSpecialSurah(surahNumber)) return text
-  // Match the Bismillah with or without diacritics at the very start.
-  const re = /^بِسْمِ\s+[ٱا]للَّهِ\s+[ٱا]لرَّحْمَٰنِ\s+[ٱا]لرَّحِيمِ\s*/u
-  return text.replace(re, '').trim()
+  let bare = ''
+  for (let i = 0; i < text.length; i++) {
+    bare += bareLetter(text[i])
+    if (bare === BISMILLAH_BARE) {
+      // Also consume the final letter's trailing marks/space so no stray
+      // diacritic (e.g. the kasra under the last mīm) leaks into the ayah.
+      let j = i + 1
+      while (j < text.length && (ARABIC_DIACRITIC.test(text[j]) || /\s/.test(text[j]) || text[j] === 'ـ')) j++
+      return text.slice(j).trim()
+    }
+    if (!BISMILLAH_BARE.startsWith(bare)) break // diverged — no leading bismillah
+  }
+  return text
 }
 
 /** Western-numeral mm:ss timestamp (player readability — never Arabic-Indic). */

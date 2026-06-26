@@ -11,9 +11,13 @@ import type {
 import { surahAudioUrl } from '@/lib/audioUrl'
 import { everyayahFolderForReciter, everyayahUrl } from '@/lib/api/everyayah'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
+import { getAyahTimings, ayahAtTime, type AyahTiming } from '@/lib/api/timing'
 import { cacheGet, cacheSet } from '@/lib/cache'
+import { reciterImageUrl } from '@/data/reciterImages'
+import { setNowPlaying, setMediaHandlers, setPlaybackState, setPositionState } from '@/lib/mediaSession'
 import { useSettingsStore } from './settingsStore'
 import { toast } from './toastStore'
+import { tr } from '@/i18n'
 
 const CONTINUE_KEY = 'continue-listening'
 const RECENT_KEY = 'recently-played'
@@ -29,18 +33,18 @@ function recordRecent(entry: ContinueListeningEntry) {
 }
 
 interface PlayCtx {
-  /** Optional queue (defaults to just the played surah). */
   queue?: Surah[]
-  /** Optional explicit moshaf (defaults to the reciter's largest set). */
   moshaf?: Moshaf
-  /** Start position in seconds (used to resume). */
   startAt?: number
+  /** Custom audio URL (famous/live recordings not tied to an mp3quran moshaf). */
+  audioUrl?: string
 }
 
 interface PlayerState {
   currentSurah: Surah | null
   currentReciter: Reciter | null
   currentMoshaf: Moshaf | null
+  customUrl: string | null
 
   isPlaying: boolean
   currentTime: number
@@ -51,23 +55,22 @@ interface PlayerState {
 
   queue: Surah[]
   queueIndex: number
-  order: number[] // play order over queue indices (handles shuffle)
+  order: number[]
 
   repeatMode: RepeatMode
   shuffle: boolean
   playbackRate: PlaybackRate
 
   playbackMode: PlaybackMode
-  currentAyah: number // 1-based, used in ayah mode + highlight
-  everyayahFolder: string | null // null → verse mode unavailable for reciter
+  currentAyah: number
+  everyayahFolder: string | null
+  ayahTimings: AyahTiming[] | null
 
-  sleepDeadline: number | null // epoch ms or null
+  sleepDeadline: number | null
   isFullscreen: boolean
 
-  // ── internal wiring ──
   attachAudio: (el: HTMLAudioElement) => void
 
-  // ── transport ──
   play: (surah: Surah, reciter: Reciter, ctx?: PlayCtx) => void
   togglePlay: () => void
   pause: () => void
@@ -96,9 +99,9 @@ interface PlayerState {
   openFullscreen: () => void
   closeFullscreen: () => void
 
-  // ── event-driven (called by useAudio) ──
   _syncTime: (t: number, d: number) => void
   _syncBuffered: (b: number) => void
+  _syncAyahFromTime: (t: number) => void
   _setPlaying: (p: boolean) => void
   _onEnded: () => void
   _onError: () => void
@@ -106,6 +109,7 @@ interface PlayerState {
 }
 
 let audio: HTMLAudioElement | null = null
+let errorSkips = 0 // guards against looping over un-hosted surahs
 
 function buildShuffleOrder(length: number, keepFirst: number): number[] {
   const idx = Array.from({ length }, (_, i) => i).filter((i) => i !== keepFirst)
@@ -117,16 +121,20 @@ function buildShuffleOrder(length: number, keepFirst: number): number[] {
 }
 
 export const usePlayerStore = create<PlayerState>((set, get) => {
-  /** Build the correct src for the current surah/mode and start playback. */
+  function srcForCurrent(): string | null {
+    const { currentSurah, currentMoshaf, playbackMode, currentAyah, everyayahFolder, customUrl } = get()
+    if (!currentSurah) return null
+    if (customUrl) return customUrl
+    if (playbackMode === 'ayah' && everyayahFolder) {
+      return everyayahUrl(everyayahFolder, currentSurah.number, currentAyah)
+    }
+    return currentMoshaf ? surahAudioUrl(currentMoshaf, currentSurah.number) : null
+  }
+
   function loadAndPlay(startAt = 0) {
-    const { currentSurah, currentMoshaf, playbackMode, currentAyah, everyayahFolder } = get()
-    if (!audio || !currentSurah || !currentMoshaf) return
-
-    const src =
-      playbackMode === 'ayah' && everyayahFolder
-        ? everyayahUrl(everyayahFolder, currentSurah.number, currentAyah)
-        : surahAudioUrl(currentMoshaf, currentSurah.number)
-
+    if (!audio) return
+    const src = srcForCurrent()
+    if (!src) return
     if (audio.src !== src) audio.src = src
     audio.currentTime = startAt
     audio.playbackRate = get().playbackRate
@@ -134,10 +142,36 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     if (p) p.catch(() => set({ isPlaying: false }))
   }
 
+  function updateNowPlaying() {
+    const { currentSurah, currentReciter } = get()
+    if (!currentSurah) return
+    setNowPlaying({
+      title: `${currentSurah.nameArabic} · ${currentSurah.nameTransliteration}`,
+      artist: currentReciter?.name ?? 'Sama',
+      artwork: reciterImageUrl(currentReciter?.name),
+    })
+  }
+
+  async function loadTimings() {
+    const { currentSurah, currentMoshaf, customUrl } = get()
+    if (!currentSurah || !currentMoshaf || customUrl) {
+      set({ ayahTimings: null })
+      return
+    }
+    const surahNo = currentSurah.number
+    const moshafId = currentMoshaf.id
+    const timings = await getAyahTimings(surahNo, moshafId)
+    const cur = get()
+    if (cur.currentSurah?.number === surahNo && cur.currentMoshaf?.id === moshafId && !cur.customUrl) {
+      set({ ayahTimings: timings })
+    }
+  }
+
   return {
     currentSurah: null,
     currentReciter: null,
     currentMoshaf: null,
+    customUrl: null,
 
     isPlaying: false,
     currentTime: 0,
@@ -157,6 +191,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     playbackMode: 'surah',
     currentAyah: 1,
     everyayahFolder: null,
+    ayahTimings: null,
 
     sleepDeadline: null,
     isFullscreen: false,
@@ -166,15 +201,25 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       const settings = useSettingsStore.getState()
       el.volume = settings.defaultVolume
       set({ volume: settings.defaultVolume, playbackRate: settings.defaultPlaybackRate })
+      setMediaHandlers({
+        play: () => get().resume(),
+        pause: () => get().pause(),
+        next: () => get().next(),
+        prev: () => get().prev(),
+        seekTo: (t) => get().seek(t),
+        seekBy: (d) => get().seek(get().currentTime + d),
+      })
     },
 
     play: (surah, reciter, ctx = {}) => {
-      const moshaf = ctx.moshaf ?? defaultMoshaf(reciter)
-      if (!moshaf) {
-        toast.error('This reciter has no available recitation.')
+      const audioUrl = ctx.audioUrl ?? null
+      const moshaf = ctx.moshaf ?? (audioUrl ? null : defaultMoshaf(reciter))
+      if (!moshaf && !audioUrl) {
+        toast.error(tr('toast.noRecitation'))
         return
       }
-      const folder = everyayahFolderForReciter(reciter.name)
+      errorSkips = 0
+      const folder = audioUrl ? null : everyayahFolderForReciter(reciter.name)
       const queue = ctx.queue && ctx.queue.length ? ctx.queue : [surah]
       const startIndex = Math.max(0, queue.findIndex((s) => s.number === surah.number))
       const order = get().shuffle
@@ -185,25 +230,27 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         currentSurah: surah,
         currentReciter: reciter,
         currentMoshaf: moshaf,
+        customUrl: audioUrl,
         queue,
         queueIndex: startIndex,
         order,
         everyayahFolder: folder,
-        // Reset to surah mode unless the reciter supports verse mode AND the
-        // user was already in verse mode.
         playbackMode: folder ? get().playbackMode : 'surah',
         currentAyah: 1,
+        ayahTimings: null,
         currentTime: 0,
         duration: 0,
       })
       recordRecent({
         surahNumber: surah.number,
         reciterId: reciter.id,
-        moshafId: moshaf.id,
+        moshafId: moshaf?.id ?? 0,
         position: 0,
         ts: Date.now(),
       })
       loadAndPlay(ctx.startAt ?? 0)
+      updateNowPlaying()
+      if (!audioUrl) loadTimings()
     },
 
     togglePlay: () => (get().isPlaying ? get().pause() : get().resume()),
@@ -243,8 +290,17 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         }
       }
       const nextIndex = order[nextPos]
-      set({ queueIndex: nextIndex, currentSurah: queue[nextIndex], currentAyah: 1, currentTime: 0 })
+      set({
+        queueIndex: nextIndex,
+        currentSurah: queue[nextIndex],
+        customUrl: null,
+        currentAyah: 1,
+        currentTime: 0,
+        ayahTimings: null,
+      })
       loadAndPlay(0)
+      updateNowPlaying()
+      loadTimings()
     },
 
     prev: () => {
@@ -261,8 +317,17 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         return
       }
       const prevIndex = order[prevPos]
-      set({ queueIndex: prevIndex, currentSurah: queue[prevIndex], currentAyah: 1, currentTime: 0 })
+      set({
+        queueIndex: prevIndex,
+        currentSurah: queue[prevIndex],
+        customUrl: null,
+        currentAyah: 1,
+        currentTime: 0,
+        ayahTimings: null,
+      })
       loadAndPlay(0)
+      updateNowPlaying()
+      loadTimings()
     },
 
     setVolume: (v) => {
@@ -279,17 +344,15 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 
     setRepeat: (repeatMode) => set({ repeatMode }),
     cycleRepeat: () => {
-      const order: RepeatMode[] = ['none', 'all', 'one']
-      const i = order.indexOf(get().repeatMode)
-      set({ repeatMode: order[(i + 1) % order.length] })
+      const modes: RepeatMode[] = ['none', 'all', 'one']
+      const i = modes.indexOf(get().repeatMode)
+      set({ repeatMode: modes[(i + 1) % modes.length] })
     },
 
     toggleShuffle: () => {
       const shuffle = !get().shuffle
       const { queue, queueIndex } = get()
-      const order = shuffle
-        ? buildShuffleOrder(queue.length, queueIndex)
-        : queue.map((_, i) => i)
+      const order = shuffle ? buildShuffleOrder(queue.length, queueIndex) : queue.map((_, i) => i)
       set({ shuffle, order })
     },
 
@@ -309,12 +372,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       const queue = [...get().queue, surah]
       const order = get().shuffle ? [...get().order, queue.length - 1] : queue.map((_, i) => i)
       set({ queue, order })
-      toast.info(`Added “${surah.nameTransliteration}” to queue`)
+      toast.info(tr('toast.addedToQueue', { s: surah.nameTransliteration }))
     },
 
     setPlaybackMode: (mode) => {
       if (mode === 'ayah' && !get().everyayahFolder) {
-        toast.info('Verse-by-verse is not available for this reciter.')
+        toast.info(tr('toast.verseUnavailable'))
         return
       }
       const wasPlaying = get().isPlaying
@@ -324,20 +387,26 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     },
 
     goToAyah: (ayah) => {
-      const { currentSurah, playbackMode } = get()
+      const { currentSurah, playbackMode, ayahTimings } = get()
       if (!currentSurah) return
       const clamped = Math.max(1, Math.min(ayah, currentSurah.ayahCount))
       set({ currentAyah: clamped })
-      if (playbackMode === 'ayah') loadAndPlay(0)
+      if (playbackMode === 'ayah') {
+        loadAndPlay(0)
+      } else if (ayahTimings) {
+        // surah mode with timing: seek the continuous file to the ayah's start
+        const hit = ayahTimings.find((tg) => tg.ayah === clamped)
+        if (hit) get().seek(hit.time)
+      }
     },
 
     setSleepMinutes: (minutes) => {
       set({ sleepDeadline: Date.now() + minutes * 60_000 })
-      toast.success(`Sleep timer set for ${minutes} minutes`)
+      toast.success(tr('toast.sleepSet', { n: minutes }))
     },
     setSleepEndOfSurah: () => {
-      set({ sleepDeadline: -1 }) // sentinel: stop when current surah ends
-      toast.success('Will stop at the end of this surah')
+      set({ sleepDeadline: -1 })
+      toast.success(tr('toast.sleepEndSurah'))
     },
     clearSleep: () => set({ sleepDeadline: null }),
 
@@ -346,20 +415,30 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 
     _syncTime: (t, d) => set({ currentTime: t, duration: Number.isFinite(d) ? d : 0 }),
     _syncBuffered: (b) => set({ buffered: b }),
-    _setPlaying: (p) => set({ isPlaying: p }),
+
+    _syncAyahFromTime: (t) => {
+      const { ayahTimings, playbackMode, currentAyah } = get()
+      if (!ayahTimings || playbackMode !== 'surah') return
+      const a = ayahAtTime(ayahTimings, t)
+      if (a !== currentAyah) set({ currentAyah: a })
+    },
+
+    _setPlaying: (p) => {
+      if (p) errorSkips = 0
+      set({ isPlaying: p })
+      setPlaybackState(p ? 'playing' : 'paused')
+    },
 
     _onEnded: () => {
       const { playbackMode, currentSurah, currentAyah, repeatMode, sleepDeadline } = get()
 
-      // End-of-surah sleep sentinel.
       if (sleepDeadline === -1) {
         set({ sleepDeadline: null })
         get().pause()
-        toast.info('Sleep timer: playback stopped')
+        toast.info(tr('toast.sleepStopped'))
         return
       }
 
-      // Verse mode: advance ayah within the surah first.
       if (playbackMode === 'ayah' && currentSurah && currentAyah < currentSurah.ayahCount) {
         set({ currentAyah: currentAyah + 1 })
         loadAndPlay(0)
@@ -376,28 +455,43 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     },
 
     _onError: () => {
-      const { currentSurah, currentReciter, playbackMode, everyayahFolder } = get()
+      const { currentSurah, currentReciter, playbackMode, everyayahFolder, customUrl, queue } = get()
       if (!currentSurah) return
-      // Fallback: full-surah CDN failed but verse-by-verse is available.
-      if (playbackMode === 'surah' && everyayahFolder) {
-        toast.info('Audio source failed — switching to verse-by-verse.')
+
+      // Full-surah CDN failed but verse-by-verse exists → switch.
+      if (!customUrl && playbackMode === 'surah' && everyayahFolder) {
+        toast.info(tr('toast.sourceFailedVerse'))
         set({ playbackMode: 'ayah', currentAyah: 1 })
         loadAndPlay(0)
         return
       }
+
+      // Reciter doesn't host this surah → skip to the next available one.
+      // Cap consecutive skips so a broadly-failing source can't run away
+      // through the whole queue.
+      if (!customUrl && queue.length > 1 && errorSkips < 3) {
+        errorSkips++
+        toast.info(tr('toast.skippedUnavailable'))
+        get().next()
+        return
+      }
+
       toast.error(
-        `Couldn't load audio${currentReciter ? ` for ${currentReciter.name}` : ''}. Try another reciter.`,
+        currentReciter
+          ? tr('toast.audioFailed', { r: currentReciter.name })
+          : tr('toast.audioFailedGeneric'),
       )
       set({ isPlaying: false })
     },
 
     _persistProgress: () => {
-      const { currentSurah, currentReciter, currentMoshaf, currentTime } = get()
-      if (!currentSurah || !currentReciter || !currentMoshaf) return
+      const { currentSurah, currentReciter, currentMoshaf, currentTime, duration, playbackRate } = get()
+      setPositionState(duration, currentTime, playbackRate)
+      if (!currentSurah || !currentReciter) return
       const entry: ContinueListeningEntry = {
         surahNumber: currentSurah.number,
         reciterId: currentReciter.id,
-        moshafId: currentMoshaf.id,
+        moshafId: currentMoshaf?.id ?? 0,
         position: currentTime,
         ts: Date.now(),
       }

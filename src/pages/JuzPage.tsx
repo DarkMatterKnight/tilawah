@@ -3,11 +3,13 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { surahsInJuz } from '@/data/surahs'
 import { SurahCard } from '@/components/cards/SurahCard'
 import { toArabicIndic } from '@/lib/arabic'
+import { useT } from '@/i18n'
 
 export default function JuzPage() {
   const { number } = useParams()
   const juz = Math.min(30, Math.max(1, Number(number) || 1))
   const list = surahsInJuz(juz)
+  const t = useT()
 
   return (
     <div className="px-4 py-6 sm:px-8">
@@ -17,8 +19,8 @@ export default function JuzPage() {
             {toArabicIndic(juz)}
           </span>
           <div>
-            <h1 className="text-2xl font-bold text-text-primary">Juz {juz}</h1>
-            <p className="mt-1 text-sm text-text-secondary">{list.length} surahs in this part</p>
+            <h1 className="text-2xl font-bold text-text-primary">{t('juz.title', { n: juz })}</h1>
+            <p className="mt-1 text-sm text-text-secondary">{t('juz.count', { n: list.length })}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">

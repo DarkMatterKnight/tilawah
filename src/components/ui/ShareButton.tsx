@@ -1,6 +1,7 @@
 import { Share2 } from 'lucide-react'
 import type { Surah, Reciter } from '@/types'
 import { toast } from '@/store/toastStore'
+import { tr } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 interface ShareButtonProps {
@@ -20,15 +21,15 @@ export function ShareButton({ surah, reciter, size = 18, className }: ShareButto
         await navigator.share({ title: `Surah ${surah.nameTransliteration} — Sama`, url })
       } else {
         await navigator.clipboard.writeText(url)
-        toast.success('Link copied to clipboard')
+        toast.success(tr('toast.linkCopied'))
       }
     } catch {
       // user cancelled share or clipboard blocked — last-ditch copy attempt
       try {
         await navigator.clipboard.writeText(url)
-        toast.success('Link copied to clipboard')
+        toast.success(tr('toast.linkCopied'))
       } catch {
-        toast.error('Could not copy link')
+        toast.error(tr('toast.copyFailed'))
       }
     }
   }

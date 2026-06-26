@@ -92,7 +92,7 @@ export function BottomPlayer() {
               togglePlay()
             }}
             aria-label={isPlaying ? 'Pause' : 'Play'}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-bg-base shadow-glow-green active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-accent shadow-glow-green active:scale-95"
           >
             {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} className="ml-0.5" fill="currentColor" />}
           </button>
@@ -152,7 +152,7 @@ export function BottomPlayer() {
               <button
                 onClick={togglePlay}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-bg-base transition-transform hover:scale-105 hover:bg-primary-dim"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-on-accent transition-transform hover:scale-105 hover:bg-primary-dim"
               >
                 {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} className="ml-0.5" fill="currentColor" />}
               </button>

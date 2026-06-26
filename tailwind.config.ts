@@ -5,38 +5,37 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Core backgrounds — deep, warm blacks (not cold grays)
+        // All tokens are CSS variables (RGB triplets) so themes can swap them
+        // at runtime; <alpha-value> keeps Tailwind opacity utilities working.
         bg: {
-          base: '#0A0A0B',
-          surface: '#111114',
-          elevated: '#1A1A1F',
-          overlay: '#242429',
+          base: 'rgb(var(--c-bg-base) / <alpha-value>)',
+          surface: 'rgb(var(--c-bg-surface) / <alpha-value>)',
+          elevated: 'rgb(var(--c-bg-elevated) / <alpha-value>)',
+          overlay: 'rgb(var(--c-bg-overlay) / <alpha-value>)',
         },
-        // Primary accent — deep teal/emerald
         primary: {
-          DEFAULT: '#1DB88A',
-          dim: '#14916D',
-          muted: '#0D5C45',
-          glow: 'rgba(29,184,138,0.15)',
+          DEFAULT: 'rgb(var(--c-primary) / <alpha-value>)',
+          dim: 'rgb(var(--c-primary-dim) / <alpha-value>)',
+          muted: 'rgb(var(--c-primary-muted) / <alpha-value>)',
+          glow: 'rgb(var(--c-primary) / 0.15)',
         },
-        // Gold — premium elements, verse numbers, decorations
+        // Fixed near-black that reads on accent/gold fills in every theme.
+        'on-accent': 'rgb(var(--c-on-accent) / <alpha-value>)',
         gold: {
-          DEFAULT: '#C9A84C',
-          light: '#E4C76B',
-          muted: '#7A6230',
+          DEFAULT: 'rgb(var(--c-gold) / <alpha-value>)',
+          light: 'rgb(var(--c-gold-light) / <alpha-value>)',
+          muted: 'rgb(var(--c-gold-muted) / <alpha-value>)',
         },
-        // Text hierarchy
         text: {
-          primary: '#F0EDE8',
-          secondary: '#A39E97',
-          muted: '#5A5650',
-          arabic: '#EDE8DF',
+          primary: 'rgb(var(--c-text-primary) / <alpha-value>)',
+          secondary: 'rgb(var(--c-text-secondary) / <alpha-value>)',
+          muted: 'rgb(var(--c-text-muted) / <alpha-value>)',
+          arabic: 'rgb(var(--c-text-arabic) / <alpha-value>)',
         },
-        // Borders
         border: {
-          subtle: '#1E1E24',
-          DEFAULT: '#2A2A32',
-          strong: '#3D3D48',
+          subtle: 'rgb(var(--c-border-subtle) / <alpha-value>)',
+          DEFAULT: 'rgb(var(--c-border) / <alpha-value>)',
+          strong: 'rgb(var(--c-border-strong) / <alpha-value>)',
         },
       },
       fontFamily: {
@@ -52,19 +51,22 @@ export default {
         'arabic-xl': ['2.2rem', { lineHeight: '2.8', letterSpacing: '0.03em' }],
       },
       backgroundImage: {
-        'gradient-card': 'linear-gradient(145deg, #1A1A1F 0%, #111114 100%)',
-        'gradient-player': 'linear-gradient(180deg, transparent 0%, #0A0A0B 40%)',
+        // Gradients reference the color vars, so they adapt to the active theme.
+        'gradient-card':
+          'linear-gradient(145deg, rgb(var(--c-bg-elevated)) 0%, rgb(var(--c-bg-surface)) 100%)',
+        'gradient-player':
+          'linear-gradient(180deg, transparent 0%, rgb(var(--c-bg-base)) 40%)',
         'gradient-hero':
-          'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(29,184,138,0.12) 0%, transparent 70%)',
+          'radial-gradient(ellipse 80% 50% at 50% -10%, rgb(var(--c-primary) / 0.12) 0%, transparent 70%)',
         'gradient-surah':
-          'linear-gradient(135deg, rgba(201,168,76,0.08) 0%, rgba(29,184,138,0.05) 100%)',
+          'linear-gradient(135deg, rgb(var(--c-gold) / 0.08) 0%, rgb(var(--c-primary) / 0.05) 100%)',
       },
       boxShadow: {
-        card: '0 1px 3px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04)',
-        'card-hover': '0 4px 20px rgba(0,0,0,0.6), 0 0 0 1px rgba(29,184,138,0.15)',
-        player: '0 -4px 40px rgba(0,0,0,0.8)',
-        'glow-green': '0 0 20px rgba(29,184,138,0.3)',
-        'glow-gold': '0 0 20px rgba(201,168,76,0.25)',
+        card: 'var(--shadow-card)',
+        'card-hover': 'var(--shadow-card-hover)',
+        player: 'var(--shadow-player)',
+        'glow-green': '0 0 20px rgb(var(--c-primary) / 0.3)',
+        'glow-gold': '0 0 20px rgb(var(--c-gold) / 0.25)',
       },
       borderRadius: {
         card: '12px',

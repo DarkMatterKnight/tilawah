@@ -6,9 +6,11 @@ import { usePlayerStore } from '@/store/playerStore'
 import { useFavoritesStore } from '@/store/favoritesStore'
 import { playSurahWithReciter } from '@/lib/playback'
 import { surahAudioUrl, downloadFilename } from '@/lib/audioUrl'
+import { triggerDownload } from '@/lib/download'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
 import { toArabicIndic } from '@/lib/arabic'
 import { toast } from '@/store/toastStore'
+import { useT, tr } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 interface SurahRowProps {
@@ -24,6 +26,7 @@ export function SurahRow({ surah, reciter, index }: SurahRowProps) {
   const isPlaying = usePlayerStore((s) => s.isPlaying)
   const isFav = useFavoritesStore((s) => s.surahNumbers.includes(surah.number))
   const toggleSurah = useFavoritesStore((s) => s.toggleSurah)
+  const t = useT()
 
   const isActive = currentSurah?.number === surah.number && currentReciter?.id === reciter.id
 
@@ -31,14 +34,8 @@ export function SurahRow({ surah, reciter, index }: SurahRowProps) {
     e.stopPropagation()
     const m = defaultMoshaf(reciter)
     if (!m) return
-    const a = document.createElement('a')
-    a.href = surahAudioUrl(m, surah.number)
-    a.download = downloadFilename(reciter.name, surah.nameTransliteration)
-    a.rel = 'noopener'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    toast.info(`Downloading ${surah.nameTransliteration}…`)
+    toast.info(tr('toast.downloading', { s: surah.nameTransliteration }))
+    void triggerDownload(surahAudioUrl(m, surah.number), downloadFilename(reciter.name, surah.nameTransliteration))
   }
 
   return (
@@ -83,8 +80,8 @@ export function SurahRow({ surah, reciter, index }: SurahRowProps) {
       {/* ayah count + badge (desktop) */}
       <div className="hidden items-center gap-3 sm:flex">
         <RevelationBadge type={surah.revelationType} />
-        <span className="w-16 text-right text-xs tabular-nums text-text-muted">
-          {surah.ayahCount} verses
+        <span className="w-16 text-end text-xs tabular-nums text-text-muted">
+          {t('common.verses', { n: surah.ayahCount })}
         </span>
       </div>
 

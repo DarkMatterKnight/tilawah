@@ -4,12 +4,14 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { usePlayerStore } from '@/store/playerStore'
 import { useSleepCountdown } from '@/hooks/useSleepTimer'
 import { formatTime } from '@/lib/arabic'
+import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 const OPTIONS = [15, 30, 60] as const
 
 /** Sleep-timer dropdown. Remaining time comes from useSleepTimer (Western nums). */
 export function SleepTimerMenu({ size = 18 }: { size?: number }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const remaining = useSleepCountdown()
   const sleepDeadline = usePlayerStore((s) => s.sleepDeadline)
@@ -52,7 +54,7 @@ export function SleepTimerMenu({ size = 18 }: { size?: number }) {
             className="absolute bottom-full right-0 z-50 mb-2 w-44 overflow-hidden rounded-card border border-border-default bg-bg-overlay/95 p-1 shadow-card backdrop-blur-xl"
           >
             <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">
-              Sleep timer
+              {t('sleep.title')}
             </p>
             {OPTIONS.map((m) => (
               <button
@@ -61,9 +63,9 @@ export function SleepTimerMenu({ size = 18 }: { size?: number }) {
                   setSleepMinutes(m)
                   setOpen(false)
                 }}
-                className="block w-full rounded-md px-3 py-2 text-left text-sm text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
+                className="block w-full rounded-md px-3 py-2 text-start text-sm text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
               >
-                {m} minutes
+                {t('sleep.minutes', { n: m })}
               </button>
             ))}
             <button
@@ -71,9 +73,9 @@ export function SleepTimerMenu({ size = 18 }: { size?: number }) {
                 setSleepEndOfSurah()
                 setOpen(false)
               }}
-              className="block w-full rounded-md px-3 py-2 text-left text-sm text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
+              className="block w-full rounded-md px-3 py-2 text-start text-sm text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
             >
-              End of surah
+              {t('sleep.endOfSurah')}
             </button>
             {active && (
               <button
@@ -81,9 +83,9 @@ export function SleepTimerMenu({ size = 18 }: { size?: number }) {
                   clearSleep()
                   setOpen(false)
                 }}
-                className="mt-1 block w-full rounded-md px-3 py-2 text-left text-sm text-[#E07A5F] transition-colors hover:bg-bg-elevated"
+                className="mt-1 block w-full rounded-md px-3 py-2 text-start text-sm text-[#E07A5F] transition-colors hover:bg-bg-elevated"
               >
-                Turn off
+                {t('sleep.turnOff')}
               </button>
             )}
           </motion.div>

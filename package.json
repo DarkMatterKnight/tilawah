@@ -7,9 +7,11 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/gen-sitemap.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "og": "node scripts/gen-og-image.mjs"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.10.0",

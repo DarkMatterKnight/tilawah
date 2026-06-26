@@ -24,6 +24,7 @@ import { DownloadButton } from '@/components/ui/DownloadButton'
 import { ShareButton } from '@/components/ui/ShareButton'
 import { RevelationBadge } from '@/components/ui/RevelationBadge'
 import { formatTime } from '@/lib/arabic'
+import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 export function FullscreenPlayer() {
@@ -46,6 +47,7 @@ export function FullscreenPlayer() {
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle)
   const cycleRepeat = usePlayerStore((s) => s.cycleRepeat)
   const setPlaybackMode = usePlayerStore((s) => s.setPlaybackMode)
+  const t = useT()
 
   return (
     <AnimatePresence>
@@ -79,7 +81,7 @@ export function FullscreenPlayer() {
               <button onClick={close} aria-label="Close player" className="text-text-secondary transition-colors hover:text-text-primary">
                 <ChevronDown size={26} />
               </button>
-              <p className="text-xs font-semibold uppercase tracking-widest text-text-muted">Now Playing</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-text-muted">{t('player.nowPlaying')}</p>
               <div className="flex items-center gap-3">
                 <ShareButton surah={surah} reciter={reciter} />
                 {moshaf && <DownloadButton surah={surah} reciter={reciter} moshaf={moshaf} />}
@@ -146,7 +148,7 @@ export function FullscreenPlayer() {
                 <button
                   onClick={togglePlay}
                   aria-label={isPlaying ? 'Pause' : 'Play'}
-                  className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-bg-base transition-transform hover:scale-105 hover:bg-primary-dim"
+                  className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-on-accent transition-transform hover:scale-105 hover:bg-primary-dim"
                 >
                   {isPlaying ? <Pause size={28} fill="currentColor" /> : <Play size={28} className="ml-1" fill="currentColor" />}
                 </button>
@@ -178,7 +180,7 @@ export function FullscreenPlayer() {
                       className={cn('flex items-center gap-1 text-xs transition-colors', playbackMode === 'ayah' ? 'text-primary' : 'text-text-secondary hover:text-text-primary')}
                     >
                       <AudioLines size={16} />
-                      Verse
+                      {t('player.verse')}
                     </button>
                   )}
                 </div>

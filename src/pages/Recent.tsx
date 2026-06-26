@@ -6,9 +6,11 @@ import { useReciters, findReciterById } from '@/hooks/useReciters'
 import { getSurah } from '@/data/surahs'
 import { playSurahWithReciter } from '@/lib/playback'
 import { SurahArtwork } from '@/components/quran/SurahArtwork'
+import { useT } from '@/i18n'
 
 export default function Recent() {
   const { reciters } = useReciters()
+  const t = useT()
   const entries = useMemo(() => getRecentlyPlayed(), [])
 
   const rows = entries
@@ -17,14 +19,14 @@ export default function Recent() {
 
   return (
     <div className="px-4 py-6 sm:px-8">
-      <h1 className="text-2xl font-bold text-text-primary">Recently Played</h1>
+      <h1 className="text-2xl font-bold text-text-primary">{t('recent.title')}</h1>
 
       {rows.length === 0 && (
         <div className="mt-12 flex flex-col items-center justify-center gap-3 rounded-modal border border-border-subtle bg-bg-surface py-20 text-center">
           <Clock size={32} className="text-text-muted" />
-          <p className="text-sm text-text-secondary">Nothing played yet.</p>
+          <p className="text-sm text-text-secondary">{t('recent.empty')}</p>
           <Link to="/" className="text-sm font-medium text-primary hover:text-primary-dim">
-            Find something to listen to →
+            {t('recent.find')}
           </Link>
         </div>
       )}
@@ -47,7 +49,7 @@ export default function Recent() {
               <p className="truncate text-sm text-text-primary">
                 <span className="font-naskh">{surah!.nameArabic}</span> · {surah!.nameTransliteration}
               </p>
-              <p className="truncate text-xs text-text-secondary">{reciter?.name ?? 'Reciter unavailable'}</p>
+              <p className="truncate text-xs text-text-secondary">{reciter?.name ?? t('recent.unavailable')}</p>
             </div>
           </button>
         ))}

@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { tr } from '@/i18n'
 
 interface ErrorBoundaryState {
   hasError: boolean
@@ -24,12 +25,12 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
           <p dir="rtl" className="font-naskh text-4xl text-gold">
             سماع
           </p>
-          <p className="text-sm text-text-secondary">Something went wrong. Please reload the page.</p>
+          <p className="text-sm text-text-secondary">{tr('error.crashed')}</p>
           <button
             onClick={() => window.location.reload()}
-            className="rounded-pill bg-primary px-6 py-2.5 text-sm font-semibold text-bg-base transition-colors hover:bg-primary-dim"
+            className="rounded-pill bg-primary px-6 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-primary-dim"
           >
-            Reload
+            {tr('error.reload')}
           </button>
         </div>
       )

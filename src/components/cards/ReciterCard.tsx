@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Play, Loader2 } from 'lucide-react'
 import type { Reciter } from '@/types'
-import { GeometricAvatar } from '@/components/quran/GeometricAvatar'
+import { ReciterAvatar } from '@/components/quran/ReciterAvatar'
 import { playReciter } from '@/lib/playback'
 import { cn } from '@/lib/cn'
 
@@ -38,13 +38,13 @@ export function ReciterCard({ name, arabicName, flag, country, reciter, classNam
       )}
     >
       <div className="relative">
-        <GeometricAvatar seed={reciter?.name ?? name} size={104} />
+        <ReciterAvatar name={reciter?.name ?? name} size={104} showInitials />
         <button
           onClick={handlePlay}
           disabled={!resolved}
           aria-label={`Play ${name}`}
           className={cn(
-            'absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-bg-base shadow-glow-green transition-all',
+            'absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-on-accent shadow-glow-green transition-all',
             resolved
               ? 'translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100'
               : 'cursor-default',

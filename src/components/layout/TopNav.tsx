@@ -3,6 +3,7 @@ import { Search, Settings, ChevronRight } from 'lucide-react'
 import { useUIStore } from '@/store/uiStore'
 import { useReciters, findReciterById } from '@/hooks/useReciters'
 import { getSurah } from '@/data/surahs'
+import { useT } from '@/i18n'
 
 interface Crumb {
   label: string
@@ -12,41 +13,45 @@ interface Crumb {
 function useBreadcrumbs(): Crumb[] {
   const { pathname } = useLocation()
   const { reciters } = useReciters()
+  const t = useT()
   const parts = pathname.split('/').filter(Boolean)
-  const crumbs: Crumb[] = [{ label: 'Home', to: '/' }]
+  const crumbs: Crumb[] = [{ label: t('nav.home'), to: '/' }]
   if (parts.length === 0) return crumbs
 
   const [section, param] = parts
   switch (section) {
     case 'reciters':
-      crumbs.push({ label: 'Reciters' })
+      crumbs.push({ label: t('nav.reciters') })
       break
     case 'reciter': {
-      crumbs.push({ label: 'Reciters', to: '/reciters' })
+      crumbs.push({ label: t('nav.reciters'), to: '/reciters' })
       const r = param ? findReciterById(reciters, Number(param)) : null
-      crumbs.push({ label: r?.name ?? `Reciter` })
+      crumbs.push({ label: r?.name ?? t('nav.reciters') })
       break
     }
     case 'surahs':
-      crumbs.push({ label: 'Surahs' })
+      crumbs.push({ label: t('nav.surahs') })
       break
     case 'surah': {
-      crumbs.push({ label: 'Surahs', to: '/surahs' })
+      crumbs.push({ label: t('nav.surahs'), to: '/surahs' })
       const s = param ? getSurah(Number(param)) : null
-      crumbs.push({ label: s?.nameTransliteration ?? 'Surah' })
+      crumbs.push({ label: s?.nameTransliteration ?? t('nav.surahs') })
       break
     }
     case 'favorites':
-      crumbs.push({ label: 'Favorites' })
+      crumbs.push({ label: t('nav.favorites') })
       break
     case 'recent':
-      crumbs.push({ label: 'Recently Played' })
+      crumbs.push({ label: t('nav.recent') })
+      break
+    case 'famous':
+      crumbs.push({ label: t('nav.famous') })
       break
     case 'juz':
-      crumbs.push({ label: `Juz ${param ?? ''}`.trim() })
+      crumbs.push({ label: t('juz.title', { n: param ?? '' }).trim() })
       break
     case 'search':
-      crumbs.push({ label: 'Search' })
+      crumbs.push({ label: t('nav.search') })
       break
     default:
       crumbs.push({ label: section })
@@ -56,6 +61,7 @@ function useBreadcrumbs(): Crumb[] {
 
 export function TopNav() {
   const crumbs = useBreadcrumbs()
+  const t = useT()
   const openSearch = useUIStore((s) => s.openSearch)
   const openSettings = useUIStore((s) => s.openSettings)
 
@@ -64,7 +70,7 @@ export function TopNav() {
       <nav className="flex min-w-0 items-center gap-1.5 text-sm" aria-label="Breadcrumb">
         {crumbs.map((c, i) => (
           <span key={i} className="flex min-w-0 items-center gap-1.5">
-            {i > 0 && <ChevronRight size={14} className="shrink-0 text-text-muted" />}
+            {i > 0 && <ChevronRight size={14} className="shrink-0 text-text-muted rtl:rotate-180" />}
             {c.to ? (
               <Link to={c.to} className="truncate text-text-secondary transition-colors hover:text-text-primary">
                 {c.label}
@@ -79,14 +85,14 @@ export function TopNav() {
       <div className="flex shrink-0 items-center gap-1">
         <button
           onClick={openSearch}
-          aria-label="Search"
+          aria-label={t('nav.search')}
           className="flex h-9 w-9 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
         >
           <Search size={18} />
         </button>
         <button
           onClick={openSettings}
-          aria-label="Settings"
+          aria-label={t('settings.title')}
           className="flex h-9 w-9 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
         >
           <Settings size={18} />

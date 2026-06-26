@@ -3,10 +3,18 @@ import { AlertCircle, RefreshCw } from 'lucide-react'
 import { useReciters } from '@/hooks/useReciters'
 import { ReciterCard } from '@/components/cards/ReciterCard'
 import { ReciterCardSkeleton } from '@/components/ui/Skeleton'
+import { useT } from '@/i18n'
+import { useSeo } from '@/lib/seo'
 import { cn } from '@/lib/cn'
 
 export default function Reciters() {
   const { reciters, loading, error, retry } = useReciters()
+  const t = useT()
+  useSeo({
+    path: '/reciters',
+    title: 'Browse Reciters',
+    description: 'Browse 150+ Quran reciters and listen to every surah — Sudais, Alafasy, Minshawi, Husary, Abdul Basit and more.',
+  })
   const [query, setQuery] = useState('')
   const [rewaya, setRewaya] = useState('all')
 
@@ -29,18 +37,18 @@ export default function Reciters() {
     <div className="px-4 py-6 sm:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Reciters</h1>
+          <h1 className="text-2xl font-bold text-text-primary">{t('reciters.title')}</h1>
           <p className="mt-1 text-sm text-text-secondary">
-            {loading ? 'Loading reciters…' : `${reciters.length} reciters available`}
+            {loading ? t('reciters.loading') : t('reciters.count', { n: reciters.length })}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search reciters…"
+            placeholder={t('reciters.search')}
             className="h-10 w-48 rounded-pill border border-border-default bg-bg-surface px-4 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none"
-            aria-label="Search reciters"
+            aria-label={t('reciters.search')}
           />
           <select
             value={rewaya}
@@ -50,7 +58,7 @@ export default function Reciters() {
           >
             {rewayat.map((r) => (
               <option key={r} value={r}>
-                {r === 'all' ? 'All narrations' : r}
+                {r === 'all' ? t('reciters.allNarrations') : r}
               </option>
             ))}
           </select>
@@ -60,12 +68,12 @@ export default function Reciters() {
       {error && (
         <div className="mt-10 flex flex-col items-center justify-center gap-3 rounded-modal border border-border-subtle bg-bg-surface py-16 text-center">
           <AlertCircle size={32} className="text-[#E07A5F]" />
-          <p className="text-sm text-text-secondary">Couldn't load the reciter list.</p>
+          <p className="text-sm text-text-secondary">{t('reciters.loadError')}</p>
           <button
             onClick={retry}
-            className="flex items-center gap-2 rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-bg-base transition-colors hover:bg-primary-dim"
+            className="flex items-center gap-2 rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-primary-dim"
           >
-            <RefreshCw size={16} /> Try again
+            <RefreshCw size={16} /> {t('common.tryAgain')}
           </button>
         </div>
       )}
@@ -81,7 +89,7 @@ export default function Reciters() {
       </div>
 
       {!loading && !error && filtered.length === 0 && (
-        <p className="mt-12 text-center text-sm text-text-muted">No reciters match your filters.</p>
+        <p className="mt-12 text-center text-sm text-text-muted">{t('reciters.noMatch')}</p>
       )}
     </div>
   )

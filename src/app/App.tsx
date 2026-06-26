@@ -5,10 +5,12 @@ import { Providers } from './providers'
 import { useAudio } from '@/hooks/useAudio'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { useSleepTimerEngine } from '@/hooks/useSleepTimer'
+import { useApplyTheme } from '@/lib/theme'
 
 export default function App() {
   // The single, app-wide <audio> element. Mounted once, controlled by the store.
   const audioRef = useRef<HTMLAudioElement>(null)
+  useApplyTheme()
   useAudio(audioRef)
   useKeyboardShortcuts()
   useSleepTimerEngine()

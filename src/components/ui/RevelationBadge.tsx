@@ -1,7 +1,8 @@
 import type { RevelationType } from '@/types'
+import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 
-/** Meccan (gold) / Medinan (green) badge, with the Arabic label. */
+/** Meccan (gold) / Medinan (green) badge — localized to the UI language. */
 export function RevelationBadge({
   type,
   className,
@@ -9,6 +10,7 @@ export function RevelationBadge({
   type: RevelationType
   className?: string
 }) {
+  const t = useT()
   const isMeccan = type === 'Meccan'
   return (
     <span
@@ -20,11 +22,7 @@ export function RevelationBadge({
         className,
       )}
     >
-      <span dir="rtl" className="font-naskh">
-        {isMeccan ? 'مكية' : 'مدنية'}
-      </span>
-      <span className="text-text-muted">·</span>
-      {type}
+      {t(isMeccan ? 'revelation.meccan' : 'revelation.medinan')}
     </span>
   )
 }

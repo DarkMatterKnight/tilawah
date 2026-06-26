@@ -1,17 +1,24 @@
 import { X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useUIStore } from '@/store/uiStore'
-import { useSettingsStore, type TextView } from '@/store/settingsStore'
+import {
+  useSettingsStore,
+  type TextView,
+  type ThemeMode,
+  type DarkTheme,
+  type Accent,
+} from '@/store/settingsStore'
 import type { PlaybackRate } from '@/types'
+import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 
-const TEXT_VIEWS: { value: TextView; label: string }[] = [
-  { value: 'arabic', label: 'Arabic Only' },
-  { value: 'both', label: 'Arabic + Translation' },
-  { value: 'translation', label: 'Translation Only' },
-]
-
 const RATES: PlaybackRate[] = [0.75, 1, 1.25, 1.5]
+
+const ACCENT_SWATCH: Record<Accent, string> = {
+  emerald: '#1DB88A',
+  gold: '#C9A84C',
+  blue: '#388EE6',
+}
 
 function Segmented<T extends string | number>({
   options,
@@ -30,7 +37,7 @@ function Segmented<T extends string | number>({
           onClick={() => onChange(o.value)}
           className={cn(
             'flex-1 whitespace-nowrap rounded-pill px-3 py-1.5 text-xs font-medium transition-colors',
-            value === o.value ? 'bg-primary text-bg-base' : 'text-text-secondary hover:text-text-primary',
+            value === o.value ? 'bg-primary text-on-accent' : 'text-text-secondary hover:text-text-primary',
           )}
         >
           {o.label}
@@ -53,6 +60,23 @@ export function SettingsPanel() {
   const open = useUIStore((s) => s.settingsOpen)
   const close = useUIStore((s) => s.closeSettings)
   const s = useSettingsStore()
+  const t = useT()
+
+  const TEXT_VIEWS: { value: TextView; label: string }[] = [
+    { value: 'arabic', label: t('player.arabic') },
+    { value: 'both', label: t('player.both') },
+    { value: 'translation', label: t('player.translation') },
+  ]
+  const DARK_THEMES: { value: DarkTheme; label: string }[] = [
+    { value: 'midnight', label: t('settings.themeMidnight') },
+    { value: 'charcoal', label: t('settings.themeCharcoal') },
+    { value: 'warm', label: t('settings.themeWarm') },
+  ]
+  const ACCENTS: { value: Accent; label: string }[] = [
+    { value: 'emerald', label: t('settings.accentEmerald') },
+    { value: 'gold', label: t('settings.accentGold') },
+    { value: 'blue', label: t('settings.accentBlue') },
+  ]
 
   return (
     <AnimatePresence>
@@ -70,17 +94,17 @@ export function SettingsPanel() {
             exit={{ x: '100%' }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="scrollbar-custom absolute right-0 top-0 h-full w-[min(400px,90vw)] overflow-y-auto border-l border-border-default bg-bg-surface p-6"
+            className="scrollbar-custom absolute end-0 top-0 h-full w-[min(400px,90vw)] overflow-y-auto border-s border-border-default bg-bg-surface p-6"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-text-primary">Settings</h2>
-              <button onClick={close} aria-label="Close settings" className="text-text-muted hover:text-text-primary">
+              <h2 className="text-lg font-semibold text-text-primary">{t('settings.title')}</h2>
+              <button onClick={close} aria-label={t('settings.title')} className="text-text-muted hover:text-text-primary">
                 <X size={20} />
               </button>
             </div>
 
             <div className="mt-8 space-y-7">
-              <Row label="Interface language">
+              <Row label={t('settings.language')}>
                 <Segmented
                   options={[
                     { value: 'en', label: 'English' },
@@ -91,11 +115,50 @@ export function SettingsPanel() {
                 />
               </Row>
 
-              <Row label="Text display">
+              <Row label={t('settings.themeMode')}>
+                <Segmented
+                  options={[
+                    { value: 'system', label: t('settings.system') },
+                    { value: 'light', label: t('settings.light') },
+                    { value: 'dark', label: t('settings.dark') },
+                  ] as { value: ThemeMode; label: string }[]}
+                  value={s.themeMode}
+                  onChange={s.setThemeMode}
+                />
+              </Row>
+
+              {s.themeMode !== 'light' && (
+                <Row label={t('settings.darkStyle')}>
+                  <Segmented options={DARK_THEMES} value={s.darkTheme} onChange={s.setDarkTheme} />
+                </Row>
+              )}
+
+              <Row label={t('settings.accent')}>
+                <div className="flex gap-3">
+                  {ACCENTS.map((a) => (
+                    <button
+                      key={a.value}
+                      onClick={() => s.setAccent(a.value)}
+                      aria-label={a.label}
+                      className={cn(
+                        'flex items-center gap-2 rounded-pill border px-3 py-2 text-xs font-medium transition-colors',
+                        s.accent === a.value
+                          ? 'border-primary text-text-primary'
+                          : 'border-border-default text-text-secondary hover:text-text-primary',
+                      )}
+                    >
+                      <span className="h-4 w-4 rounded-full" style={{ background: ACCENT_SWATCH[a.value] }} />
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              </Row>
+
+              <Row label={t('settings.textDisplay')}>
                 <Segmented options={TEXT_VIEWS} value={s.textView} onChange={s.setTextView} />
               </Row>
 
-              <Row label={`Arabic text size · ${Math.round(s.arabicFontScale * 100)}%`}>
+              <Row label={t('settings.arabicSize', { n: Math.round(s.arabicFontScale * 100) })}>
                 <input
                   type="range"
                   min={0.8}
@@ -104,11 +167,11 @@ export function SettingsPanel() {
                   value={s.arabicFontScale}
                   onChange={(e) => s.setArabicFontScale(Number(e.target.value))}
                   className="w-full accent-primary"
-                  aria-label="Arabic text size"
+                  aria-label={t('settings.arabicSize', { n: Math.round(s.arabicFontScale * 100) })}
                 />
               </Row>
 
-              <Row label="Tajweed colors (approximate)">
+              <Row label={t('settings.tajweed')}>
                 <button
                   onClick={() => s.setTajweed(!s.tajweed)}
                   className={cn(
@@ -117,7 +180,7 @@ export function SettingsPanel() {
                   )}
                   role="switch"
                   aria-checked={s.tajweed}
-                  aria-label="Toggle Tajweed colors"
+                  aria-label={t('settings.tajweed')}
                 >
                   <span
                     className={cn(
@@ -128,7 +191,7 @@ export function SettingsPanel() {
                 </button>
               </Row>
 
-              <Row label="Default playback speed">
+              <Row label={t('settings.defaultSpeed')}>
                 <Segmented
                   options={RATES.map((r) => ({ value: r, label: `${r}×` }))}
                   value={s.defaultPlaybackRate}
@@ -136,28 +199,27 @@ export function SettingsPanel() {
                 />
               </Row>
 
-              <Row label="Prayer-times location">
+              <Row label={t('settings.prayerLocation')}>
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     value={s.prayerCity}
                     onChange={(e) => s.setPrayerLocation(e.target.value, s.prayerCountry)}
-                    placeholder="City"
+                    placeholder={t('settings.city')}
                     className="rounded-lg border border-border-default bg-bg-base px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
-                    aria-label="Prayer city"
+                    aria-label={t('settings.city')}
                   />
                   <input
                     value={s.prayerCountry}
                     onChange={(e) => s.setPrayerLocation(s.prayerCity, e.target.value)}
-                    placeholder="Country"
+                    placeholder={t('settings.country')}
                     className="rounded-lg border border-border-default bg-bg-base px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
-                    aria-label="Prayer country"
+                    aria-label={t('settings.country')}
                   />
                 </div>
               </Row>
 
               <p className="border-t border-border-subtle pt-5 text-xs leading-relaxed text-text-muted">
-                Sama streams audio from mp3quran.net & everyayah.com and text from AlQuran.cloud.
-                All free, no account, no tracking. Made for the sake of Allah.
+                {t('settings.about')}
               </p>
             </div>
           </motion.div>

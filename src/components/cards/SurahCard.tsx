@@ -6,6 +6,7 @@ import { SurahArtwork } from '@/components/quran/SurahArtwork'
 import { RevelationBadge } from '@/components/ui/RevelationBadge'
 import { toArabicIndic } from '@/lib/arabic'
 import { playSurahWithReciter } from '@/lib/playback'
+import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 interface SurahCardProps {
@@ -16,6 +17,7 @@ interface SurahCardProps {
 }
 
 export function SurahCard({ surah, reciter, className }: SurahCardProps) {
+  const t = useT()
   const handlePlay = (e: React.MouseEvent) => {
     if (!reciter) return // let the Link navigate to the surah page
     e.preventDefault()
@@ -40,7 +42,7 @@ export function SurahCard({ surah, reciter, className }: SurahCardProps) {
             aria-label={`Play ${surah.nameTransliteration}`}
             className="absolute inset-0 flex items-center justify-center rounded-card bg-black/55 opacity-0 transition-opacity group-hover:opacity-100"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-bg-base shadow-glow-green">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-on-accent shadow-glow-green">
               <Play size={16} className="ml-0.5" fill="currentColor" />
             </span>
           </button>
@@ -54,7 +56,7 @@ export function SurahCard({ surah, reciter, className }: SurahCardProps) {
             </p>
           </div>
           <p className="mt-0.5 truncate text-xs text-text-secondary">
-            {surah.nameTransliteration} · {surah.ayahCount} verses
+            {surah.nameTransliteration} · {t('common.verses', { n: surah.ayahCount })}
           </p>
         </div>
 

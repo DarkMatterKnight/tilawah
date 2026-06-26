@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from 'react'
 import { usePlayerStore } from '@/store/playerStore'
+import { setPositionState } from '@/lib/mediaSession'
 
 /**
  * Binds the singleton <audio> element (mounted once in App) to the player store.
@@ -20,6 +21,8 @@ export function useAudio(ref: RefObject<HTMLAudioElement>) {
     const onPause = () => store()._setPlaying(false)
     const onTimeUpdate = () => {
       store()._syncTime(el.currentTime, el.duration)
+      store()._syncAyahFromTime(el.currentTime) // follow-along highlight (timed reciters)
+      setPositionState(el.duration, el.currentTime, el.playbackRate)
       // Persist continue-listening roughly every 10s of playback.
       const now = Date.now()
       if (now - lastPersist > 10_000) {

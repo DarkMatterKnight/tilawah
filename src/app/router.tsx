@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Link } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
+import { useT } from '@/i18n'
 
 const Home = lazy(() => import('@/pages/Home'))
 const Reciters = lazy(() => import('@/pages/Reciters'))
@@ -11,16 +12,18 @@ const Favorites = lazy(() => import('@/pages/Favorites'))
 const Recent = lazy(() => import('@/pages/Recent'))
 const JuzPage = lazy(() => import('@/pages/JuzPage'))
 const Search = lazy(() => import('@/pages/Search'))
+const Famous = lazy(() => import('@/pages/Famous'))
 
 function NotFound() {
+  const t = useT()
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-32 text-center">
       <p dir="rtl" className="font-naskh text-5xl text-gold">
         ٤٠٤
       </p>
-      <p className="text-sm text-text-secondary">This page could not be found.</p>
+      <p className="text-sm text-text-secondary">{t('notFound.message')}</p>
       <Link to="/" className="text-sm font-medium text-primary hover:text-primary-dim">
-        Return home →
+        {t('notFound.returnHome')}
       </Link>
     </div>
   )
@@ -39,6 +42,7 @@ export const router = createBrowserRouter([
       { path: '/favorites', element: <Favorites /> },
       { path: '/recent', element: <Recent /> },
       { path: '/juz/:number', element: <JuzPage /> },
+      { path: '/famous', element: <Famous /> },
       { path: '/search', element: <Search /> },
       { path: '*', element: <NotFound /> },
     ],
