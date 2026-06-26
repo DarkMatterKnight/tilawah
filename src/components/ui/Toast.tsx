@@ -21,7 +21,7 @@ export function ToastHost() {
   const dismiss = useToastStore((s) => s.dismiss)
 
   return (
-    <div className="pointer-events-none fixed bottom-28 right-4 z-[60] flex w-[min(360px,90vw)] flex-col gap-2 md:bottom-28">
+    <div className="pointer-events-none fixed right-4 z-[60] flex w-[min(360px,90vw)] flex-col gap-2 bottom-[calc(9rem+env(safe-area-inset-bottom))] lg:bottom-28">
       <AnimatePresence initial={false}>
         {toasts.map((t) => {
           const Icon = ICON[t.variant]

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import { Play, Pause, SkipBack, SkipForward, AudioLines, Type } from 'lucide-react'
@@ -6,6 +6,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { getSurah } from '@/data/surahs'
 import { useReciters } from '@/hooks/useReciters'
 import { useQuranData } from '@/hooks/useQuranData'
+import { useScrollElement } from '@/app/scrollContext'
 import { usePlayerStore } from '@/store/playerStore'
 import { useSettingsStore, type TextView } from '@/store/settingsStore'
 import { playSurahWithReciter } from '@/lib/playback'
@@ -37,6 +38,7 @@ export default function SurahPlayer() {
   const surah = getSurah(surahNumber)
   const { reciters } = useReciters()
   const { text, loading, error, retry } = useQuranData(surah ? surahNumber : null)
+  const scrollEl = useScrollElement()
 
   // player state
   const curSurah = usePlayerStore((s) => s.currentSurah)
@@ -61,7 +63,6 @@ export default function SurahPlayer() {
   const [selectedReciter, setSelectedReciter] = useState<Reciter | null>(null)
   useEffect(() => {
     if (selectedReciter || reciters.length === 0 || !surah) return
-    // 1) explicit :reciter param, 2) currently-playing reciter, 3) first available
     const byParam = params.reciter ? reciters.find((r) => r.id === Number(params.reciter)) : null
     const playing = curReciter && curSurah?.number === surahNumber ? curReciter : null
     setSelectedReciter(byParam ?? playing ?? reciters[0] ?? null)
@@ -70,16 +71,12 @@ export default function SurahPlayer() {
   const isCurrent = curSurah?.number === surahNumber && curReciter?.id === selectedReciter?.id
   const verseAvailable = selectedReciter ? !!everyayahFolderForReciter(selectedReciter.name) : false
 
-  // active ayah: synced in verse mode, otherwise a local reading selection
   const [localAyah, setLocalAyah] = useState(1)
   const activeAyah = isCurrent && playbackMode === 'ayah' ? currentAyah : localAyah
 
   const handlePlay = () => {
-    if (isCurrent) {
-      togglePlay()
-    } else if (selectedReciter) {
-      playSurahWithReciter(surah!, selectedReciter)
-    }
+    if (isCurrent) togglePlay()
+    else if (selectedReciter) playSurahWithReciter(surah!, selectedReciter)
   }
 
   const onAyahClick = (n: number) => {
@@ -87,17 +84,35 @@ export default function SurahPlayer() {
     if (isCurrent && playbackMode === 'ayah') goToAyah(n)
   }
 
-  // ── virtualized ayah list ──
-  const scrollRef = useRef<HTMLDivElement>(null)
+  // ── virtualized ayah list, scrolling against the app's main element ──
+  const listRef = useRef<HTMLDivElement>(null)
+  const [scrollMargin, setScrollMargin] = useState(0)
   const ayahs = text?.ayahs ?? []
+
   const rowVirtualizer = useVirtualizer({
     count: ayahs.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => (textView === 'both' ? 180 : 120),
+    getScrollElement: () => scrollEl,
+    estimateSize: () => (textView === 'both' ? 200 : 130),
     overscan: 6,
+    scrollMargin,
   })
 
-  // re-measure when display options change
+  // measure the list's offset within the scroller (re-run on layout changes)
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (listRef.current && scrollEl) {
+        const top =
+          listRef.current.getBoundingClientRect().top -
+          scrollEl.getBoundingClientRect().top +
+          scrollEl.scrollTop
+        setScrollMargin(top)
+      }
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [scrollEl, ayahs.length, textView, surahNumber, selectedReciter])
+
   useEffect(() => {
     rowVirtualizer.measure()
   }, [textView, fontScale, tajweed, rowVirtualizer])
@@ -114,12 +129,79 @@ export default function SurahPlayer() {
   }
 
   const moshaf = selectedReciter ? defaultMoshaf(selectedReciter) : undefined
+  const playing = isCurrent && isPlaying
+
+  const reciterPicker = selectedReciter && (
+    <div className="flex items-center gap-2">
+      <Link to={`/reciter/${selectedReciter.id}`} className="shrink-0">
+        <GeometricAvatar seed={selectedReciter.name} size={36} showInitials={false} />
+      </Link>
+      <select
+        value={selectedReciter.id}
+        onChange={(e) => setSelectedReciter(reciters.find((r) => r.id === Number(e.target.value)) ?? null)}
+        className="max-w-[200px] rounded-pill border border-border-default bg-bg-surface/70 px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
+        aria-label="Choose reciter"
+      >
+        {reciters.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
 
   return (
     <div className="lg:grid lg:grid-cols-[45%_55%]">
-      {/* ── LEFT: player panel ── */}
-      <div className="bg-gradient-surah px-5 py-8 sm:px-8 lg:sticky lg:top-16 lg:self-start">
-        <div className="flex flex-col items-center text-center">
+      {/* ── LEFT: player panel (compact on mobile, full on desktop) ── */}
+      <div className="bg-gradient-surah px-5 pb-5 pt-5 sm:px-8 lg:sticky lg:top-0 lg:self-start lg:py-8">
+        {/* mobile: horizontal compact header */}
+        <div className="flex items-center gap-4 lg:hidden">
+          <SurahArtwork surahNumber={surah.number} size={72} />
+          <div className="min-w-0 flex-1">
+            <h1 dir="rtl" className="truncate font-naskh text-2xl text-text-primary">
+              {surah.nameArabic}
+            </h1>
+            <p className="truncate text-xs text-text-secondary">
+              {surah.nameTransliteration} · {surah.nameEnglish}
+            </p>
+            <div className="mt-1.5">
+              <RevelationBadge type={surah.revelationType} />
+            </div>
+          </div>
+          <button
+            onClick={handlePlay}
+            aria-label={playing ? 'Pause' : 'Play'}
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-bg-base shadow-glow-green active:scale-95"
+          >
+            {playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} className="ml-0.5" fill="currentColor" />}
+          </button>
+        </div>
+
+        {/* mobile: reciter + tools row */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 lg:hidden">
+          {reciterPicker}
+          <div className="flex items-center gap-3">
+            <PlaybackRateButton />
+            {verseAvailable && (
+              <button
+                onClick={() => setPlaybackMode(playbackMode === 'ayah' ? 'surah' : 'ayah')}
+                disabled={!isCurrent}
+                className={cn(
+                  'flex items-center gap-1.5 rounded-pill border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40',
+                  isCurrent && playbackMode === 'ayah' ? 'border-primary text-primary' : 'border-border-default text-text-secondary',
+                )}
+              >
+                <AudioLines size={15} /> Verse
+              </button>
+            )}
+            {selectedReciter && moshaf && <DownloadButton surah={surah} reciter={selectedReciter} moshaf={moshaf} size={17} />}
+            {selectedReciter && <ShareButton surah={surah} reciter={selectedReciter} size={17} />}
+          </div>
+        </div>
+
+        {/* desktop: centered full panel */}
+        <div className="hidden flex-col items-center text-center lg:flex">
           <SurahArtwork surahNumber={surah.number} size={148} />
           <h1 dir="rtl" className="mt-6 font-naskh text-4xl text-text-primary">
             {surah.nameArabic}
@@ -128,48 +210,24 @@ export default function SurahPlayer() {
             {surah.nameTransliteration} · {surah.nameEnglish}
           </p>
           <div className="mt-3 flex items-center gap-2">
-            <span className="font-naskh text-sm text-gold">
-              سورة {toArabicIndic(surah.number)}
-            </span>
+            <span className="font-naskh text-sm text-gold">سورة {toArabicIndic(surah.number)}</span>
             <RevelationBadge type={surah.revelationType} />
           </div>
 
-          {/* reciter */}
-          {selectedReciter && (
-            <div className="mt-6 flex items-center gap-3">
-              <Link to={`/reciter/${selectedReciter.id}`}>
-                <GeometricAvatar seed={selectedReciter.name} size={40} showInitials={false} />
-              </Link>
-              <select
-                value={selectedReciter.id}
-                onChange={(e) =>
-                  setSelectedReciter(reciters.find((r) => r.id === Number(e.target.value)) ?? null)
-                }
-                className="max-w-[220px] rounded-pill border border-border-default bg-bg-surface/70 px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
-                aria-label="Choose reciter"
-              >
-                {reciters.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          {selectedReciter && <div className="mt-6">{reciterPicker}</div>}
 
-          <WaveformVisualizer isPlaying={isCurrent && isPlaying} bars={24} className="mt-8 w-full max-w-sm" />
+          <WaveformVisualizer isPlaying={playing} bars={24} className="mt-8 w-full max-w-sm" />
 
-          {/* controls */}
           <div className="mt-6 flex items-center gap-5">
             <button onClick={prev} aria-label="Previous surah" className="text-text-secondary hover:text-text-primary" disabled={!isCurrent}>
               <SkipBack size={22} fill="currentColor" />
             </button>
             <button
               onClick={handlePlay}
-              aria-label={isCurrent && isPlaying ? 'Pause' : 'Play'}
+              aria-label={playing ? 'Pause' : 'Play'}
               className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-bg-base transition-transform hover:scale-105 hover:bg-primary-dim"
             >
-              {isCurrent && isPlaying ? <Pause size={28} fill="currentColor" /> : <Play size={28} className="ml-1" fill="currentColor" />}
+              {playing ? <Pause size={28} fill="currentColor" /> : <Play size={28} className="ml-1" fill="currentColor" />}
             </button>
             <button onClick={next} aria-label="Next surah" className="text-text-secondary hover:text-text-primary" disabled={!isCurrent}>
               <SkipForward size={22} fill="currentColor" />
@@ -184,9 +242,7 @@ export default function SurahPlayer() {
                 disabled={!isCurrent}
                 className={cn(
                   'flex items-center gap-1.5 rounded-pill border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40',
-                  isCurrent && playbackMode === 'ayah'
-                    ? 'border-primary text-primary'
-                    : 'border-border-default text-text-secondary hover:text-text-primary',
+                  isCurrent && playbackMode === 'ayah' ? 'border-primary text-primary' : 'border-border-default text-text-secondary hover:text-text-primary',
                 )}
                 title={isCurrent ? 'Toggle verse-by-verse' : 'Play this surah first'}
               >
@@ -199,10 +255,9 @@ export default function SurahPlayer() {
         </div>
       </div>
 
-      {/* ── RIGHT: text panel ── */}
-      <div className="flex min-h-0 flex-col">
-        {/* sticky header */}
-        <div className="sticky top-16 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-bg-base/80 px-5 py-3 backdrop-blur-xl">
+      {/* ── RIGHT: text panel (flows in the page; sticky controls) ── */}
+      <div>
+        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-y border-border-subtle bg-bg-base/85 px-4 py-2.5 backdrop-blur-xl">
           <div className="flex gap-1 rounded-pill border border-border-subtle bg-bg-surface p-1">
             {TEXT_VIEWS.map((v) => (
               <button
@@ -226,14 +281,13 @@ export default function SurahPlayer() {
               step={0.1}
               value={fontScale}
               onChange={(e) => setFontScale(Number(e.target.value))}
-              className="w-28 accent-primary"
+              className="w-24 accent-primary sm:w-28"
               aria-label="Arabic font size"
             />
           </div>
         </div>
 
-        {/* ayah list */}
-        <div ref={scrollRef} className="scrollbar-custom h-[calc(100dvh-13rem)] overflow-y-auto px-3 lg:h-[calc(100dvh-9rem)]">
+        <div className="px-3">
           <BismillahHeader surahNumber={surah.number} />
 
           {loading && (
@@ -254,7 +308,7 @@ export default function SurahPlayer() {
           )}
 
           {!loading && !error && ayahs.length > 0 && (
-            <div style={{ height: rowVirtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
+            <div ref={listRef} style={{ height: rowVirtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
               {rowVirtualizer.getVirtualItems().map((vi) => {
                 const ayah = ayahs[vi.index]
                 return (
@@ -262,7 +316,13 @@ export default function SurahPlayer() {
                     key={vi.key}
                     data-index={vi.index}
                     ref={rowVirtualizer.measureElement}
-                    style={{ position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(${vi.start}px)` }}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      transform: `translateY(${vi.start - scrollMargin}px)`,
+                    }}
                   >
                     <AyahBlock
                       ayah={ayah}
@@ -277,8 +337,6 @@ export default function SurahPlayer() {
               })}
             </div>
           )}
-
-          <div className="h-8" />
         </div>
       </div>
     </div>

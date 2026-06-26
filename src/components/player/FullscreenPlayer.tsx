@@ -69,7 +69,11 @@ export function FullscreenPlayer() {
           </div>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg-base/40 via-bg-base/70 to-bg-base" />
 
-          <div className="relative flex h-full flex-col">
+          <div className="relative flex h-full flex-col pt-[env(safe-area-inset-top)]">
+            {/* swipe-down handle (mobile affordance) */}
+            <div className="flex justify-center pt-2 lg:hidden">
+              <span className="h-1.5 w-10 rounded-full bg-text-muted/40" />
+            </div>
             {/* header */}
             <div className="flex items-center justify-between px-5 py-4">
               <button onClick={close} aria-label="Close player" className="text-text-secondary transition-colors hover:text-text-primary">
@@ -121,7 +125,7 @@ export function FullscreenPlayer() {
             </div>
 
             {/* controls */}
-            <div className="mx-auto w-full max-w-2xl px-6 pb-10">
+            <div className="mx-auto w-full max-w-2xl px-6 pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
               <ProgressBar variant="thick" />
               <div className="mt-1.5 flex items-center justify-between text-xs tabular-nums text-text-muted">
                 <span>{formatTime(currentTime)}</span>
