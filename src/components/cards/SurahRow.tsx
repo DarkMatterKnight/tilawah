@@ -1,0 +1,113 @@
+import { Play, Heart, Download } from 'lucide-react'
+import type { Surah, Reciter } from '@/types'
+import { Equalizer } from '@/components/player/Equalizer'
+import { RevelationBadge } from '@/components/ui/RevelationBadge'
+import { usePlayerStore } from '@/store/playerStore'
+import { useFavoritesStore } from '@/store/favoritesStore'
+import { playSurahWithReciter } from '@/lib/playback'
+import { surahAudioUrl, downloadFilename } from '@/lib/audioUrl'
+import { defaultMoshaf } from '@/lib/api/mp3quran'
+import { toArabicIndic } from '@/lib/arabic'
+import { toast } from '@/store/toastStore'
+import { cn } from '@/lib/cn'
+
+interface SurahRowProps {
+  surah: Surah
+  reciter: Reciter
+  index: number
+}
+
+/** Spotify-style track row for a reciter's surah list. */
+export function SurahRow({ surah, reciter, index }: SurahRowProps) {
+  const currentSurah = usePlayerStore((s) => s.currentSurah)
+  const currentReciter = usePlayerStore((s) => s.currentReciter)
+  const isPlaying = usePlayerStore((s) => s.isPlaying)
+  const isFav = useFavoritesStore((s) => s.surahNumbers.includes(surah.number))
+  const toggleSurah = useFavoritesStore((s) => s.toggleSurah)
+
+  const isActive = currentSurah?.number === surah.number && currentReciter?.id === reciter.id
+
+  const handleDownload = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    const m = defaultMoshaf(reciter)
+    if (!m) return
+    const a = document.createElement('a')
+    a.href = surahAudioUrl(m, surah.number)
+    a.download = downloadFilename(reciter.name, surah.nameTransliteration)
+    a.rel = 'noopener'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    toast.info(`Downloading ${surah.nameTransliteration}…`)
+  }
+
+  return (
+    <div
+      onClick={() => playSurahWithReciter(surah, reciter)}
+      className={cn(
+        'group grid cursor-pointer grid-cols-[28px_1fr_auto] items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-bg-elevated sm:grid-cols-[28px_1fr_auto_auto]',
+        isActive && 'bg-bg-elevated/60',
+      )}
+    >
+      {/* index / play / equalizer */}
+      <div className="flex h-7 w-7 items-center justify-center text-sm text-text-muted">
+        {isActive ? (
+          <Equalizer animate={isPlaying} />
+        ) : (
+          <>
+            <span className="group-hover:hidden">{index + 1}</span>
+            <Play size={15} className="hidden group-hover:block" fill="currentColor" />
+          </>
+        )}
+      </div>
+
+      {/* names */}
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="font-naskh text-xs text-gold">{toArabicIndic(surah.number)}</span>
+          <p
+            className={cn(
+              'truncate font-naskh text-base',
+              isActive ? 'text-primary' : 'text-text-primary',
+            )}
+            dir="rtl"
+          >
+            {surah.nameArabic}
+          </p>
+        </div>
+        <p className="truncate text-xs text-text-secondary">
+          {surah.nameTransliteration} · {surah.nameEnglish}
+        </p>
+      </div>
+
+      {/* ayah count + badge (desktop) */}
+      <div className="hidden items-center gap-3 sm:flex">
+        <RevelationBadge type={surah.revelationType} />
+        <span className="w-16 text-right text-xs tabular-nums text-text-muted">
+          {surah.ayahCount} verses
+        </span>
+      </div>
+
+      {/* actions */}
+      <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            toggleSurah(surah.number)
+          }}
+          aria-label={isFav ? 'Remove bookmark' : 'Bookmark surah'}
+          className={cn('rounded p-1.5 transition-colors hover:text-text-primary', isFav ? 'text-primary opacity-100' : 'text-text-muted')}
+        >
+          <Heart size={15} fill={isFav ? 'currentColor' : 'none'} />
+        </button>
+        <button
+          onClick={handleDownload}
+          aria-label="Download surah"
+          className="rounded p-1.5 text-text-muted transition-colors hover:text-text-primary"
+        >
+          <Download size={15} />
+        </button>
+      </div>
+    </div>
+  )
+}

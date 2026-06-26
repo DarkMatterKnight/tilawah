@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-bg-base font-sans text-text-primary antialiased;
+    margin: 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Arabic text rendering quality */
+  .font-arabic,
+  .font-naskh {
+    font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+  }
+
+  ::selection {
+    background: rgba(29, 184, 138, 0.3);
+    color: #f0ede8;
+  }
+
+  /* Remove number input spinners */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+@layer components {
+  /* Custom scrollbar — subtle, premium */
+  .scrollbar-custom {
+    scrollbar-width: thin;
+    scrollbar-color: #2a2a32 transparent;
+  }
+  .scrollbar-custom::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scrollbar-custom::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-custom::-webkit-scrollbar-thumb {
+    background-color: #2a2a32;
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+    background-color: #3d3d48;
+    background-clip: content-box;
+  }
+
+  /* Hide scrollbar for horizontal carousels while keeping scroll */
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Equalizer bars (active row / playing indicator) */
+  .eq-bar {
+    width: 2px;
+    height: 14px;
+    border-radius: 2px;
+    background-color: currentColor;
+    transform-origin: bottom center;
+    animation: eq-bar 0.9s ease-in-out infinite;
+  }
+
+  @keyframes eq-bar {
+    0%,
+    100% {
+      transform: scaleY(0.3);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+}
+
+@layer utilities {
+  /* Arabic numerals helper class for tabular alignment */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
