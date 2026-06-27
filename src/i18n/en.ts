@@ -15,6 +15,8 @@ export const en = {
 
   'common.seeAll': 'See All',
   'common.tryAgain': 'Try again',
+  'common.on': 'On',
+  'common.off': 'Off',
   'common.verses': '{n} verses',
   'common.surahs': '{n} surahs',
 

@@ -17,6 +17,8 @@ export const ar: Record<TranslationKey, string> = {
 
   'common.seeAll': 'عرض الكل',
   'common.tryAgain': 'إعادة المحاولة',
+  'common.on': 'تشغيل',
+  'common.off': 'إيقاف',
   'common.verses': '{n} آية',
   'common.surahs': '{n} سورة',
 

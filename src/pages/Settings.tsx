@@ -154,23 +154,14 @@ export default function Settings() {
         </Row>
 
         <Row label={t('settings.tajweed')}>
-          <button
-            onClick={() => s.setTajweed(!s.tajweed)}
-            className={cn(
-              'relative h-7 w-12 rounded-pill border transition-colors',
-              s.tajweed ? 'border-primary bg-primary' : 'border-border-strong bg-bg-elevated',
-            )}
-            role="switch"
-            aria-checked={s.tajweed}
-            aria-label={t('settings.tajweed')}
-          >
-            <span
-              className={cn(
-                'absolute top-[3px] h-5 w-5 rounded-full bg-white shadow-md transition-transform',
-                s.tajweed ? 'translate-x-[22px] rtl:-translate-x-[22px]' : 'translate-x-0.5 rtl:-translate-x-0.5',
-              )}
-            />
-          </button>
+          <Segmented
+            options={[
+              { value: 'on', label: t('common.on') },
+              { value: 'off', label: t('common.off') },
+            ]}
+            value={s.tajweed ? 'on' : 'off'}
+            onChange={(v) => s.setTajweed(v === 'on')}
+          />
         </Row>
 
         <Row label={t('settings.defaultSpeed')}>
