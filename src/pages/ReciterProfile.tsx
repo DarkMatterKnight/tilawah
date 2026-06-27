@@ -5,6 +5,8 @@ import { useReciters } from '@/hooks/useReciters'
 import { ReciterAvatar } from '@/components/quran/ReciterAvatar'
 import { SurahRow } from '@/components/cards/SurahRow'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { useSettingsStore } from '@/store/settingsStore'
+import { reciterDisplayName } from '@/lib/displayName'
 import { useFavoritesStore } from '@/store/favoritesStore'
 import { playReciter, availableSurahs } from '@/lib/playback'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
@@ -25,6 +27,7 @@ export default function ReciterProfile() {
 
   const isFav = useFavoritesStore((s) => s.reciterIds.includes(reciterId))
   const toggleReciter = useFavoritesStore((s) => s.toggleReciter)
+  const lang = useSettingsStore((s) => s.language)
   const t = useT()
 
   useSeo({
@@ -88,19 +91,25 @@ export default function ReciterProfile() {
 
   return (
     <div>
-      {/* banner */}
+      {/* banner — the seeded gradient is always dark, so content is light-on-dark
+          in every theme (a deliberate, consistent hero like an artist page) */}
       <div
-        className="relative px-4 pb-6 pt-10 sm:px-8"
+        className="relative overflow-hidden px-4 pb-6 pt-10 text-white sm:px-8"
         style={{ background: `linear-gradient(135deg, ${colors.from}, ${colors.to})` }}
       >
-        <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-end">
+        {/* legibility scrim */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10" />
+
+        <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:items-end">
           <ReciterAvatar name={reciter.name} size={120} className="shadow-card" />
-          <div className="text-center sm:text-left">
-            <span className="flex items-center justify-center gap-1.5 text-xs font-medium text-primary sm:justify-start">
-              <BadgeCheck size={15} /> {t('reciters.verified')}
+          <div className="text-center sm:text-start">
+            <span className="flex items-center justify-center gap-1.5 text-xs font-medium text-white/90 sm:justify-start">
+              <BadgeCheck size={15} className="text-primary" /> {t('reciters.verified')}
             </span>
-            <h1 className="mt-1 text-3xl font-bold text-text-primary sm:text-4xl">{reciter.name}</h1>
-            <p className="mt-2 text-sm text-text-secondary">
+            <h1 dir="auto" className="mt-1 text-3xl font-bold sm:text-4xl">
+              {reciterDisplayName(reciter, lang)}
+            </h1>
+            <p className="mt-2 text-sm text-white/70">
               {t('common.surahs', { n: surahs.length })}
               {moshaf ? ` · ${moshaf.name}` : ''}
             </p>
@@ -108,16 +117,16 @@ export default function ReciterProfile() {
         </div>
 
         {/* actions */}
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="relative mt-6 flex flex-wrap items-center gap-3">
           <button
             onClick={() => playReciter(reciter, { moshaf })}
-            className="flex items-center gap-2 rounded-pill bg-primary px-6 py-3 text-sm font-semibold text-on-accent transition-colors hover:bg-primary-dim"
+            className="flex items-center gap-2 rounded-pill bg-primary px-6 py-3 text-sm font-semibold text-on-accent shadow-glow-green transition-colors hover:bg-primary-dim"
           >
             <Play size={18} fill="currentColor" /> {t('profile.playAll')}
           </button>
           <button
             onClick={() => playReciter(reciter, { shuffle: true })}
-            className="flex items-center gap-2 rounded-pill border border-border-strong px-5 py-3 text-sm font-semibold text-text-primary transition-colors hover:border-primary hover:text-primary"
+            className="flex items-center gap-2 rounded-pill border border-white/30 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10"
           >
             <Shuffle size={18} /> {t('profile.shuffle')}
           </button>
@@ -126,7 +135,7 @@ export default function ReciterProfile() {
             aria-label={isFav ? 'Unfavorite reciter' : 'Favorite reciter'}
             className={cn(
               'flex h-12 w-12 items-center justify-center rounded-full border transition-colors',
-              isFav ? 'border-primary text-primary' : 'border-border-strong text-text-secondary hover:text-text-primary',
+              isFav ? 'border-white bg-white/15 text-white' : 'border-white/40 text-white/80 hover:bg-white/10',
             )}
           >
             <Heart size={20} fill={isFav ? 'currentColor' : 'none'} />
@@ -136,11 +145,11 @@ export default function ReciterProfile() {
             <select
               value={moshaf?.id}
               onChange={(e) => setMoshafId(Number(e.target.value))}
-              className="ml-auto h-11 rounded-pill border border-border-default bg-bg-surface/70 px-4 text-sm text-text-secondary focus:border-primary focus:outline-none"
+              className="ms-auto h-11 rounded-pill border border-white/25 bg-black/30 px-4 text-sm text-white focus:border-white focus:outline-none"
               aria-label="Select narration"
             >
               {reciter.moshaf.map((m) => (
-                <option key={m.id} value={m.id}>
+                <option key={m.id} value={m.id} className="text-text-primary">
                   {m.name}
                 </option>
               ))}

@@ -4,6 +4,7 @@ import { Play, Loader2 } from 'lucide-react'
 import type { Reciter } from '@/types'
 import { ReciterAvatar } from '@/components/quran/ReciterAvatar'
 import { playReciter } from '@/lib/playback'
+import { useSettingsStore } from '@/store/settingsStore'
 import { cn } from '@/lib/cn'
 
 interface ReciterCardProps {
@@ -19,6 +20,11 @@ interface ReciterCardProps {
 /** 180×220 reciter card with hover play overlay and geometric avatar. */
 export function ReciterCard({ name, arabicName, flag, country, reciter, className }: ReciterCardProps) {
   const resolved = !!reciter
+  const lang = useSettingsStore((s) => s.language)
+  const ar = arabicName ?? reciter?.arabicName
+  const en = reciter?.name ?? name
+  const primaryArabic = lang === 'ar' && !!ar
+  const primaryName = primaryArabic ? ar! : en
 
   const handlePlay = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -55,12 +61,15 @@ export function ReciterCard({ name, arabicName, flag, country, reciter, classNam
       </div>
 
       <div className="mt-4 w-full text-center">
-        <p className="truncate font-naskh text-base text-text-primary" dir="rtl">
-          {arabicName ?? reciter?.arabicName ?? reciter?.name ?? name}
+        <p
+          className={cn('truncate text-base text-text-primary', primaryArabic && 'font-naskh')}
+          dir={primaryArabic ? 'rtl' : 'auto'}
+        >
+          {primaryName}
         </p>
         <p className="mt-1 truncate text-xs text-text-secondary">
-          {flag && <span className="mr-1">{flag}</span>}
-          {country ?? name}
+          {flag && <span className="me-1">{flag}</span>}
+          {country ?? (primaryArabic ? en : (ar ?? en))}
         </p>
       </div>
     </motion.div>

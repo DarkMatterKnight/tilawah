@@ -5,11 +5,13 @@ import { getSurah } from '@/data/surahs'
 import { playFamous } from '@/lib/playback'
 import { SurahArtwork } from '@/components/quran/SurahArtwork'
 import { Section, HScroll } from '@/components/ui/Section'
+import { useSettingsStore } from '@/store/settingsStore'
 import { useT, type TranslationKey } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 export function FamousCard({ entry, className }: { entry: FamousRecitation; className?: string }) {
   const t = useT()
+  const lang = useSettingsStore((s) => s.language)
   const surah = getSurah(entry.surahNumber)
   if (!surah) return null
   const tagKey = `tag.${entry.tag.toLowerCase()}` as TranslationKey
@@ -37,7 +39,9 @@ export function FamousCard({ entry, className }: { entry: FamousRecitation; clas
       <p dir="rtl" className="mt-3 truncate font-naskh text-base text-text-primary">
         {surah.nameArabic}
       </p>
-      <p className="truncate text-xs text-text-secondary">{entry.reciterName}</p>
+      <p dir="auto" className="truncate text-xs text-text-secondary">
+        {lang === 'ar' ? entry.reciterArabic : entry.reciterName}
+      </p>
     </motion.button>
   )
 }

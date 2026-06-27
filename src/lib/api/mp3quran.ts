@@ -2,7 +2,8 @@ import type { Reciter, Moshaf } from '@/types'
 import { cacheGet, cacheSet, TTL } from '../cache'
 
 const RECITERS_URL = 'https://www.mp3quran.net/api/v3/reciters?language=eng'
-const CACHE_KEY = 'reciters:eng'
+const RECITERS_URL_AR = 'https://www.mp3quran.net/api/v3/reciters?language=ar'
+const CACHE_KEY = 'reciters:eng+ar'
 
 // Shape of the raw mp3quran.net v3 response.
 interface RawMoshaf {
@@ -56,10 +57,25 @@ export async function getReciters(): Promise<Reciter[]> {
     const res = await fetch(RECITERS_URL)
     if (!res.ok) throw new Error(`mp3quran ${res.status}`)
     const json = (await res.json()) as RawResponse
-    const reciters = (json.reciters ?? [])
+    let reciters = (json.reciters ?? [])
       .map(normalize)
       .filter((r) => r.moshaf.length > 0)
     if (reciters.length === 0) throw new Error('mp3quran returned no reciters')
+
+    // Best-effort enrichment: fetch the Arabic list and attach arabicName by id
+    // so reciter names can localize. Non-fatal — English names ship regardless.
+    try {
+      const arRes = await fetch(RECITERS_URL_AR)
+      if (arRes.ok) {
+        const arJson = (await arRes.json()) as RawResponse
+        const arById = new Map<number, string>()
+        for (const r of arJson.reciters ?? []) if (r?.name) arById.set(r.id, r.name)
+        reciters = reciters.map((r) => ({ ...r, arabicName: arById.get(r.id) }))
+      }
+    } catch {
+      /* keep English-only names */
+    }
+
     cacheSet(CACHE_KEY, reciters, TTL.DAY)
     return reciters
   } catch (err) {

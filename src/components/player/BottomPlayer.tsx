@@ -14,6 +14,8 @@ import {
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { usePlayerStore } from '@/store/playerStore'
+import { useSettingsStore } from '@/store/settingsStore'
+import { reciterDisplayName } from '@/lib/displayName'
 import { SurahArtwork } from '@/components/quran/SurahArtwork'
 import { Equalizer } from './Equalizer'
 import { ProgressBar } from './ProgressBar'
@@ -41,9 +43,11 @@ export function BottomPlayer() {
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle)
   const cycleRepeat = usePlayerStore((s) => s.cycleRepeat)
   const openFullscreen = usePlayerStore((s) => s.openFullscreen)
+  const lang = useSettingsStore((s) => s.language)
 
   if (!surah || !reciter) return null
 
+  const reciterName = reciterDisplayName(reciter, lang)
   const art = surahArtwork(surah.number)
   const pct = duration > 0 ? (currentTime / duration) * 100 : 0
 
@@ -73,7 +77,7 @@ export function BottomPlayer() {
                   <span className="text-text-secondary"> · {surah.nameTransliteration}</span>
                 </p>
               </div>
-              <p className="truncate text-xs text-text-secondary">{reciter.name}</p>
+              <p dir="auto" className="truncate text-xs text-text-secondary">{reciterName}</p>
             </div>
           </button>
           <button
@@ -133,7 +137,7 @@ export function BottomPlayer() {
                 <span className="font-naskh">{surah.nameArabic}</span>
                 <span className="text-text-secondary"> · {surah.nameTransliteration}</span>
               </p>
-              <p className="truncate text-xs text-text-secondary">{reciter.name}</p>
+              <p dir="auto" className="truncate text-xs text-text-secondary">{reciterName}</p>
             </div>
           </button>
 

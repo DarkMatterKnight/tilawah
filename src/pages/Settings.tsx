@@ -156,12 +156,20 @@ export default function Settings() {
         <Row label={t('settings.tajweed')}>
           <button
             onClick={() => s.setTajweed(!s.tajweed)}
-            className={cn('relative h-7 w-12 rounded-pill transition-colors', s.tajweed ? 'bg-primary' : 'bg-border-default')}
+            className={cn(
+              'relative h-7 w-12 rounded-pill border transition-colors',
+              s.tajweed ? 'border-primary bg-primary' : 'border-border-strong bg-bg-elevated',
+            )}
             role="switch"
             aria-checked={s.tajweed}
             aria-label={t('settings.tajweed')}
           >
-            <span className={cn('absolute top-1 h-5 w-5 rounded-full bg-text-primary transition-transform', s.tajweed ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1')} />
+            <span
+              className={cn(
+                'absolute top-[3px] h-5 w-5 rounded-full bg-white shadow-md transition-transform',
+                s.tajweed ? 'translate-x-[22px] rtl:-translate-x-[22px]' : 'translate-x-0.5 rtl:-translate-x-0.5',
+              )}
+            />
           </button>
         </Row>
 

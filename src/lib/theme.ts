@@ -12,12 +12,23 @@ export function resolveTheme(mode: ThemeMode, darkTheme: DarkTheme): string {
   return systemPrefersDark() ? darkTheme : 'light'
 }
 
+function setThemeColor(color: string) {
+  // iOS Safari ignores in-place `content` mutations on the theme-color meta until
+  // a reload — leaving the status-bar / safe-area tint ("padding") stale after a
+  // theme switch. Removing every theme-color node and appending a fresh one
+  // forces Safari to re-evaluate it immediately.
+  document.head.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove())
+  const meta = document.createElement('meta')
+  meta.setAttribute('name', 'theme-color')
+  meta.setAttribute('content', color)
+  document.head.appendChild(meta)
+}
+
 function apply(theme: string, accent: string) {
   const root = document.documentElement
   root.dataset.theme = theme
   root.dataset.accent = accent
-  const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', THEME_COLOR[theme] ?? THEME_COLOR.midnight)
+  setThemeColor(THEME_COLOR[theme] ?? THEME_COLOR.midnight)
 }
 
 /**

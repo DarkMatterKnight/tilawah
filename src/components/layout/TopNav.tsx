@@ -3,6 +3,8 @@ import { Search, Settings, ChevronRight } from 'lucide-react'
 import { useUIStore } from '@/store/uiStore'
 import { useReciters, findReciterById } from '@/hooks/useReciters'
 import { getSurah } from '@/data/surahs'
+import { useSettingsStore } from '@/store/settingsStore'
+import { reciterDisplayName } from '@/lib/displayName'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 
@@ -14,6 +16,7 @@ interface Crumb {
 function useBreadcrumbs(): Crumb[] {
   const { pathname } = useLocation()
   const { reciters } = useReciters()
+  const lang = useSettingsStore((s) => s.language)
   const t = useT()
   const parts = pathname.split('/').filter(Boolean)
   const crumbs: Crumb[] = [{ label: t('nav.home'), to: '/' }]
@@ -27,7 +30,7 @@ function useBreadcrumbs(): Crumb[] {
     case 'reciter': {
       crumbs.push({ label: t('nav.reciters'), to: '/reciters' })
       const r = param ? findReciterById(reciters, Number(param)) : null
-      crumbs.push({ label: r?.name ?? t('nav.reciters') })
+      crumbs.push({ label: r ? reciterDisplayName(r, lang) : t('nav.reciters') })
       break
     }
     case 'surahs':
@@ -36,7 +39,7 @@ function useBreadcrumbs(): Crumb[] {
     case 'surah': {
       crumbs.push({ label: t('nav.surahs'), to: '/surahs' })
       const s = param ? getSurah(Number(param)) : null
-      crumbs.push({ label: s?.nameTransliteration ?? t('nav.surahs') })
+      crumbs.push({ label: s ? (lang === 'ar' ? s.nameArabic : s.nameTransliteration) : t('nav.surahs') })
       break
     }
     case 'favorites':

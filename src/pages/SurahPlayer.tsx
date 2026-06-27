@@ -22,6 +22,7 @@ import { DownloadButton } from '@/components/ui/DownloadButton'
 import { ShareButton } from '@/components/ui/ShareButton'
 import { AyahSkeleton } from '@/components/ui/Skeleton'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
+import { reciterDisplayName, surahSubtitle } from '@/lib/displayName'
 import { toArabicIndic } from '@/lib/arabic'
 import { useSeo } from '@/lib/seo'
 import { useT, type TranslationKey } from '@/i18n'
@@ -58,6 +59,7 @@ export default function SurahPlayer() {
   // settings
   const textView = useSettingsStore((s) => s.textView)
   const setTextView = useSettingsStore((s) => s.setTextView)
+  const lang = useSettingsStore((s) => s.language)
   const fontScale = useSettingsStore((s) => s.arabicFontScale)
   const setFontScale = useSettingsStore((s) => s.setArabicFontScale)
   const tajweed = useSettingsStore((s) => s.tajweed)
@@ -170,7 +172,7 @@ export default function SurahPlayer() {
       >
         {reciters.map((r) => (
           <option key={r.id} value={r.id}>
-            {r.name}
+            {reciterDisplayName(r, lang)}
           </option>
         ))}
       </select>
@@ -189,7 +191,7 @@ export default function SurahPlayer() {
               {surah.nameArabic}
             </h1>
             <p className="truncate text-xs text-text-secondary">
-              {surah.nameTransliteration} · {surah.nameEnglish}
+              {surahSubtitle(surah, lang)}
             </p>
             <div className="mt-1.5">
               <RevelationBadge type={surah.revelationType} />
@@ -233,7 +235,7 @@ export default function SurahPlayer() {
             {surah.nameArabic}
           </h1>
           <p className="mt-2 text-sm text-text-secondary">
-            {surah.nameTransliteration} · {surah.nameEnglish}
+            {surahSubtitle(surah, lang)}
           </p>
           <div className="mt-3 flex items-center gap-2">
             <span className="font-naskh text-sm text-gold">سورة {toArabicIndic(surah.number)}</span>

@@ -6,6 +6,8 @@ import { PrayerWidget } from '@/components/ui/PrayerWidget'
 import { useFavoritesStore } from '@/store/favoritesStore'
 import { useReciters, findReciterById } from '@/hooks/useReciters'
 import { getSurah } from '@/data/surahs'
+import { useSettingsStore } from '@/store/settingsStore'
+import { reciterDisplayName } from '@/lib/displayName'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 
@@ -13,6 +15,7 @@ export function Sidebar() {
   const reciterIds = useFavoritesStore((s) => s.reciterIds)
   const surahNumbers = useFavoritesStore((s) => s.surahNumbers)
   const { reciters } = useReciters()
+  const lang = useSettingsStore((s) => s.language)
   const t = useT()
 
   return (
@@ -69,9 +72,10 @@ export function Sidebar() {
               <Link
                 key={`r-${id}`}
                 to={`/reciter/${id}`}
+                dir="auto"
                 className="block truncate rounded-lg px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
               >
-                {r?.name ?? `Reciter #${id}`}
+                {r ? reciterDisplayName(r, lang) : `Reciter #${id}`}
               </Link>
             )
           })}

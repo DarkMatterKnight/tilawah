@@ -7,6 +7,9 @@ import { useReciters } from '@/hooks/useReciters'
 import { SURAHS } from '@/data/surahs'
 import { SurahArtwork } from '@/components/quran/SurahArtwork'
 import { ReciterAvatar } from '@/components/quran/ReciterAvatar'
+import { useSettingsStore } from '@/store/settingsStore'
+import { reciterDisplayName } from '@/lib/displayName'
+import { useT } from '@/i18n'
 
 function useDebounced<T>(value: T, delay = 300): T {
   const [v, setV] = useState(value)
@@ -22,6 +25,8 @@ export function SearchOverlay() {
   const close = useUIStore((s) => s.closeSearch)
   const { reciters } = useReciters()
   const navigate = useNavigate()
+  const lang = useSettingsStore((s) => s.language)
+  const t = useT()
   const [query, setQuery] = useState('')
   const debounced = useDebounced(query, 300)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -54,8 +59,14 @@ export function SearchOverlay() {
 
   const reciterResults = useMemo(() => {
     if (!q) return []
-    return reciters.filter((r) => r.name.toLowerCase().includes(q)).slice(0, 8)
-  }, [q, reciters])
+    return reciters
+      .filter(
+        (r) =>
+          r.name.toLowerCase().includes(q) ||
+          (r.arabicName ? r.arabicName.includes(debounced.trim()) : false),
+      )
+      .slice(0, 8)
+  }, [q, debounced, reciters])
 
   const goSurah = (n: number) => {
     close()
@@ -102,19 +113,19 @@ export function SearchOverlay() {
             <div className="scrollbar-custom max-h-[60vh] overflow-y-auto p-2">
               {!q && (
                 <p className="px-3 py-8 text-center text-sm text-text-muted">
-                  Start typing to search 114 surahs and {reciters.length || '150+'} reciters.
+                  {t('search.hint', { n: reciters.length || '150+' })}
                 </p>
               )}
 
               {q && surahResults.length === 0 && reciterResults.length === 0 && (
                 <p className="px-3 py-8 text-center text-sm text-text-muted">
-                  No results for “{debounced.trim()}”.
+                  {t('search.noResults', { q: debounced.trim() })}
                 </p>
               )}
 
               {surahResults.length > 0 && (
                 <div className="mb-2">
-                  <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">Surahs</p>
+                  <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">{t('search.surahs')}</p>
                   {surahResults.map((s) => (
                     <button
                       key={s.number}
@@ -135,16 +146,16 @@ export function SearchOverlay() {
 
               {reciterResults.length > 0 && (
                 <div>
-                  <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">Reciters</p>
+                  <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">{t('nav.reciters')}</p>
                   {reciterResults.map((r) => (
                     <button
                       key={r.id}
                       onClick={() => goReciter(r.id)}
-                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-bg-elevated"
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start transition-colors hover:bg-bg-elevated"
                     >
                       <ReciterAvatar name={r.name} size={36} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm text-text-primary">{r.name}</p>
+                        <p dir="auto" className="truncate text-sm text-text-primary">{reciterDisplayName(r, lang)}</p>
                       </div>
                       <Mic2 size={14} className="text-text-muted" />
                     </button>

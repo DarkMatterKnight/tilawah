@@ -14,6 +14,8 @@ import {
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePlayerStore } from '@/store/playerStore'
+import { useSettingsStore } from '@/store/settingsStore'
+import { reciterDisplayName, surahSubtitle } from '@/lib/displayName'
 import { SurahArtwork } from '@/components/quran/SurahArtwork'
 import { WaveformVisualizer } from './WaveformVisualizer'
 import { ProgressBar } from './ProgressBar'
@@ -47,6 +49,7 @@ export function FullscreenPlayer() {
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle)
   const cycleRepeat = usePlayerStore((s) => s.cycleRepeat)
   const setPlaybackMode = usePlayerStore((s) => s.setPlaybackMode)
+  const lang = useSettingsStore((s) => s.language)
   const t = useT()
 
   return (
@@ -110,14 +113,15 @@ export function FullscreenPlayer() {
                   {surah.nameArabic}
                 </h2>
                 <p className="mt-1 text-sm text-text-secondary">
-                  {surah.nameTransliteration} · {surah.nameEnglish}
+                  {surahSubtitle(surah, lang)}
                 </p>
                 <Link
                   to={`/reciter/${reciter.id}`}
                   onClick={close}
+                  dir="auto"
                   className="mt-2 inline-block text-sm text-primary transition-colors hover:text-primary-dim"
                 >
-                  {reciter.name}
+                  {reciterDisplayName(reciter, lang)}
                 </Link>
                 <div className="mt-3 flex items-center justify-center gap-2">
                   <RevelationBadge type={surah.revelationType} />

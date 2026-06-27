@@ -9,6 +9,8 @@ import { surahAudioUrl, downloadFilename } from '@/lib/audioUrl'
 import { triggerDownload } from '@/lib/download'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
 import { toArabicIndic } from '@/lib/arabic'
+import { surahSubtitle } from '@/lib/displayName'
+import { useSettingsStore } from '@/store/settingsStore'
 import { toast } from '@/store/toastStore'
 import { useT, tr } from '@/i18n'
 import { cn } from '@/lib/cn'
@@ -26,6 +28,7 @@ export function SurahRow({ surah, reciter, index }: SurahRowProps) {
   const isPlaying = usePlayerStore((s) => s.isPlaying)
   const isFav = useFavoritesStore((s) => s.surahNumbers.includes(surah.number))
   const toggleSurah = useFavoritesStore((s) => s.toggleSurah)
+  const lang = useSettingsStore((s) => s.language)
   const t = useT()
 
   const isActive = currentSurah?.number === surah.number && currentReciter?.id === reciter.id
@@ -73,7 +76,7 @@ export function SurahRow({ surah, reciter, index }: SurahRowProps) {
           </p>
         </div>
         <p className="truncate text-xs text-text-secondary">
-          {surah.nameTransliteration} · {surah.nameEnglish}
+          {surahSubtitle(surah, lang)}
         </p>
       </div>
 
