@@ -12,7 +12,7 @@ const ICON = {
 const ACCENT: Record<ToastVariant, string> = {
   info: 'text-text-secondary',
   success: 'text-primary',
-  error: 'text-[#E07A5F]',
+  error: 'text-danger',
 }
 
 /** Bottom-right toast host. Slide-in, auto-dismiss handled by the store. */

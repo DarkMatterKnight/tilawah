@@ -63,6 +63,7 @@ export const en = {
   'player.textError': "Couldn't load the text for this surah.",
   'player.surahNotFound': 'Surah not found.',
   'player.nowPlaying': 'Now Playing',
+  'player.synced': 'Synced',
 
   'fav.title': 'Favorites',
   'fav.empty': "You haven't saved anything yet.",
@@ -84,6 +85,17 @@ export const en = {
 
   'famous.title': 'Famous Recitations',
   'famous.subtitle': 'Legendary live recordings — the ones you hear on reels.',
+  'tag.live': 'Live',
+  'tag.murattal': 'Murattal',
+  'tag.mujawwad': 'Mujawwad',
+
+  'prayer.fajr': 'Fajr',
+  'prayer.dhuhr': 'Dhuhr',
+  'prayer.asr': 'Asr',
+  'prayer.maghrib': 'Maghrib',
+  'prayer.isha': 'Isha',
+  'prayer.sunrise': 'Sunrise',
+  'prayer.in': 'in',
 
   'juz.title': 'Juz {n}',
   'juz.count': '{n} surahs in this part',

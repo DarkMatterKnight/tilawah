@@ -67,7 +67,7 @@ export default function Reciters() {
 
       {error && (
         <div className="mt-10 flex flex-col items-center justify-center gap-3 rounded-modal border border-border-subtle bg-bg-surface py-16 text-center">
-          <AlertCircle size={32} className="text-[#E07A5F]" />
+          <AlertCircle size={32} className="text-danger" />
           <p className="text-sm text-text-secondary">{t('reciters.loadError')}</p>
           <button
             onClick={retry}

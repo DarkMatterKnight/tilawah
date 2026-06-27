@@ -91,15 +91,16 @@ export function FullscreenPlayer() {
             {/* artwork + rotating name */}
             <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6">
               <div className="relative flex h-64 w-64 items-center justify-center">
-                <svg viewBox="0 0 240 240" className="absolute inset-0 h-full w-full animate-spin-slow">
-                  <defs>
-                    <path id="fp-circle" d="M120,120 m-104,0 a104,104 0 1,1 208,0 a104,104 0 1,1 -208,0" />
-                  </defs>
-                  <text className="fill-gold-muted font-naskh" fontSize="16" letterSpacing="6">
-                    <textPath href="#fp-circle" startOffset="0%">
-                      {`${surah.nameArabic} • ${surah.nameTransliteration} • سورة `}
-                    </textPath>
-                  </text>
+                {/* slow-rotating khatam halo (decorative — Arabic can't shape on a path) */}
+                <svg viewBox="0 0 240 240" className="absolute inset-0 h-full w-full animate-spin-slow" aria-hidden="true">
+                  <circle cx="120" cy="120" r="114" fill="none" stroke="rgb(var(--c-gold) / 0.28)" strokeWidth="1" />
+                  <circle cx="120" cy="120" r="106" fill="none" stroke="rgb(var(--c-gold) / 0.14)" strokeWidth="1" strokeDasharray="1 9" strokeLinecap="round" />
+                  {Array.from({ length: 8 }).map((_, i) => {
+                    const a = (i / 8) * Math.PI * 2 - Math.PI / 2
+                    const x = 120 + 114 * Math.cos(a)
+                    const y = 120 + 114 * Math.sin(a)
+                    return <rect key={i} x={x - 3} y={y - 3} width="6" height="6" fill="rgb(var(--c-gold))" opacity="0.55" transform={`rotate(45 ${x} ${y})`} />
+                  })}
                 </svg>
                 <SurahArtwork surahNumber={surah.number} size={200} />
               </div>

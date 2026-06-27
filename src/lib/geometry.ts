@@ -84,35 +84,36 @@ export function polygonPoints(
 }
 
 export interface ArtworkConfig {
+  /** jewel-tone gradient background */
   from: string
   to: string
+  /** primary motif stroke (gold or emerald jewel tone) */
   stroke: string
-  /** number of concentric rings/polygons */
-  rings: number
-  sides: number
+  /** softer secondary stroke for the outer frame */
+  frame: string
+  /** small rotation of the star motif, in degrees */
   rotation: number
-  starPoints: number
-  hasStar: boolean
+  gold: boolean
 }
 
 /**
- * Deterministic geometric artwork config for a surah number (1..114).
- * Produces 114 visually distinct, reproducible thumbnails.
+ * Deterministic artwork config for a surah (1..114). Every surah shares the
+ * same refined Islamic motif (an 8-point khatam star in a framed octagon) so
+ * the set reads as a cohesive collection; only the jewel-tone palette and a
+ * slight rotation vary. Colors are fixed (album-art style) so they look right
+ * on any UI theme.
  */
 export function surahArtwork(surahNumber: number): ArtworkConfig {
   const rng = seededRandom(surahNumber * 2654435761)
   const hue = Math.floor(rng() * 360)
-  const useGold = surahNumber % 3 === 0
-  const stroke = useGold ? '#C9A84C' : '#1DB88A'
+  const gold = surahNumber % 4 !== 0 // mostly gold, every 4th emerald
   return {
-    from: `hsl(${hue}, 30%, 16%)`,
-    to: `hsl(${(hue + 35) % 360}, 36%, 8%)`,
-    stroke,
-    rings: 2 + Math.floor(rng() * 3),
-    sides: 5 + Math.floor(rng() * 4),
-    rotation: rng() * Math.PI,
-    starPoints: 6 + Math.floor(rng() * 3),
-    hasStar: rng() > 0.4,
+    from: `hsl(${hue}, 44%, 21%)`,
+    to: `hsl(${(hue + 26) % 360}, 58%, 9%)`,
+    stroke: gold ? '#E4C76B' : '#43D8A4',
+    frame: gold ? 'rgba(228,199,107,0.35)' : 'rgba(67,216,164,0.32)',
+    rotation: rng() * 30 - 15,
+    gold,
   }
 }
 

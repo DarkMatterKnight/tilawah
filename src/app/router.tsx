@@ -13,6 +13,7 @@ const Recent = lazy(() => import('@/pages/Recent'))
 const JuzPage = lazy(() => import('@/pages/JuzPage'))
 const Search = lazy(() => import('@/pages/Search'))
 const Famous = lazy(() => import('@/pages/Famous'))
+const Settings = lazy(() => import('@/pages/Settings'))
 
 function NotFound() {
   const t = useT()
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
       { path: '/recent', element: <Recent /> },
       { path: '/juz/:number', element: <JuzPage /> },
       { path: '/famous', element: <Famous /> },
+      { path: '/settings', element: <Settings /> },
       { path: '/search', element: <Search /> },
       { path: '*', element: <NotFound /> },
     ],

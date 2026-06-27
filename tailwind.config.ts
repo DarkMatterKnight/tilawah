@@ -21,6 +21,7 @@ export default {
         },
         // Fixed near-black that reads on accent/gold fills in every theme.
         'on-accent': 'rgb(var(--c-on-accent) / <alpha-value>)',
+        danger: 'rgb(var(--c-danger) / <alpha-value>)',
         gold: {
           DEFAULT: 'rgb(var(--c-gold) / <alpha-value>)',
           light: 'rgb(var(--c-gold-light) / <alpha-value>)',

@@ -2,8 +2,8 @@
 
 const ARABIC_INDIC = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
 
-/** Convert a number to Arabic-Indic numerals (decorative use only). */
-export function toArabicIndic(n: number): string {
+/** Convert digits in a number/string to Arabic-Indic numerals (decorative). */
+export function toArabicIndic(n: number | string): string {
   return String(n)
     .split('')
     .map((ch) => (ch >= '0' && ch <= '9' ? ARABIC_INDIC[Number(ch)] : ch))

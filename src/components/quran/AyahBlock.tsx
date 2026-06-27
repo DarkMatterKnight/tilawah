@@ -35,20 +35,20 @@ function AyahBlockImpl({ ayah, textView, fontScale, tajweed, isActive, onClick }
     <div
       onClick={onClick}
       className={cn(
-        'group rounded-card border-l-2 px-4 py-5 transition-colors',
+        'group rounded-card border-s-[3px] px-4 py-5 transition-all duration-300',
         onClick && 'cursor-pointer',
         isActive
-          ? 'border-l-gold bg-bg-elevated/70'
-          : 'border-l-transparent hover:bg-bg-surface/60',
+          ? 'border-s-gold bg-gradient-to-r from-gold/[0.10] via-gold/[0.03] to-transparent shadow-[inset_0_0_0_1px_rgb(var(--c-gold)/0.12)] rtl:bg-gradient-to-l'
+          : 'border-s-transparent hover:bg-bg-surface/60',
       )}
     >
       {showArabic && (
         <div dir="rtl" className="flex items-start gap-3">
           <span
             className={cn(
-              'mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-naskh',
+              'mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-naskh transition-all',
               isActive
-                ? 'border-gold text-gold shadow-glow-gold'
+                ? 'scale-110 border-gold bg-gold/10 text-gold shadow-glow-gold'
                 : 'border-gold-muted text-gold-muted',
             )}
             aria-label={`Ayah ${ayah.numberInSurah}`}
@@ -56,8 +56,11 @@ function AyahBlockImpl({ ayah, textView, fontScale, tajweed, isActive, onClick }
             {toArabicIndic(ayah.numberInSurah)}
           </span>
           <p
-            className="grow text-right font-arabic leading-loose text-text-arabic"
-            style={{ fontSize: `${1.4 * fontScale}rem`, lineHeight: 2.3 }}
+            className={cn(
+              'grow text-right font-arabic leading-loose transition-colors',
+              isActive ? 'text-text-primary' : 'text-text-arabic',
+            )}
+            style={{ fontSize: `${1.4 * fontScale}rem`, lineHeight: 2.4 }}
           >
             <ArabicText text={ayah.text} tajweed={tajweed} />
           </p>
@@ -67,12 +70,10 @@ function AyahBlockImpl({ ayah, textView, fontScale, tajweed, isActive, onClick }
         <p
           className={cn(
             'mt-3 font-sans text-sm leading-relaxed text-text-secondary',
-            showArabic && 'pl-11',
+            showArabic && 'ps-11',
           )}
         >
-          <span className="mr-1.5 text-xs font-semibold text-text-muted">
-            {ayah.numberInSurah}.
-          </span>
+          <span className="me-1.5 text-xs font-semibold text-text-muted">{ayah.numberInSurah}.</span>
           {ayah.translation}
         </p>
       )}

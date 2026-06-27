@@ -5,12 +5,14 @@ import { getSurah } from '@/data/surahs'
 import { playFamous } from '@/lib/playback'
 import { SurahArtwork } from '@/components/quran/SurahArtwork'
 import { Section, HScroll } from '@/components/ui/Section'
-import { useT } from '@/i18n'
+import { useT, type TranslationKey } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 export function FamousCard({ entry, className }: { entry: FamousRecitation; className?: string }) {
+  const t = useT()
   const surah = getSurah(entry.surahNumber)
   if (!surah) return null
+  const tagKey = `tag.${entry.tag.toLowerCase()}` as TranslationKey
   return (
     <motion.button
       whileHover={{ scale: 1.02 }}
@@ -28,8 +30,8 @@ export function FamousCard({ entry, className }: { entry: FamousRecitation; clas
             <Play size={20} className="ml-0.5" fill="currentColor" />
           </span>
         </span>
-        <span className="absolute right-2 top-2 rounded-pill bg-bg-base/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gold-light backdrop-blur">
-          {entry.tag}
+        <span className="absolute end-2 top-2 rounded-pill bg-bg-base/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gold-light backdrop-blur">
+          {t(tagKey)}
         </span>
       </div>
       <p dir="rtl" className="mt-3 truncate font-naskh text-base text-text-primary">

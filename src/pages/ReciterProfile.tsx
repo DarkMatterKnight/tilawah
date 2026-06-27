@@ -71,7 +71,7 @@ export default function ReciterProfile() {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
-        <AlertCircle size={32} className="text-[#E07A5F]" />
+        <AlertCircle size={32} className="text-danger" />
         <p className="text-sm text-text-secondary">{t('profile.loadError')}</p>
         <button onClick={retry} className="flex items-center gap-2 rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-on-accent">
           <RefreshCw size={16} /> {t('common.tryAgain')}

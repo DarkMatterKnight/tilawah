@@ -298,6 +298,12 @@ export default function SurahPlayer() {
               </button>
             ))}
           </div>
+          {synced && (
+            <span className="flex items-center gap-1.5 rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+              {t('player.synced')}
+            </span>
+          )}
           <div className="flex items-center gap-2">
             <Type size={15} className="text-text-muted" />
             <input

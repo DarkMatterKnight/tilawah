@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { hashCode, seededRandom, starPoints, polygonPoints, initials } from '@/lib/geometry'
+import { hashCode, seededRandom, polygonPoints, initials } from '@/lib/geometry'
 import { cn } from '@/lib/cn'
 
 interface GeometricAvatarProps {
@@ -11,9 +11,9 @@ interface GeometricAvatarProps {
 }
 
 /**
- * Deterministic geometric avatar generated entirely from a seed string
- * (e.g. a reciter's name). No images. An 8-point star tessellation with a
- * seeded palette and optional initials.
+ * Deterministic geometric avatar from a seed (e.g. a reciter's name) — a jewel
+ * gradient with a refined 8-fold star ring and optional initials. Used as the
+ * fallback when a reciter photo isn't available.
  */
 export function GeometricAvatar({
   seed,
@@ -24,13 +24,12 @@ export function GeometricAvatar({
   const cfg = useMemo(() => {
     const rng = seededRandom(hashCode(seed))
     const hue = Math.floor(rng() * 360)
-    const useGold = rng() > 0.5
+    const gold = rng() > 0.5
     return {
-      hue,
-      hue2: (hue + 30) % 360,
-      stroke: useGold ? '#C9A84C' : '#1DB88A',
-      rot: rng() * Math.PI,
-      inner: 18 + rng() * 8,
+      from: `hsl(${hue}, 42%, 22%)`,
+      to: `hsl(${(hue + 28) % 360}, 56%, 11%)`,
+      stroke: gold ? '#E4C76B' : '#43D8A4',
+      rot: rng() * 45,
     }
   }, [seed])
 
@@ -47,15 +46,15 @@ export function GeometricAvatar({
     >
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={`hsl(${cfg.hue}, 30%, 20%)`} />
-          <stop offset="100%" stopColor={`hsl(${cfg.hue2}, 36%, 10%)`} />
+          <stop offset="0%" stopColor={cfg.from} />
+          <stop offset="100%" stopColor={cfg.to} />
         </linearGradient>
       </defs>
-      <rect width="100" height="100" rx="50" fill={`url(#${gid})`} />
-      <g fill="none" stroke={cfg.stroke} strokeWidth="1" opacity="0.6">
-        <polygon points={starPoints(50, 50, 34, cfg.inner, 8, cfg.rot)} />
-        <polygon points={starPoints(50, 50, 34, cfg.inner, 8, cfg.rot + Math.PI / 8)} opacity="0.5" />
-        <polygon points={polygonPoints(50, 50, 14, 8, cfg.rot)} opacity="0.45" />
+      <circle cx="50" cy="50" r="50" fill={`url(#${gid})`} />
+      <g transform={`rotate(${cfg.rot} 50 50)`} fill="none" stroke={cfg.stroke} strokeLinejoin="round">
+        <polygon points={polygonPoints(50, 50, 34, 4, 0)} strokeWidth="1.1" opacity="0.55" />
+        <polygon points={polygonPoints(50, 50, 34, 4, Math.PI / 4)} strokeWidth="1.1" opacity="0.55" />
+        <circle cx="50" cy="50" r="40" strokeWidth="0.8" opacity="0.25" />
       </g>
       {showInitials && (
         <text
@@ -65,7 +64,7 @@ export function GeometricAvatar({
           textAnchor="middle"
           fontSize="22"
           fontWeight="700"
-          fill="#F0EDE8"
+          fill="#F5F1E8"
           fontFamily="Inter, sans-serif"
         >
           {initials(seed)}

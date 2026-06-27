@@ -5,7 +5,26 @@ export interface AyahTiming {
   time: number // seconds — start of the ayah within the full-surah file
 }
 
-const BASE = 'https://mp3quran.net/api/v3/ayat_timing'
+// Same host as the (working) reciters endpoint to keep CORS behaviour consistent.
+const BASE = 'https://www.mp3quran.net/api/v3/ayat_timing'
+
+interface RawTiming {
+  ayah?: number | string
+  time?: number | string
+  start_time?: number | string
+}
+
+/** Pull the timing array out of whatever envelope the API returns. */
+function extractArray(raw: unknown): RawTiming[] {
+  if (Array.isArray(raw)) return raw as RawTiming[]
+  if (raw && typeof raw === 'object') {
+    const o = raw as Record<string, unknown>
+    for (const k of ['ayat_timing', 'data', 'timing', 'ayahs']) {
+      if (Array.isArray(o[k])) return o[k] as RawTiming[]
+    }
+  }
+  return []
+}
 
 /**
  * Per-ayah start times for a reciter's continuous full-surah recording, from
@@ -22,12 +41,19 @@ export async function getAyahTimings(surah: number, moshafId: number): Promise<A
   try {
     const res = await fetch(`${BASE}?surah=${surah}&read=${moshafId}`)
     if (!res.ok) throw new Error(`timing ${res.status}`)
-    const raw = (await res.json()) as Array<{ ayah?: number | string; time?: number | string }>
-    if (!Array.isArray(raw)) throw new Error('timing: bad shape')
+    const arr = extractArray(await res.json())
 
-    const timings: AyahTiming[] = raw
-      .map((r) => ({ ayah: Number(r.ayah), time: Number(r.time) / 1000 }))
-      .filter((t) => Number.isFinite(t.ayah) && Number.isFinite(t.time) && t.ayah >= 1 && t.time >= 0)
+    // dedupe by ayah (keep the earliest time), drop the ayah:0 lead-in
+    const byAyah = new Map<number, number>()
+    for (const r of arr) {
+      const ayah = Number(r.ayah)
+      const ms = Number(r.time ?? r.start_time)
+      if (!Number.isFinite(ayah) || !Number.isFinite(ms) || ayah < 1 || ms < 0) continue
+      const sec = ms / 1000
+      if (!byAyah.has(ayah) || sec < (byAyah.get(ayah) as number)) byAyah.set(ayah, sec)
+    }
+    const timings: AyahTiming[] = [...byAyah.entries()]
+      .map(([ayah, time]) => ({ ayah, time }))
       .sort((a, b) => a.time - b.time)
 
     if (timings.length === 0) throw new Error('timing: empty')

@@ -8,7 +8,6 @@ import { TopNav } from './TopNav'
 import { BottomPlayer } from '@/components/player/BottomPlayer'
 import { FullscreenPlayer } from '@/components/player/FullscreenPlayer'
 import { SearchOverlay } from '@/components/ui/SearchOverlay'
-import { SettingsPanel } from '@/components/ui/SettingsPanel'
 import { OfflineBanner } from '@/components/ui/OfflineBanner'
 import { ToastHost } from '@/components/ui/Toast'
 import { PageSkeleton } from '@/components/ui/PageSkeleton'
@@ -49,7 +48,6 @@ export function AppShell() {
       {/* Overlays */}
       <FullscreenPlayer />
       <SearchOverlay />
-      <SettingsPanel />
       <ToastHost />
     </div>
   )

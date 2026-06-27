@@ -5,7 +5,6 @@ import { StarPattern } from '@/components/ui/StarPattern'
 import { PrayerWidget } from '@/components/ui/PrayerWidget'
 import { useFavoritesStore } from '@/store/favoritesStore'
 import { useReciters, findReciterById } from '@/hooks/useReciters'
-import { useUIStore } from '@/store/uiStore'
 import { getSurah } from '@/data/surahs'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
@@ -14,7 +13,6 @@ export function Sidebar() {
   const reciterIds = useFavoritesStore((s) => s.reciterIds)
   const surahNumbers = useFavoritesStore((s) => s.surahNumbers)
   const { reciters } = useReciters()
-  const openSettings = useUIStore((s) => s.openSettings)
   const t = useT()
 
   return (
@@ -98,13 +96,18 @@ export function Sidebar() {
         {/* Footer: prayer widget + settings */}
         <div className="relative z-10 mt-2 border-t border-border-subtle pt-3">
           <PrayerWidget />
-          <button
-            onClick={openSettings}
-            className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
+          <NavLink
+            to="/settings"
+            className={({ isActive }) =>
+              cn(
+                'mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-bg-elevated hover:text-text-primary',
+                isActive ? 'text-primary' : 'text-text-secondary',
+              )
+            }
           >
             <Settings size={18} />
             {t('sidebar.settings')}
-          </button>
+          </NavLink>
         </div>
       </div>
     </aside>

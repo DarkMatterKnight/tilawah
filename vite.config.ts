@@ -29,6 +29,10 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api/, /\.[a-z0-9]+$/i],
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        // Ship fresh: new SW activates immediately and old caches are purged.
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
             // Quran text JSON — immutable, cache-first.

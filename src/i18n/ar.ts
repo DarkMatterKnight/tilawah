@@ -64,6 +64,7 @@ export const ar: Record<TranslationKey, string> = {
   'player.textError': 'تعذّر تحميل نص هذه السورة.',
   'player.surahNotFound': 'السورة غير موجودة.',
   'player.nowPlaying': 'يُشغَّل الآن',
+  'player.synced': 'متزامن',
 
   'fav.title': 'المفضّلة',
   'fav.empty': 'لم تحفظ شيئاً بعد.',
@@ -85,6 +86,17 @@ export const ar: Record<TranslationKey, string> = {
 
   'famous.title': 'تلاوات شهيرة',
   'famous.subtitle': 'تسجيلات حيّة خالدة — تلك التي تسمعها في المقاطع.',
+  'tag.live': 'مباشر',
+  'tag.murattal': 'مرتّل',
+  'tag.mujawwad': 'مجوّد',
+
+  'prayer.fajr': 'الفجر',
+  'prayer.dhuhr': 'الظهر',
+  'prayer.asr': 'العصر',
+  'prayer.maghrib': 'المغرب',
+  'prayer.isha': 'العشاء',
+  'prayer.sunrise': 'الشروق',
+  'prayer.in': 'خلال',
 
   'juz.title': 'الجزء {n}',
   'juz.count': '{n} سورة في هذا الجزء',

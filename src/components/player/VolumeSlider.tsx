@@ -33,7 +33,7 @@ export function VolumeSlider({ className }: { className?: string }) {
           [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none
           [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-text-primary"
         style={{
-          background: `linear-gradient(to right, #1DB88A ${effective * 100}%, #2A2A32 ${effective * 100}%)`,
+          background: `linear-gradient(to right, rgb(var(--c-primary)) ${effective * 100}%, rgb(var(--c-border)) ${effective * 100}%)`,
         }}
       />
     </div>

@@ -1,9 +1,10 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Search, Settings, ChevronRight } from 'lucide-react'
 import { useUIStore } from '@/store/uiStore'
 import { useReciters, findReciterById } from '@/hooks/useReciters'
 import { getSurah } from '@/data/surahs'
 import { useT } from '@/i18n'
+import { cn } from '@/lib/cn'
 
 interface Crumb {
   label: string
@@ -63,7 +64,6 @@ export function TopNav() {
   const crumbs = useBreadcrumbs()
   const t = useT()
   const openSearch = useUIStore((s) => s.openSearch)
-  const openSettings = useUIStore((s) => s.openSettings)
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 bg-bg-base/60 px-4 backdrop-blur-xl shadow-[0_1px_0_rgba(255,255,255,0.03)] sm:px-6">
@@ -90,13 +90,18 @@ export function TopNav() {
         >
           <Search size={18} />
         </button>
-        <button
-          onClick={openSettings}
+        <NavLink
+          to="/settings"
           aria-label={t('settings.title')}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
+          className={({ isActive }) =>
+            cn(
+              'flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-bg-elevated hover:text-text-primary',
+              isActive ? 'text-primary' : 'text-text-secondary',
+            )
+          }
         >
           <Settings size={18} />
-        </button>
+        </NavLink>
       </div>
     </header>
   )

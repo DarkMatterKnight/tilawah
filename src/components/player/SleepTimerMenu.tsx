@@ -83,7 +83,7 @@ export function SleepTimerMenu({ size = 18 }: { size?: number }) {
                   clearSleep()
                   setOpen(false)
                 }}
-                className="mt-1 block w-full rounded-md px-3 py-2 text-start text-sm text-[#E07A5F] transition-colors hover:bg-bg-elevated"
+                className="mt-1 block w-full rounded-md px-3 py-2 text-start text-sm text-danger transition-colors hover:bg-bg-elevated"
               >
                 {t('sleep.turnOff')}
               </button>
