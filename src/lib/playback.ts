@@ -20,10 +20,15 @@ export function availableSurahs(reciter: Reciter, moshaf?: Moshaf): Surah[] {
  * Play a surah with a reciter, queuing the reciter's full available surah list
  * so next/prev work naturally.
  */
-export function playSurahWithReciter(surah: Surah, reciter: Reciter, moshaf?: Moshaf) {
+export function playSurahWithReciter(
+  surah: Surah,
+  reciter: Reciter,
+  moshaf?: Moshaf,
+  opts?: { startAt?: number },
+) {
   const m = moshaf ?? defaultMoshaf(reciter)
   const queue = availableSurahs(reciter, m)
-  usePlayerStore.getState().play(surah, reciter, { queue, moshaf: m })
+  usePlayerStore.getState().play(surah, reciter, { queue, moshaf: m, startAt: opts?.startAt })
 }
 
 /** Play a reciter from the beginning of their available list. */

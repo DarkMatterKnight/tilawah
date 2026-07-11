@@ -15,7 +15,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
 
   componentDidCatch(error: unknown) {
     // eslint-disable-next-line no-console
-    console.error('Sama crashed:', error)
+    console.error('Tilawah crashed:', error)
   }
 
   render() {
@@ -23,7 +23,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
       return (
         <div className="flex h-[100dvh] flex-col items-center justify-center gap-4 bg-bg-base px-6 text-center">
           <p dir="rtl" className="font-naskh text-4xl text-gold">
-            سماع
+            تلاوة
           </p>
           <p className="text-sm text-text-secondary">{tr('error.crashed')}</p>
           <button

@@ -25,6 +25,7 @@ export const en = {
   'home.browseReciters': 'Browse Reciters',
   'home.randomSurah': 'Random Surah',
   'home.continueListening': 'Continue Listening',
+  'home.streak': '{n}-day streak',
   'home.featured': 'Featured Reciters',
   'home.famous': 'Famous Recitations',
   'home.popular': 'Popular Surahs',
@@ -41,7 +42,6 @@ export const en = {
   'reciters.allNarrations': 'All narrations',
   'reciters.loadError': "Couldn't load the reciter list.",
   'reciters.noMatch': 'No reciters match your filters.',
-  'reciters.verified': 'Verified Reciter',
 
   'profile.playAll': 'Play All',
   'profile.shuffle': 'Shuffle',
@@ -125,7 +125,7 @@ export const en = {
   'settings.city': 'City',
   'settings.country': 'Country',
   'settings.about':
-    'Sama streams audio from mp3quran.net & everyayah.com and text from AlQuran.cloud. All free, no account, no tracking. Made for the sake of Allah.',
+    'Tilawah streams audio from mp3quran.net & everyayah.com and text from AlQuran.cloud. All free, no account, no tracking. Made for the sake of Allah.',
 
   'sleep.title': 'Sleep timer',
   'sleep.minutes': '{n} minutes',
@@ -133,6 +133,29 @@ export const en = {
   'sleep.turnOff': 'Turn off',
 
   'offline.message': "You're offline — cached recitations and text remain available.",
+
+  'pwa.installTitle': 'Install Tilawah',
+  'pwa.installBody': 'Add it to your home screen for offline listening and one-tap access.',
+  'pwa.installCta': 'Install',
+  'pwa.installDismiss': 'Not now',
+
+  'khatam.title': 'Khatam Progress',
+  'khatam.subtitle': '{done} of 114 surahs listened',
+  'khatam.finishedTitle': 'You completed the Quran!',
+  'khatam.finishedBody': "You've listened to the entire Quran, start to finish. May it be accepted.",
+  'khatam.reset': 'Start a new khatam',
+  'khatam.resetConfirm': 'Clear your current khatam progress and start over?',
+  'khatam.lifetimeCount': 'completed {n}×',
+
+  'share.ayahTitle': 'Share this verse',
+  'share.download': 'Download image',
+  'share.shareFailed': 'Could not share this verse',
+
+  'onboarding.narrationTip': 'Tap here to switch narration — whichever your reciter offers.',
+  'onboarding.expandTip': 'Swipe up on the mini-player for the full-screen view.',
+  'onboarding.downloadTip': 'Download any surah here to listen offline.',
+  'onboarding.gotIt': 'Got it',
+  'onboarding.skip': 'Skip',
 
   'notFound.message': 'This page could not be found.',
   'notFound.returnHome': 'Return home →',

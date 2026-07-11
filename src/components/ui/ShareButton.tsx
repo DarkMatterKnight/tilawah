@@ -18,7 +18,7 @@ export function ShareButton({ surah, reciter, size = 18, className }: ShareButto
     const url = reciter ? `${base}/${reciter.id}` : base
     try {
       if (navigator.share) {
-        await navigator.share({ title: `Surah ${surah.nameTransliteration} — Sama`, url })
+        await navigator.share({ title: `Surah ${surah.nameTransliteration} — Tilawah`, url })
       } else {
         await navigator.clipboard.writeText(url)
         toast.success(tr('toast.linkCopied'))

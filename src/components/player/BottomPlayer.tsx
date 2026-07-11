@@ -23,8 +23,11 @@ import { VolumeSlider } from './VolumeSlider'
 import { SleepTimerMenu } from './SleepTimerMenu'
 import { PlaybackRateButton } from './PlaybackRateButton'
 import { DownloadButton } from '@/components/ui/DownloadButton'
+import { Coachmark } from '@/components/ui/Coachmark'
 import { surahArtwork } from '@/lib/geometry'
 import { formatTime } from '@/lib/arabic'
+import { useCoachTip } from '@/hooks/useCoachTip'
+import { useT } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 export function BottomPlayer() {
@@ -44,6 +47,8 @@ export function BottomPlayer() {
   const cycleRepeat = usePlayerStore((s) => s.cycleRepeat)
   const openFullscreen = usePlayerStore((s) => s.openFullscreen)
   const lang = useSettingsStore((s) => s.language)
+  const t = useT()
+  const expandTip = useCoachTip('expand')
 
   if (!surah || !reciter) return null
 
@@ -116,6 +121,15 @@ export function BottomPlayer() {
           <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
         </div>
       </motion.div>
+
+      {/* Coachmark rendered outside the mini-player's overflow-hidden bounds */}
+      <Coachmark
+        show={expandTip.show}
+        message={t('onboarding.expandTip')}
+        onDismiss={expandTip.gotIt}
+        onSkip={expandTip.skip}
+        className="fixed inset-x-4 bottom-[calc(4rem+env(safe-area-inset-bottom)+5.5rem)] mx-auto lg:hidden"
+      />
 
       {/* ───────── Desktop: full bar ───────── */}
       <div className="fixed inset-x-0 bottom-0 left-60 z-40 hidden border-t border-border-subtle bg-bg-overlay/85 shadow-player backdrop-blur-2xl lg:block">

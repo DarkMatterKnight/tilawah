@@ -25,10 +25,10 @@ export function Sidebar() {
       {/* Logo */}
       <Link to="/" className="relative z-10 flex flex-col px-6 pb-6 pt-7">
         <span dir="rtl" className="font-naskh text-3xl leading-none text-gold">
-          سماع
+          تلاوة
         </span>
         <span className="mt-1 text-xs font-semibold uppercase tracking-[0.3em] text-text-muted">
-          Sama
+          Tilawah
         </span>
       </Link>
 

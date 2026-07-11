@@ -26,6 +26,7 @@ export const ar: Record<TranslationKey, string> = {
   'home.browseReciters': 'تصفّح القرّاء',
   'home.randomSurah': 'سورة عشوائية',
   'home.continueListening': 'متابعة الاستماع',
+  'home.streak': 'تتابع {n} يوم',
   'home.featured': 'قرّاء مميّزون',
   'home.famous': 'تلاوات شهيرة',
   'home.popular': 'سور شائعة',
@@ -42,7 +43,6 @@ export const ar: Record<TranslationKey, string> = {
   'reciters.allNarrations': 'كل الروايات',
   'reciters.loadError': 'تعذّر تحميل قائمة القرّاء.',
   'reciters.noMatch': 'لا يوجد قرّاء مطابقون.',
-  'reciters.verified': 'قارئ موثّق',
 
   'profile.playAll': 'تشغيل الكل',
   'profile.shuffle': 'عشوائي',
@@ -126,7 +126,7 @@ export const ar: Record<TranslationKey, string> = {
   'settings.city': 'المدينة',
   'settings.country': 'الدولة',
   'settings.about':
-    'يبثّ «سماع» الصوت من mp3quran.net و everyayah.com والنص من AlQuran.cloud. كله مجاني، بلا حساب، وبلا تتبّع. صُنع ابتغاء وجه الله.',
+    'يبثّ «تلاوة» الصوت من mp3quran.net و everyayah.com والنص من AlQuran.cloud. كله مجاني، بلا حساب، وبلا تتبّع. صُنع ابتغاء وجه الله.',
 
   'sleep.title': 'مؤقّت النوم',
   'sleep.minutes': '{n} دقيقة',
@@ -134,6 +134,29 @@ export const ar: Record<TranslationKey, string> = {
   'sleep.turnOff': 'إيقاف',
 
   'offline.message': 'أنت غير متصل — التلاوات والنصوص المخزّنة لا تزال متاحة.',
+
+  'pwa.installTitle': 'ثبّت تلاوة',
+  'pwa.installBody': 'أضفها إلى الشاشة الرئيسية للاستماع دون اتصال والوصول السريع.',
+  'pwa.installCta': 'تثبيت',
+  'pwa.installDismiss': 'ليس الآن',
+
+  'khatam.title': 'ختمة القرآن',
+  'khatam.subtitle': 'أكملتَ {done} من 114 سورة',
+  'khatam.finishedTitle': 'ختمتَ القرآن الكريم!',
+  'khatam.finishedBody': 'استمعتَ إلى القرآن كاملاً من أوله إلى آخره. تقبّل الله منك.',
+  'khatam.reset': 'ابدأ ختمة جديدة',
+  'khatam.resetConfirm': 'هل تريد مسح تقدّم ختمتك الحالية والبدء من جديد؟',
+  'khatam.lifetimeCount': 'أُتمّت {n} مرة',
+
+  'share.ayahTitle': 'شارك هذه الآية',
+  'share.download': 'تحميل الصورة',
+  'share.shareFailed': 'تعذّرت مشاركة الآية',
+
+  'onboarding.narrationTip': 'اضغط هنا لتبديل الرواية — بحسب ما يتيحه القارئ.',
+  'onboarding.expandTip': 'اسحب لأعلى في شريط التشغيل المصغّر لفتح العرض الكامل.',
+  'onboarding.downloadTip': 'حمّل أي سورة من هنا للاستماع دون اتصال.',
+  'onboarding.gotIt': 'فهمت',
+  'onboarding.skip': 'تخطّي',
 
   'notFound.message': 'تعذّر العثور على هذه الصفحة.',
   'notFound.returnHome': 'العودة للرئيسية ←',

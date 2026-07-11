@@ -1,7 +1,8 @@
 import { Play, Heart, Download } from 'lucide-react'
-import type { Surah, Reciter } from '@/types'
+import type { Surah, Reciter, Moshaf } from '@/types'
 import { Equalizer } from '@/components/player/Equalizer'
 import { RevelationBadge } from '@/components/ui/RevelationBadge'
+import { Coachmark } from '@/components/ui/Coachmark'
 import { usePlayerStore } from '@/store/playerStore'
 import { useFavoritesStore } from '@/store/favoritesStore'
 import { playSurahWithReciter } from '@/lib/playback'
@@ -12,6 +13,7 @@ import { toArabicIndic } from '@/lib/arabic'
 import { surahSubtitle } from '@/lib/displayName'
 import { useSettingsStore } from '@/store/settingsStore'
 import { toast } from '@/store/toastStore'
+import { useCoachTip } from '@/hooks/useCoachTip'
 import { useT, tr } from '@/i18n'
 import { cn } from '@/lib/cn'
 
@@ -19,10 +21,11 @@ interface SurahRowProps {
   surah: Surah
   reciter: Reciter
   index: number
+  moshaf?: Moshaf
 }
 
 /** Spotify-style track row for a reciter's surah list. */
-export function SurahRow({ surah, reciter, index }: SurahRowProps) {
+export function SurahRow({ surah, reciter, index, moshaf }: SurahRowProps) {
   const currentSurah = usePlayerStore((s) => s.currentSurah)
   const currentReciter = usePlayerStore((s) => s.currentReciter)
   const isPlaying = usePlayerStore((s) => s.isPlaying)
@@ -30,12 +33,13 @@ export function SurahRow({ surah, reciter, index }: SurahRowProps) {
   const toggleSurah = useFavoritesStore((s) => s.toggleSurah)
   const lang = useSettingsStore((s) => s.language)
   const t = useT()
+  const downloadTip = useCoachTip('download')
 
   const isActive = currentSurah?.number === surah.number && currentReciter?.id === reciter.id
 
   const handleDownload = (e: React.MouseEvent) => {
     e.stopPropagation()
-    const m = defaultMoshaf(reciter)
+    const m = moshaf ?? defaultMoshaf(reciter)
     if (!m) return
     toast.info(tr('toast.downloading', { s: surah.nameTransliteration }))
     void triggerDownload(surahAudioUrl(m, surah.number), downloadFilename(reciter.name, surah.nameTransliteration))
@@ -43,9 +47,9 @@ export function SurahRow({ surah, reciter, index }: SurahRowProps) {
 
   return (
     <div
-      onClick={() => playSurahWithReciter(surah, reciter)}
+      onClick={() => playSurahWithReciter(surah, reciter, moshaf)}
       className={cn(
-        'group grid cursor-pointer grid-cols-[28px_1fr_auto] items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-bg-elevated sm:grid-cols-[28px_1fr_auto_auto]',
+        'group relative grid cursor-pointer grid-cols-[28px_1fr_auto] items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-bg-elevated sm:grid-cols-[28px_1fr_auto_auto]',
         isActive && 'bg-bg-elevated/60',
       )}
     >
@@ -88,8 +92,8 @@ export function SurahRow({ surah, reciter, index }: SurahRowProps) {
         </span>
       </div>
 
-      {/* actions */}
-      <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+      {/* actions — always visible on touch; hover-revealed only where hover exists */}
+      <div className="flex items-center gap-1 opacity-100 transition-opacity lg:opacity-0 lg:group-hover:opacity-100">
         <button
           onClick={(e) => {
             e.stopPropagation()
@@ -108,6 +112,16 @@ export function SurahRow({ surah, reciter, index }: SurahRowProps) {
           <Download size={15} />
         </button>
       </div>
+
+      {index === 0 && (
+        <Coachmark
+          show={downloadTip.show}
+          message={t('onboarding.downloadTip')}
+          onDismiss={downloadTip.gotIt}
+          onSkip={downloadTip.skip}
+          className="absolute end-2 top-full z-50 mt-1"
+        />
+      )}
     </div>
   )
 }

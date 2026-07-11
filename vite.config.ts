@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Sama — Quran Recitations',
-        short_name: 'Sama',
+        name: 'Tilawah — Quran Recitations',
+        short_name: 'Tilawah',
         description: 'Listen to the Holy Quran — 150+ reciters, all 114 surahs.',
         theme_color: '#0A0A0B',
         background_color: '#0A0A0B',
@@ -21,6 +21,18 @@ export default defineConfig({
         icons: [
           { src: '/icon-192.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
           { src: '/icon-512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+        ],
+        shortcuts: [
+          {
+            name: 'Continue Listening',
+            url: '/?continue=1',
+            icons: [{ src: '/icon-192.svg', sizes: '192x192', type: 'image/svg+xml' }],
+          },
+          {
+            name: 'Sleep in 20 min',
+            url: '/?continue=1&sleep=20',
+            icons: [{ src: '/icon-192.svg', sizes: '192x192', type: 'image/svg+xml' }],
+          },
         ],
       },
       workbox: {

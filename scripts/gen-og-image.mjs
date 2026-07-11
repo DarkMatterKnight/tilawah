@@ -30,8 +30,8 @@ const html = `<!doctype html><html><head><meta charset="utf-8"/>
   <svg class="star tl" viewBox="0 0 100 100"><polygon points="50,4 60,32 90,32 66,52 76,84 50,64 24,84 34,52 10,32 40,32" fill="none" stroke="#C9A84C" stroke-width="1.2"/></svg>
   <svg class="star br" viewBox="0 0 100 100"><polygon points="50,4 60,32 90,32 66,52 76,84 50,64 24,84 34,52 10,32 40,32" fill="none" stroke="#1DB88A" stroke-width="1.2"/></svg>
   <div class="wrap">
-    <div class="ar">سماع</div>
-    <div class="en">Sama</div>
+    <div class="ar">تلاوة</div>
+    <div class="en">Tilawah</div>
     <div class="sub">Listen to the Holy Quran</div>
     <div class="meta">150+ reciters · 114 surahs · synced text &amp; translation</div>
   </div>

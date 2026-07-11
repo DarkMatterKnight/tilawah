@@ -24,7 +24,7 @@ export function setNowPlaying({ title, artist, artwork }: NowPlaying) {
   navigator.mediaSession.metadata = new MediaMetadata({
     title,
     artist,
-    album: 'Sama · سماع',
+    album: 'Tilawah · تلاوة',
     artwork: [
       {
         src: art,

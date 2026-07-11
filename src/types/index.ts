@@ -1,5 +1,5 @@
 // ──────────────────────────────────────────────────────────────────────────
-// Core domain types for Sama
+// Core domain types for Tilawah
 // ──────────────────────────────────────────────────────────────────────────
 
 export type RevelationType = 'Meccan' | 'Medinan'

@@ -1,13 +1,13 @@
-# Sama · سماع
+# Tilawah · تلاوة
 
 > Free, open-source Quran recitation streaming platform — a Spotify-like, dark,
 > deeply Islamic listening experience. 100% static frontend, no backend, no
 > database, no API keys.
 
-Sama ("سماع" — *listening*) lets you browse 150+ reciters, play any of the 114
-surahs, follow along with synchronized Arabic text and translation, switch to
-verse-by-verse playback, build a queue, and download recitations — all streamed
-at runtime from free public CDNs.
+Tilawah ("تلاوة" — *recitation*) lets you browse 150+ reciters, play any of the
+114 surahs, follow along with synchronized Arabic text and translation, switch
+to verse-by-verse playback, build a queue, and download recitations — all
+streamed at runtime from free public CDNs.
 
 ## Features
 
@@ -39,8 +39,8 @@ at runtime from free public CDNs.
 | [aladhan.com](https://aladhan.com) | Prayer-times widget |
 
 Reciter list is cached 24h; surah text is cached indefinitely (immutable). If a
-primary source fails, Sama falls back automatically and shows graceful error
-states — never a blank screen.
+primary source fails, Tilawah falls back automatically and shows graceful
+error states — never a blank screen.
 
 ## Tech stack
 

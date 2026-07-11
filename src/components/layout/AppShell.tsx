@@ -9,6 +9,8 @@ import { BottomPlayer } from '@/components/player/BottomPlayer'
 import { FullscreenPlayer } from '@/components/player/FullscreenPlayer'
 import { SearchOverlay } from '@/components/ui/SearchOverlay'
 import { OfflineBanner } from '@/components/ui/OfflineBanner'
+import { InstallPrompt } from '@/components/ui/InstallPrompt'
+import { KhatamCelebration } from '@/components/ui/KhatamCelebration'
 import { ToastHost } from '@/components/ui/Toast'
 import { PageSkeleton } from '@/components/ui/PageSkeleton'
 
@@ -44,11 +46,13 @@ export function AppShell() {
 
       <BottomPlayer />
       <MobileNav />
+      <InstallPrompt />
 
       {/* Overlays */}
       <FullscreenPlayer />
       <SearchOverlay />
       <ToastHost />
+      <KhatamCelebration />
     </div>
   )
 }

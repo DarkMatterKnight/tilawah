@@ -359,7 +359,9 @@ export default function SurahPlayer() {
                     }}
                   >
                     <AyahBlock
+                      surah={surah}
                       ayah={ayah}
+                      reciterName={selectedReciter?.name}
                       textView={textView}
                       fontScale={fontScale}
                       tajweed={tajweed}

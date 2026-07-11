@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 export const SITE_URL = 'https://quran.4ys.org'
-const BASE_TITLE = 'Sama · سماع'
+const BASE_TITLE = 'Tilawah · تلاوة'
 const JSONLD_ID = 'sama-page-jsonld'
 
 interface SeoOptions {

@@ -1,12 +1,15 @@
 import { memo } from 'react'
-import type { Ayah } from '@/types'
+import type { Ayah, Surah } from '@/types'
 import type { TextView } from '@/store/settingsStore'
 import { toArabicIndic } from '@/lib/arabic'
 import { tajweedSegments, TAJWEED_COLOR } from '@/lib/tajweed'
+import { ShareAyahButton } from '@/components/ui/ShareAyahButton'
 import { cn } from '@/lib/cn'
 
 interface AyahBlockProps {
+  surah: Surah
   ayah: Ayah
+  reciterName?: string
   textView: TextView
   fontScale: number
   tajweed: boolean
@@ -27,7 +30,7 @@ function ArabicText({ text, tajweed }: { text: string; tajweed: boolean }) {
   )
 }
 
-function AyahBlockImpl({ ayah, textView, fontScale, tajweed, isActive, onClick }: AyahBlockProps) {
+function AyahBlockImpl({ surah, ayah, reciterName, textView, fontScale, tajweed, isActive, onClick }: AyahBlockProps) {
   const showArabic = textView !== 'translation'
   const showTranslation = textView !== 'arabic'
 
@@ -35,13 +38,19 @@ function AyahBlockImpl({ ayah, textView, fontScale, tajweed, isActive, onClick }
     <div
       onClick={onClick}
       className={cn(
-        'group rounded-card border-s-[3px] px-4 py-5 transition-all duration-300',
+        'group relative rounded-card border-s-[3px] px-4 py-5 transition-all duration-300',
         onClick && 'cursor-pointer',
         isActive
           ? 'border-s-gold bg-gradient-to-r from-gold/[0.10] via-gold/[0.03] to-transparent shadow-[inset_0_0_0_1px_rgb(var(--c-gold)/0.12)] rtl:bg-gradient-to-l'
           : 'border-s-transparent hover:bg-bg-surface/60',
       )}
     >
+      <ShareAyahButton
+        surah={surah}
+        ayah={ayah}
+        reciterName={reciterName}
+        className="absolute end-2 top-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+      />
       {showArabic && (
         <div dir="rtl" className="flex items-start gap-3">
           <span

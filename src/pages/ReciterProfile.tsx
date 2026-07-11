@@ -1,16 +1,18 @@
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { Play, Shuffle, Heart, BadgeCheck, ChevronDown, AlertCircle, RefreshCw } from 'lucide-react'
+import { Play, Shuffle, Heart, ChevronDown, AlertCircle, RefreshCw } from 'lucide-react'
 import { useReciters } from '@/hooks/useReciters'
 import { ReciterAvatar } from '@/components/quran/ReciterAvatar'
 import { SurahRow } from '@/components/cards/SurahRow'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { Coachmark } from '@/components/ui/Coachmark'
 import { useSettingsStore } from '@/store/settingsStore'
 import { reciterDisplayName } from '@/lib/displayName'
 import { useFavoritesStore } from '@/store/favoritesStore'
 import { playReciter, availableSurahs } from '@/lib/playback'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
 import { colorPairFromSeed } from '@/lib/geometry'
+import { useCoachTip } from '@/hooks/useCoachTip'
 import { useT } from '@/i18n'
 import { useSeo } from '@/lib/seo'
 import { cn } from '@/lib/cn'
@@ -29,12 +31,13 @@ export default function ReciterProfile() {
   const toggleReciter = useFavoritesStore((s) => s.toggleReciter)
   const lang = useSettingsStore((s) => s.language)
   const t = useT()
+  const narrationTip = useCoachTip('narration')
 
   useSeo({
     path: `/reciter/${reciterId}`,
     title: reciter ? reciter.name : 'Reciter',
     description: reciter
-      ? `Listen to the Holy Quran recited by ${reciter.name} — full surahs with synchronized text. Free on Sama.`
+      ? `Listen to the Holy Quran recited by ${reciter.name} — full surahs with synchronized text. Free on Tilawah.`
       : undefined,
   })
 
@@ -103,10 +106,7 @@ export default function ReciterProfile() {
         <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:items-end">
           <ReciterAvatar name={reciter.name} size={120} className="shadow-card" />
           <div className="text-center sm:text-start">
-            <span className="flex items-center justify-center gap-1.5 text-xs font-medium text-white/90 sm:justify-start">
-              <BadgeCheck size={15} className="text-primary" /> {t('reciters.verified')}
-            </span>
-            <h1 dir="auto" className="mt-1 text-3xl font-bold sm:text-4xl">
+            <h1 dir="auto" className="text-3xl font-bold sm:text-4xl">
               {reciterDisplayName(reciter, lang)}
             </h1>
             <p className="mt-2 text-sm text-white/70">
@@ -142,18 +142,27 @@ export default function ReciterProfile() {
           </button>
 
           {reciter.moshaf.length > 1 && (
-            <select
-              value={moshaf?.id}
-              onChange={(e) => setMoshafId(Number(e.target.value))}
-              className="ms-auto h-11 rounded-pill border border-white/25 bg-black/30 px-4 text-sm text-white focus:border-white focus:outline-none"
-              aria-label="Select narration"
-            >
-              {reciter.moshaf.map((m) => (
-                <option key={m.id} value={m.id} className="text-text-primary">
-                  {m.name}
-                </option>
-              ))}
-            </select>
+            <div className="relative ms-auto">
+              <select
+                value={moshaf?.id}
+                onChange={(e) => setMoshafId(Number(e.target.value))}
+                className="h-11 rounded-pill border border-white/25 bg-black/30 px-4 text-sm text-white focus:border-white focus:outline-none"
+                aria-label="Select narration"
+              >
+                {reciter.moshaf.map((m) => (
+                  <option key={m.id} value={m.id} className="text-text-primary">
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+              <Coachmark
+                show={narrationTip.show}
+                message={t('onboarding.narrationTip')}
+                onDismiss={narrationTip.gotIt}
+                onSkip={narrationTip.skip}
+                className="absolute end-0 top-full mt-2"
+              />
+            </div>
           )}
         </div>
       </div>
@@ -179,7 +188,9 @@ export default function ReciterProfile() {
                 <span className="text-text-muted/60">· {list.length}</span>
               </button>
               {!isCollapsed &&
-                list.map((s, i) => <SurahRow key={s.number} surah={s} reciter={reciter} index={i} />)}
+                list.map((s, i) => (
+                  <SurahRow key={s.number} surah={s} reciter={reciter} index={i} moshaf={moshaf} />
+                ))}
             </div>
           )
         })}

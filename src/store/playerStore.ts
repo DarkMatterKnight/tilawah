@@ -16,6 +16,7 @@ import { cacheGet, cacheSet } from '@/lib/cache'
 import { reciterImageUrl } from '@/data/reciterImages'
 import { setNowPlaying, setMediaHandlers, setPlaybackState, setPositionState } from '@/lib/mediaSession'
 import { useSettingsStore } from './settingsStore'
+import { useKhatamStore } from './khatamStore'
 import { toast } from './toastStore'
 import { tr } from '@/i18n'
 
@@ -147,7 +148,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     if (!currentSurah) return
     setNowPlaying({
       title: `${currentSurah.nameArabic} · ${currentSurah.nameTransliteration}`,
-      artist: currentReciter?.name ?? 'Sama',
+      artist: currentReciter?.name ?? 'Tilawah',
       artwork: reciterImageUrl(currentReciter?.name),
     })
   }
@@ -431,6 +432,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 
     _onEnded: () => {
       const { playbackMode, currentSurah, currentAyah, repeatMode, sleepDeadline } = get()
+
+      // A surah "completes" when this isn't a mid-surah ayah-to-ayah advance —
+      // i.e. the last ayah just ended, or the single continuous file ended.
+      const surahFinished = !!currentSurah && !(playbackMode === 'ayah' && currentAyah < currentSurah.ayahCount)
+      if (surahFinished && currentSurah) useKhatamStore.getState().markListened(currentSurah.number)
 
       if (sleepDeadline === -1) {
         set({ sleepDeadline: null })
