@@ -21,7 +21,7 @@ export const en = {
   'common.surahs': '{n} surahs',
 
   'home.heroSubtitle':
-    'Listen to the Holy Quran — 150+ reciters, all 114 surahs, with synchronized Arabic text and translation.',
+    'Listen to the Holy Quran, 150+ reciters, all 114 surahs, with synchronized Arabic text and translation.',
   'home.browseReciters': 'Browse Reciters',
   'home.randomSurah': 'Random Surah',
   'home.continueListening': 'Continue Listening',
@@ -31,8 +31,8 @@ export const en = {
   'home.popular': 'Popular Surahs',
   'home.juzNavigator': 'Juz Navigator',
 
-  'kahf.title': "It's Friday — recite Surah Al-Kahf",
-  'kahf.subtitle': 'Reading Al-Kahf on Friday is a beloved Sunnah — a light between the two Fridays.',
+  'kahf.title': "It's Friday, recite Surah Al-Kahf",
+  'kahf.subtitle': 'Reading Al-Kahf on Friday is a beloved Sunnah, a light between the two Fridays.',
   'kahf.cta': 'Listen now',
 
   'reciters.title': 'Reciters',
@@ -86,7 +86,7 @@ export const en = {
   'search.reciters': 'Reciters',
 
   'famous.title': 'Famous Recitations',
-  'famous.subtitle': 'Legendary live recordings — the ones you hear on reels.',
+  'famous.subtitle': 'Legendary live recordings, the ones you hear on reels.',
   'tag.live': 'Live',
   'tag.murattal': 'Murattal',
   'tag.mujawwad': 'Mujawwad',
@@ -117,7 +117,7 @@ export const en = {
   'settings.identityManuscript': 'Manuscript',
   'settings.identityMuqarnas': 'Muqarnas',
   'settings.identityNightVigil': 'Night Vigil',
-  'settings.identityNote': 'Auto shifts through the day — Manuscript in the morning, Muqarnas in the afternoon, Night Vigil after dusk. Overrides the old theme/accent colors while active.',
+  'settings.identityNote': 'Auto shifts through the day: Manuscript in the morning, Muqarnas in the afternoon, Night Vigil after dusk. Overrides the old theme/accent colors while active.',
   'settings.textDisplay': 'Text display',
   'settings.arabicSize': 'Arabic text size · {n}%',
   'settings.tajweed': 'Tajweed colors (approximate)',
@@ -133,7 +133,7 @@ export const en = {
   'sleep.endOfSurah': 'End of surah',
   'sleep.turnOff': 'Turn off',
 
-  'offline.message': "You're offline — cached recitations and text remain available.",
+  'offline.message': "You're offline. Cached recitations and text remain available.",
 
   'pwa.installTitle': 'Install Tilawah',
   'pwa.installBody': 'Add it to your home screen for offline listening and one-tap access.',
@@ -152,10 +152,10 @@ export const en = {
   'share.download': 'Download image',
   'share.shareFailed': 'Could not share this verse',
 
-  'onboarding.narrationTip': 'Tap here to switch narration — whichever your reciter offers.',
+  'onboarding.narrationTip': 'Tap here to switch narration, whichever your reciter offers.',
   'onboarding.expandTip': 'Swipe up on the mini-player for the full-screen view.',
   'onboarding.downloadTip': 'Download any surah here to listen offline.',
-  'onboarding.identityTip': "Tilawah's look shifts through the day — change it here anytime.",
+  'onboarding.identityTip': "Tilawah's look shifts through the day. Change it here anytime.",
   'onboarding.gotIt': 'Got it',
   'onboarding.skip': 'Skip',
 
@@ -177,7 +177,7 @@ export const en = {
   'toast.sleepSet': 'Sleep timer set for {n} minutes',
   'toast.sleepEndSurah': 'Will stop at the end of this surah',
   'toast.sleepStopped': 'Sleep timer: playback paused',
-  'toast.sourceFailedVerse': 'Audio source failed — switching to verse-by-verse.',
+  'toast.sourceFailedVerse': 'Audio source failed, switching to verse-by-verse.',
   'toast.skippedUnavailable': 'Skipped a surah this reciter doesn’t have.',
 }
 

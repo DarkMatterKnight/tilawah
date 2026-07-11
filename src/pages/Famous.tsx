@@ -8,7 +8,7 @@ export default function Famous() {
   useSeo({
     path: '/famous',
     title: 'Famous Recitations',
-    description: 'Legendary Quran recitations — Al-Minshawi & Muhammad Ayyoub Surah Ta-Ha, Yasser Al-Dosari, Abdul Basit and more.',
+    description: 'Legendary Quran recitations: Al-Minshawi & Muhammad Ayyoub Surah Ta-Ha, Yasser Al-Dosari, Abdul Basit and more.',
   })
   return (
     <div className="px-4 py-6 sm:px-8">

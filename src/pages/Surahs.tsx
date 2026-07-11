@@ -12,7 +12,7 @@ export default function Surahs() {
   useSeo({
     path: '/surahs',
     title: 'All Surahs',
-    description: 'All 114 surahs of the Holy Quran — listen, read along, and download recitations.',
+    description: 'All 114 surahs of the Holy Quran: listen, read along, and download recitations.',
   })
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')

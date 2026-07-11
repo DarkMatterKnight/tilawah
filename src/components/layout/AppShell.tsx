@@ -13,6 +13,7 @@ import { InstallPrompt } from '@/components/ui/InstallPrompt'
 import { KhatamCelebration } from '@/components/ui/KhatamCelebration'
 import { ToastHost } from '@/components/ui/Toast'
 import { PageSkeleton } from '@/components/ui/PageSkeleton'
+import { BreadcrumbJsonLd } from '@/components/ui/BreadcrumbJsonLd'
 import { usePrayerNotifications } from '@/hooks/usePrayerNotifications'
 
 export function AppShell() {
@@ -55,6 +56,7 @@ export function AppShell() {
       <SearchOverlay />
       <ToastHost />
       <KhatamCelebration />
+      <BreadcrumbJsonLd />
     </div>
   )
 }

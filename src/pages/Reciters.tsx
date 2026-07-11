@@ -13,7 +13,7 @@ export default function Reciters() {
   useSeo({
     path: '/reciters',
     title: 'Browse Reciters',
-    description: 'Browse 150+ Quran reciters and listen to every surah — Sudais, Alafasy, Minshawi, Husary, Abdul Basit and more.',
+    description: 'Browse 150+ Quran reciters and listen to every surah: Sudais, Alafasy, Minshawi, Husary, Abdul Basit and more.',
   })
   const [query, setQuery] = useState('')
   const [rewaya, setRewaya] = useState('all')

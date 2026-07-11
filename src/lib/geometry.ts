@@ -8,8 +8,8 @@ import { resolveIdentity } from './theme'
 // like the original gold/emerald pairing; Night Vigil is deliberately
 // single-accent, so both slots resolve to the same moonlight color.
 const ARTWORK_ACCENT: Record<Exclude<Identity, 'auto'>, { a: string; aFrame: string; b: string; bFrame: string }> = {
-  manuscript: { a: '#C9A24A', aFrame: 'rgba(201,162,74,0.35)', b: '#7C1F17', bFrame: 'rgba(124,31,23,0.32)' },
-  muqarnas: { a: '#E8D9B5', aFrame: 'rgba(232,217,181,0.35)', b: '#C4622D', bFrame: 'rgba(196,98,45,0.32)' },
+  manuscript: { a: '#C9A24A', aFrame: 'rgba(201,162,74,0.35)', b: '#96473A', bFrame: 'rgba(150,71,58,0.32)' },
+  muqarnas: { a: '#E8D9B5', aFrame: 'rgba(232,217,181,0.35)', b: '#D68C5F', bFrame: 'rgba(214,140,95,0.32)' },
   nightVigil: { a: '#A9C4D9', aFrame: 'rgba(169,196,217,0.35)', b: '#A9C4D9', bFrame: 'rgba(169,196,217,0.35)' },
 }
 
@@ -17,6 +17,20 @@ const ARTWORK_ACCENT: Record<Exclude<Identity, 'auto'>, { a: string; aFrame: str
 export function motifAccent(useAlt: boolean): string {
   const accent = ARTWORK_ACCENT[resolveIdentity(useSettingsStore.getState().identity)]
   return useAlt ? accent.b : accent.a
+}
+
+// Seeded gradients (surah artwork, reciter banners) pick a hue from within the
+// active identity's own family, not the full 360° wheel — otherwise a surah
+// or reciter can roll a hue (e.g. green) that clashes with the identity's
+// palette (e.g. Muqarnas' teal + terracotta) instead of feeling of a piece.
+const HUE_RANGE: Record<Exclude<Identity, 'auto'>, [number, number]> = {
+  manuscript: [5, 35], // madder red → warm amber/brown
+  muqarnas: [175, 205], // teal family
+  nightVigil: [205, 235], // indigo/moonlight family
+}
+
+function identityHueRange(): [number, number] {
+  return HUE_RANGE[resolveIdentity(useSettingsStore.getState().identity)]
 }
 
 /** Cheap, stable 32-bit string hash. */
@@ -48,13 +62,16 @@ export interface ColorPair {
 
 /**
  * Two low-saturation, dark colors derived from a seed string — used for card
- * gradients and reciter banners so the palette stays cohesive and "Islamic"
- * rather than garish.
+ * gradients and reciter banners so the palette stays cohesive with the active
+ * identity (banner itself always renders dark — see ReciterProfile — but the
+ * hue still needs to belong to the same family, not roll the full wheel).
  */
 export function colorPairFromSeed(seed: string): ColorPair {
   const h = hashCode(seed)
-  const hue = h % 360
-  const hue2 = (hue + 28) % 360
+  const [min, max] = identityHueRange()
+  const span = max - min
+  const hue = min + (h % span)
+  const hue2 = min + ((h + Math.floor(span / 2)) % span)
   return {
     from: `hsl(${hue}, 32%, 18%)`,
     to: `hsl(${hue2}, 38%, 9%)`,
@@ -123,7 +140,8 @@ export interface ArtworkConfig {
  */
 export function surahArtwork(surahNumber: number): ArtworkConfig {
   const rng = seededRandom(surahNumber * 2654435761)
-  const hue = Math.floor(rng() * 360)
+  const [min, max] = identityHueRange()
+  const hue = Math.floor(min + rng() * (max - min))
   const gold = surahNumber % 4 !== 0 // mostly the "a" accent, every 4th the "b" accent
   // Snapshot read, not reactive — safe because any identity change forces a
   // full page reload (see useAutoIdentityRefresh / Settings), so this is

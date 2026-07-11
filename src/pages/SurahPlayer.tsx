@@ -69,7 +69,7 @@ export default function SurahPlayer() {
     path: `/surah/${surahNumber}`,
     title: surah ? `Surah ${surah.nameTransliteration} (${surah.nameArabic})` : undefined,
     description: surah
-      ? `Listen to Surah ${surah.nameTransliteration} — ${surah.nameEnglish}, ${surah.ayahCount} verses. Recited Quran with synchronized Arabic text and English translation.`
+      ? `Listen to Surah ${surah.nameTransliteration}, ${surah.nameEnglish}, ${surah.ayahCount} verses. Recited Quran with synchronized Arabic text and English translation.`
       : undefined,
     jsonLd: surah
       ? {

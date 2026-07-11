@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Play,
@@ -49,11 +50,12 @@ export function BottomPlayer() {
   const lang = useSettingsStore((s) => s.language)
   const t = useT()
   const expandTip = useCoachTip('expand')
+  // Memoized so the seeded artwork calc doesn't rerun on every timeupdate tick.
+  const art = useMemo(() => (surah ? surahArtwork(surah.number) : null), [surah?.number])
 
-  if (!surah || !reciter) return null
+  if (!surah || !reciter || !art) return null
 
   const reciterName = reciterDisplayName(reciter, lang)
-  const art = surahArtwork(surah.number)
   const pct = duration > 0 ? (currentTime / duration) * 100 : 0
 
   return (

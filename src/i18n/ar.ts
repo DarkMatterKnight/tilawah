@@ -22,7 +22,7 @@ export const ar: Record<TranslationKey, string> = {
   'common.verses': '{n} آية',
   'common.surahs': '{n} سورة',
 
-  'home.heroSubtitle': 'استمع إلى القرآن الكريم — أكثر من ١٥٠ قارئاً، جميع السور الـ١١٤، مع النص العربي والترجمة المتزامنة.',
+  'home.heroSubtitle': 'استمع إلى القرآن الكريم، أكثر من ١٥٠ قارئاً، جميع السور الـ١١٤، مع النص العربي والترجمة المتزامنة.',
   'home.browseReciters': 'تصفّح القرّاء',
   'home.randomSurah': 'سورة عشوائية',
   'home.continueListening': 'متابعة الاستماع',
@@ -32,8 +32,8 @@ export const ar: Record<TranslationKey, string> = {
   'home.popular': 'سور شائعة',
   'home.juzNavigator': 'فهرس الأجزاء',
 
-  'kahf.title': 'إنه يوم الجمعة — اقرأ سورة الكهف',
-  'kahf.subtitle': 'قراءة سورة الكهف يوم الجمعة سنّة محبّبة — نورٌ بين الجمعتين.',
+  'kahf.title': 'إنه يوم الجمعة، اقرأ سورة الكهف',
+  'kahf.subtitle': 'قراءة سورة الكهف يوم الجمعة سنّة محبّبة، نورٌ بين الجمعتين.',
   'kahf.cta': 'استمع الآن',
 
   'reciters.title': 'القرّاء',
@@ -87,7 +87,7 @@ export const ar: Record<TranslationKey, string> = {
   'search.reciters': 'القرّاء',
 
   'famous.title': 'تلاوات شهيرة',
-  'famous.subtitle': 'تسجيلات حيّة خالدة — تلك التي تسمعها في المقاطع.',
+  'famous.subtitle': 'تسجيلات حيّة خالدة، تلك التي تسمعها في المقاطع.',
   'tag.live': 'مباشر',
   'tag.murattal': 'مرتّل',
   'tag.mujawwad': 'مجوّد',
@@ -118,7 +118,7 @@ export const ar: Record<TranslationKey, string> = {
   'settings.identityManuscript': 'المخطوطة',
   'settings.identityMuqarnas': 'المقرنصات',
   'settings.identityNightVigil': 'قيام الليل',
-  'settings.identityNote': 'الوضع التلقائي يتغيّر خلال اليوم — المخطوطة صباحًا، المقرنصات ظهرًا، وقيام الليل بعد الغروب. يُلغي ألوان الثيم والتمييز القديمة أثناء تفعيله.',
+  'settings.identityNote': 'الوضع التلقائي يتغيّر خلال اليوم: المخطوطة صباحًا، المقرنصات ظهرًا، وقيام الليل بعد الغروب. يُلغي ألوان الثيم والتمييز القديمة أثناء تفعيله.',
   'settings.textDisplay': 'عرض النص',
   'settings.arabicSize': 'حجم النص العربي · {n}٪',
   'settings.tajweed': 'ألوان التجويد (تقريبية)',
@@ -134,7 +134,7 @@ export const ar: Record<TranslationKey, string> = {
   'sleep.endOfSurah': 'نهاية السورة',
   'sleep.turnOff': 'إيقاف',
 
-  'offline.message': 'أنت غير متصل — التلاوات والنصوص المخزّنة لا تزال متاحة.',
+  'offline.message': 'أنت غير متصل. التلاوات والنصوص المخزّنة لا تزال متاحة.',
 
   'pwa.installTitle': 'ثبّت تلاوة',
   'pwa.installBody': 'أضفها إلى الشاشة الرئيسية للاستماع دون اتصال والوصول السريع.',
@@ -153,10 +153,10 @@ export const ar: Record<TranslationKey, string> = {
   'share.download': 'تحميل الصورة',
   'share.shareFailed': 'تعذّرت مشاركة الآية',
 
-  'onboarding.narrationTip': 'اضغط هنا لتبديل الرواية — بحسب ما يتيحه القارئ.',
+  'onboarding.narrationTip': 'اضغط هنا لتبديل الرواية، بحسب ما يتيحه القارئ.',
   'onboarding.expandTip': 'اسحب لأعلى في شريط التشغيل المصغّر لفتح العرض الكامل.',
   'onboarding.downloadTip': 'حمّل أي سورة من هنا للاستماع دون اتصال.',
-  'onboarding.identityTip': 'تتغيّر هوية تلاوة البصرية خلال اليوم — يمكنك تغييرها من هنا في أي وقت.',
+  'onboarding.identityTip': 'تتغيّر هوية تلاوة البصرية خلال اليوم. يمكنك تغييرها من هنا في أي وقت.',
   'onboarding.gotIt': 'فهمت',
   'onboarding.skip': 'تخطّي',
 
@@ -177,6 +177,6 @@ export const ar: Record<TranslationKey, string> = {
   'toast.sleepSet': 'ضُبط مؤقّت النوم على {n} دقيقة',
   'toast.sleepEndSurah': 'سيتوقّف عند نهاية هذه السورة',
   'toast.sleepStopped': 'مؤقّت النوم: تم إيقاف التشغيل',
-  'toast.sourceFailedVerse': 'فشل مصدر الصوت — يتم التحويل إلى وضع الآيات.',
+  'toast.sourceFailedVerse': 'فشل مصدر الصوت، يتم التحويل إلى وضع الآيات.',
   'toast.skippedUnavailable': 'تم تخطّي سورة لا يملكها هذا القارئ.',
 }

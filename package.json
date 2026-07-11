@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Tilawah (تلاوة) — a free, open-source Quran recitation streaming platform.",
+  "description": "Tilawah (تلاوة): a free, open-source Quran recitation streaming platform.",
   "license": "MIT",
   "scripts": {
     "dev": "vite",

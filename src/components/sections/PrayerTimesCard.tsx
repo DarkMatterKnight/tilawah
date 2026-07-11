@@ -40,7 +40,13 @@ export function PrayerTimesCard() {
 
       <div className="mt-3 grid grid-cols-5 gap-1 text-center">
         {PRAYER_ORDER.map((name) => (
-          <div key={name} className={cn('rounded-lg py-2', next?.name === name && 'bg-primary/10')}>
+          <div
+            key={name}
+            className={cn(
+              'rounded-lg py-2 transition-colors',
+              next?.name === name && 'bg-primary/15 ring-1 ring-inset ring-primary/25',
+            )}
+          >
             <p className={cn('text-[11px] font-medium', next?.name === name ? 'text-primary' : 'text-text-muted')}>
               {t(`prayer.${name.toLowerCase()}` as TranslationKey)}
             </p>

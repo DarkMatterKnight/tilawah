@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Tilawah — Quran Recitations',
+        name: 'Tilawah: Quran Recitations',
         short_name: 'Tilawah',
-        description: 'Listen to the Holy Quran — 150+ reciters, all 114 surahs.',
+        description: 'Listen to the Holy Quran: 150+ reciters, all 114 surahs.',
         theme_color: '#0A0A0B',
         background_color: '#0A0A0B',
         display: 'standalone',

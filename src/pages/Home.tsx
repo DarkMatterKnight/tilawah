@@ -141,7 +141,7 @@ export default function Home() {
   useSeo({
     path: '/',
     description:
-      'Listen to the Holy Quran online — 150+ reciters, all 114 surahs, with synchronized Arabic text and translation. Free, no account, no ads.',
+      'Listen to the Holy Quran online: 150+ reciters, all 114 surahs, with synchronized Arabic text and translation. Free, no account, no ads.',
   })
 
   const featured = useMemo(

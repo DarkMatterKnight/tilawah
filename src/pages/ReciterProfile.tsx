@@ -37,7 +37,19 @@ export default function ReciterProfile() {
     path: `/reciter/${reciterId}`,
     title: reciter ? reciter.name : 'Reciter',
     description: reciter
-      ? `Listen to the Holy Quran recited by ${reciter.name} — full surahs with synchronized text. Free on Tilawah.`
+      ? `Listen to the Holy Quran recited by ${reciter.name}: full surahs with synchronized text. Free on Tilawah.`
+      : undefined,
+    jsonLd: reciter
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'ProfilePage',
+          mainEntity: {
+            '@type': 'Person',
+            name: reciter.name,
+            alternateName: reciter.arabicName || undefined,
+            jobTitle: 'Quran Reciter',
+          },
+        }
       : undefined,
   })
 
