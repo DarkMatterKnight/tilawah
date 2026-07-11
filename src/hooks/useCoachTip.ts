@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { cacheGet, cacheSet } from '@/lib/cache'
 
-export const TIP_IDS = ['narration', 'expand', 'download'] as const
+export const TIP_IDS = ['narration', 'expand', 'download', 'identity'] as const
 export type TipId = (typeof TIP_IDS)[number]
 
 const KEY = 'onboarding-seen'

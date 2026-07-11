@@ -13,10 +13,12 @@ import { InstallPrompt } from '@/components/ui/InstallPrompt'
 import { KhatamCelebration } from '@/components/ui/KhatamCelebration'
 import { ToastHost } from '@/components/ui/Toast'
 import { PageSkeleton } from '@/components/ui/PageSkeleton'
+import { usePrayerNotifications } from '@/hooks/usePrayerNotifications'
 
 export function AppShell() {
   const location = useLocation()
   const [mainEl, setMainEl] = useState<HTMLElement | null>(null)
+  usePrayerNotifications()
 
   return (
     <div className="flex h-[100dvh] overflow-hidden bg-bg-base">

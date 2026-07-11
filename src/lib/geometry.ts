@@ -1,6 +1,24 @@
 // Deterministic geometry helpers — every avatar and surah artwork is generated
 // purely from a seed (name hash / surah number). No images anywhere.
 
+import { useSettingsStore, type Identity } from '@/store/settingsStore'
+import { resolveIdentity } from './theme'
+
+// Artwork motif accent per identity. Manuscript/Muqarnas alternate two hues
+// like the original gold/emerald pairing; Night Vigil is deliberately
+// single-accent, so both slots resolve to the same moonlight color.
+const ARTWORK_ACCENT: Record<Exclude<Identity, 'auto'>, { a: string; aFrame: string; b: string; bFrame: string }> = {
+  manuscript: { a: '#C9A24A', aFrame: 'rgba(201,162,74,0.35)', b: '#7C1F17', bFrame: 'rgba(124,31,23,0.32)' },
+  muqarnas: { a: '#E8D9B5', aFrame: 'rgba(232,217,181,0.35)', b: '#C4622D', bFrame: 'rgba(196,98,45,0.32)' },
+  nightVigil: { a: '#A9C4D9', aFrame: 'rgba(169,196,217,0.35)', b: '#A9C4D9', bFrame: 'rgba(169,196,217,0.35)' },
+}
+
+/** The current identity's motif accent — shared by surahArtwork() and GeometricAvatar. */
+export function motifAccent(useAlt: boolean): string {
+  const accent = ARTWORK_ACCENT[resolveIdentity(useSettingsStore.getState().identity)]
+  return useAlt ? accent.b : accent.a
+}
+
 /** Cheap, stable 32-bit string hash. */
 export function hashCode(str: string): number {
   let h = 2166136261
@@ -106,12 +124,16 @@ export interface ArtworkConfig {
 export function surahArtwork(surahNumber: number): ArtworkConfig {
   const rng = seededRandom(surahNumber * 2654435761)
   const hue = Math.floor(rng() * 360)
-  const gold = surahNumber % 4 !== 0 // mostly gold, every 4th emerald
+  const gold = surahNumber % 4 !== 0 // mostly the "a" accent, every 4th the "b" accent
+  // Snapshot read, not reactive — safe because any identity change forces a
+  // full page reload (see useAutoIdentityRefresh / Settings), so this is
+  // always fresh on the render that matters.
+  const accent = ARTWORK_ACCENT[resolveIdentity(useSettingsStore.getState().identity)]
   return {
     from: `hsl(${hue}, 44%, 21%)`,
     to: `hsl(${(hue + 26) % 360}, 58%, 9%)`,
-    stroke: gold ? '#E4C76B' : '#43D8A4',
-    frame: gold ? 'rgba(228,199,107,0.35)' : 'rgba(67,216,164,0.32)',
+    stroke: gold ? accent.a : accent.b,
+    frame: gold ? accent.aFrame : accent.bFrame,
     rotation: rng() * 30 - 15,
     gold,
   }

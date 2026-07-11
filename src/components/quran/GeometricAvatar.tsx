@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { hashCode, seededRandom, polygonPoints, initials } from '@/lib/geometry'
+import { hashCode, seededRandom, polygonPoints, initials, motifAccent } from '@/lib/geometry'
 import { cn } from '@/lib/cn'
 
 interface GeometricAvatarProps {
@@ -28,7 +28,7 @@ export function GeometricAvatar({
     return {
       from: `hsl(${hue}, 42%, 22%)`,
       to: `hsl(${(hue + 28) % 360}, 56%, 11%)`,
-      stroke: gold ? '#E4C76B' : '#43D8A4',
+      stroke: motifAccent(!gold),
       rot: rng() * 45,
     }
   }, [seed])

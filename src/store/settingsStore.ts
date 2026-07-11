@@ -6,6 +6,8 @@ export type TextView = 'arabic' | 'both' | 'translation'
 export type ThemeMode = 'system' | 'light' | 'dark'
 export type DarkTheme = 'midnight' | 'charcoal' | 'warm'
 export type Accent = 'emerald' | 'gold' | 'blue'
+/** The app's visual identity — a full palette + motif shift, not just a color swap. */
+export type Identity = 'auto' | 'manuscript' | 'muqarnas' | 'nightVigil'
 
 interface SettingsState {
   language: UILanguage
@@ -19,6 +21,13 @@ interface SettingsState {
   defaultVolume: number
   prayerCity: string
   prayerCountry: string
+  /** Set when the user grants geolocation — takes priority over city/country for lookups. */
+  prayerLat: number | null
+  prayerLon: number | null
+  /** Foreground notification when a prayer time arrives (requires browser permission). */
+  prayerNotifications: boolean
+  /** 'auto' picks by time of day; overrides Theme/Accent below while active. */
+  identity: Identity
   setLanguage: (l: UILanguage) => void
   setThemeMode: (m: ThemeMode) => void
   setDarkTheme: (t: DarkTheme) => void
@@ -28,7 +37,12 @@ interface SettingsState {
   setTajweed: (b: boolean) => void
   setDefaultPlaybackRate: (r: PlaybackRate) => void
   setDefaultVolume: (v: number) => void
+  /** Manual city/country entry — clears any geolocation coordinates. */
   setPrayerLocation: (city: string, country: string) => void
+  /** From geolocation; cityLabel/countryLabel come from best-effort reverse geocoding. */
+  setPrayerCoords: (lat: number, lon: number, cityLabel?: string, countryLabel?: string) => void
+  setPrayerNotifications: (b: boolean) => void
+  setIdentity: (i: Identity) => void
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -45,6 +59,10 @@ export const useSettingsStore = create<SettingsState>()(
       defaultVolume: 0.9,
       prayerCity: 'Mecca',
       prayerCountry: 'Saudi Arabia',
+      prayerLat: null,
+      prayerLon: null,
+      prayerNotifications: false,
+      identity: 'auto',
       setLanguage: (language) => set({ language }),
       setThemeMode: (themeMode) => set({ themeMode }),
       setDarkTheme: (darkTheme) => set({ darkTheme }),
@@ -55,7 +73,16 @@ export const useSettingsStore = create<SettingsState>()(
       setTajweed: (tajweed) => set({ tajweed }),
       setDefaultPlaybackRate: (defaultPlaybackRate) => set({ defaultPlaybackRate }),
       setDefaultVolume: (defaultVolume) => set({ defaultVolume }),
-      setPrayerLocation: (prayerCity, prayerCountry) => set({ prayerCity, prayerCountry }),
+      setPrayerLocation: (prayerCity, prayerCountry) => set({ prayerCity, prayerCountry, prayerLat: null, prayerLon: null }),
+      setPrayerCoords: (prayerLat, prayerLon, cityLabel, countryLabel) =>
+        set((s) => ({
+          prayerLat,
+          prayerLon,
+          prayerCity: cityLabel ?? s.prayerCity,
+          prayerCountry: countryLabel ?? s.prayerCountry,
+        })),
+      setPrayerNotifications: (prayerNotifications) => set({ prayerNotifications }),
+      setIdentity: (identity) => set({ identity }),
     }),
     { name: 'sama:settings' },
   ),
@@ -67,4 +94,11 @@ export const THEME_COLOR: Record<string, string> = {
   charcoal: '#15161a',
   warm: '#16130f',
   light: '#f7f5f1',
+}
+
+/** Theme-color per resolved identity — takes precedence over THEME_COLOR while an identity is active. */
+export const IDENTITY_THEME_COLOR: Record<Exclude<Identity, 'auto'>, string> = {
+  manuscript: '#f3ecdd',
+  muqarnas: '#123a3e',
+  nightVigil: '#0a0d14',
 }

@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useSettingsStore } from '@/store/settingsStore'
 import { cacheGet, cacheSet, TTL } from '@/lib/cache'
+import { getTimingsByCity, getTimingsByCoords } from '@/lib/api/prayer'
 
-const PRAYER_ORDER = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
-
-interface AladhanResponse {
-  data?: { timings?: Record<string, string> }
-}
+export const PRAYER_ORDER = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
 
 export interface NextPrayer {
   name: string
@@ -50,37 +47,42 @@ function formatCountdown(ms: number): string {
   return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
+export interface PrayerSchedule {
+  /** Raw HH:MM:SS map (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha, ...) — null until loaded. */
+  timings: Record<string, string> | null
+  next: NextPrayer | null
+}
+
 /**
- * Optional prayer-times widget. Fetches daily timings from the free aladhan.com
- * API (no key) by city/country from settings, caches for a day, and recomputes
- * the countdown every second locally. Fails silently (returns null).
+ * Daily prayer timings — from GPS coordinates when the user has granted
+ * location (most accurate), otherwise from the city/country in Settings
+ * (defaults to Mecca). Cached for a day; countdown recomputes every second
+ * locally. Fails silently (timings stay null) — the UI simply doesn't render.
  */
-export function usePrayerTimes(): NextPrayer | null {
+export function usePrayerTimes(): PrayerSchedule {
   const city = useSettingsStore((s) => s.prayerCity)
   const country = useSettingsStore((s) => s.prayerCountry)
+  const lat = useSettingsStore((s) => s.prayerLat)
+  const lon = useSettingsStore((s) => s.prayerLon)
   const [timings, setTimings] = useState<Record<string, string> | null>(null)
   const [next, setNext] = useState<NextPrayer | null>(null)
 
+  const usingCoords = lat != null && lon != null
+
   useEffect(() => {
     let active = true
-    const key = `prayer:${city}:${country}`
+    const key = usingCoords ? `prayer:coords:${lat!.toFixed(2)}:${lon!.toFixed(2)}` : `prayer:city:${city}:${country}`
     const cached = cacheGet<Record<string, string>>(key)
     if (cached) {
       setTimings(cached)
       return
     }
-    const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(
-      city,
-    )}&country=${encodeURIComponent(country)}&method=2`
-    fetch(url)
-      .then((r) => (r.ok ? (r.json() as Promise<AladhanResponse>) : Promise.reject()))
-      .then((json) => {
-        if (!active) return
-        const t = json.data?.timings
-        if (t) {
-          cacheSet(key, t, TTL.DAY)
-          setTimings(t)
-        }
+    const fetcher = usingCoords ? getTimingsByCoords(lat!, lon!) : getTimingsByCity(city, country)
+    fetcher
+      .then((t) => {
+        if (!active || !t) return
+        cacheSet(key, t, TTL.DAY)
+        setTimings(t)
       })
       .catch(() => {
         /* silent — widget simply doesn't render */
@@ -88,7 +90,8 @@ export function usePrayerTimes(): NextPrayer | null {
     return () => {
       active = false
     }
-  }, [city, country])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city, country, lat, lon, usingCoords])
 
   useEffect(() => {
     if (!timings) return
@@ -98,5 +101,5 @@ export function usePrayerTimes(): NextPrayer | null {
     return () => window.clearInterval(id)
   }, [timings])
 
-  return next
+  return { timings, next }
 }

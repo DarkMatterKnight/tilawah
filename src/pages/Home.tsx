@@ -15,6 +15,7 @@ import { SurahArtwork } from '@/components/quran/SurahArtwork'
 import { FamousSection } from '@/components/sections/FamousSection'
 import { KahfFridayBanner } from '@/components/sections/KahfFridayBanner'
 import { KhatamProgress } from '@/components/sections/KhatamProgress'
+import { PrayerTimesCard } from '@/components/sections/PrayerTimesCard'
 import { toArabicIndic } from '@/lib/arabic'
 import { useSeo } from '@/lib/seo'
 import { useT } from '@/i18n'
@@ -165,6 +166,7 @@ export default function Home() {
 
       <ContinueListening reciters={reciters} />
       <KhatamProgress />
+      <PrayerTimesCard />
 
       <FamousSection />
 

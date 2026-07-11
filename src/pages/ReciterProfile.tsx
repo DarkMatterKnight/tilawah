@@ -169,7 +169,7 @@ export default function ReciterProfile() {
 
       {/* surah list grouped by juz */}
       <div className="px-2 py-4 sm:px-6">
-        {byJuz.map(([juz, list]) => {
+        {byJuz.map(([juz, list], juzIdx) => {
           const isCollapsed = collapsed.has(juz)
           return (
             <div key={juz} className="mb-2">
@@ -189,7 +189,14 @@ export default function ReciterProfile() {
               </button>
               {!isCollapsed &&
                 list.map((s, i) => (
-                  <SurahRow key={s.number} surah={s} reciter={reciter} index={i} moshaf={moshaf} />
+                  <SurahRow
+                    key={s.number}
+                    surah={s}
+                    reciter={reciter}
+                    index={i}
+                    moshaf={moshaf}
+                    showDownloadTip={juzIdx === 0 && i === 0}
+                  />
                 ))}
             </div>
           )

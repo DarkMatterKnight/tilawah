@@ -65,7 +65,7 @@
     <link rel="apple-touch-icon" href="/icon-192.svg" />
     <link rel="mask-icon" href="/favicon.svg" color="#1DB88A" />
 
-    <!-- Apply persisted theme/lang before paint to avoid a flash -->
+    <!-- Apply persisted theme/identity/lang before paint to avoid a flash -->
     <script>
       (function () {
         try {
@@ -77,11 +77,25 @@
           var lang = s.language || 'en'
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
           var theme = mode === 'light' ? 'light' : mode === 'dark' ? dark : prefersDark ? dark : 'light'
+
+          // Mirrors resolveIdentity()/timeOfDayIdentity() in src/lib/theme.ts —
+          // keep both in sync if the time buckets ever change.
+          var identity = s.identity || 'auto'
+          if (identity === 'auto') {
+            var h = new Date().getHours()
+            identity = h >= 5 && h < 12 ? 'manuscript' : h >= 12 && h < 18 ? 'muqarnas' : 'nightVigil'
+          }
+
           var r = document.documentElement
           r.dataset.theme = theme
           r.dataset.accent = accent
+          r.dataset.identity = identity
           r.lang = lang
           r.dir = lang === 'ar' ? 'rtl' : 'ltr'
+
+          var themeColor = { manuscript: '#f3ecdd', muqarnas: '#123a3e', nightVigil: '#0a0d14' }[identity]
+          var metaEl = document.querySelector('meta[name="theme-color"]')
+          if (metaEl && themeColor) metaEl.setAttribute('content', themeColor)
         } catch (e) {}
       })()
     </script>

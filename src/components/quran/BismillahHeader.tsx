@@ -11,10 +11,10 @@ export function BismillahHeader({ surahNumber }: { surahNumber: number }) {
       <p className="text-center font-arabic text-arabic-xl text-gold" aria-label="Bismillah">
         {BISMILLAH}
       </p>
-      <svg width="120" height="8" viewBox="0 0 120 8" aria-hidden="true" className="opacity-70">
-        <line x1="6" y1="4" x2="52" y2="4" stroke="#7A6230" strokeWidth="1" />
-        <path d="M60 1 L64 4 L60 7 L56 4 Z" fill="#C9A84C" />
-        <line x1="68" y1="4" x2="114" y2="4" stroke="#7A6230" strokeWidth="1" />
+      <svg width="120" height="8" viewBox="0 0 120 8" aria-hidden="true" className="text-gold-muted opacity-70">
+        <line x1="6" y1="4" x2="52" y2="4" stroke="currentColor" strokeWidth="1" />
+        <path d="M60 1 L64 4 L60 7 L56 4 Z" fill="rgb(var(--c-gold))" />
+        <line x1="68" y1="4" x2="114" y2="4" stroke="currentColor" strokeWidth="1" />
       </svg>
     </div>
   )

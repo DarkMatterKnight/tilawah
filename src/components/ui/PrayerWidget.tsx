@@ -6,7 +6,7 @@ import { toArabicIndic } from '@/lib/arabic'
 
 /** Compact "next prayer + countdown" widget for the sidebar footer. */
 export function PrayerWidget() {
-  const next = usePrayerTimes()
+  const { next } = usePrayerTimes()
   const city = useSettingsStore((s) => s.prayerCity)
   const lang = useSettingsStore((s) => s.language)
   const t = useT()

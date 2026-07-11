@@ -1,19 +1,16 @@
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft } from 'lucide-react'
-import {
-  useSettingsStore,
-  type TextView,
-  type ThemeMode,
-  type DarkTheme,
-  type Accent,
-} from '@/store/settingsStore'
+import { ChevronLeft, MapPin } from 'lucide-react'
+import { useSettingsStore, type TextView, type Identity } from '@/store/settingsStore'
+import { requestPrayerLocation } from '@/lib/api/prayer'
+import { toast } from '@/store/toastStore'
+import { Coachmark } from '@/components/ui/Coachmark'
+import { useCoachTip } from '@/hooks/useCoachTip'
 import type { PlaybackRate } from '@/types'
-import { useT } from '@/i18n'
+import { useT, tr } from '@/i18n'
 import { useSeo } from '@/lib/seo'
 import { cn } from '@/lib/cn'
 
 const RATES: PlaybackRate[] = [0.75, 1, 1.25, 1.5]
-const ACCENT_SWATCH: Record<Accent, string> = { emerald: '#1DB88A', gold: '#C9A84C', blue: '#388EE6' }
 
 function Segmented<T extends string | number>({
   options,
@@ -55,6 +52,7 @@ export default function Settings() {
   const s = useSettingsStore()
   const t = useT()
   const navigate = useNavigate()
+  const identityTip = useCoachTip('identity')
   useSeo({ path: '/settings', title: t('settings.title') })
 
   const TEXT_VIEWS: { value: TextView; label: string }[] = [
@@ -62,15 +60,11 @@ export default function Settings() {
     { value: 'both', label: t('player.both') },
     { value: 'translation', label: t('player.translation') },
   ]
-  const DARK_THEMES: { value: DarkTheme; label: string }[] = [
-    { value: 'midnight', label: t('settings.themeMidnight') },
-    { value: 'charcoal', label: t('settings.themeCharcoal') },
-    { value: 'warm', label: t('settings.themeWarm') },
-  ]
-  const ACCENTS: { value: Accent; label: string }[] = [
-    { value: 'emerald', label: t('settings.accentEmerald') },
-    { value: 'gold', label: t('settings.accentGold') },
-    { value: 'blue', label: t('settings.accentBlue') },
+  const IDENTITIES: { value: Identity; label: string }[] = [
+    { value: 'auto', label: t('settings.identityAuto') },
+    { value: 'manuscript', label: t('settings.identityManuscript') },
+    { value: 'muqarnas', label: t('settings.identityMuqarnas') },
+    { value: 'nightVigil', label: t('settings.identityNightVigil') },
   ]
 
   return (
@@ -98,42 +92,27 @@ export default function Settings() {
           />
         </Row>
 
-        <Row label={t('settings.themeMode')}>
-          <Segmented
-            options={
-              [
-                { value: 'system', label: t('settings.system') },
-                { value: 'light', label: t('settings.light') },
-                { value: 'dark', label: t('settings.dark') },
-              ] as { value: ThemeMode; label: string }[]
-            }
-            value={s.themeMode}
-            onChange={s.setThemeMode}
-          />
-        </Row>
-
-        {s.themeMode !== 'light' && (
-          <Row label={t('settings.darkStyle')}>
-            <Segmented options={DARK_THEMES} value={s.darkTheme} onChange={s.setDarkTheme} />
-          </Row>
-        )}
-
-        <Row label={t('settings.accent')}>
-          <div className="flex flex-wrap gap-3">
-            {ACCENTS.map((a) => (
-              <button
-                key={a.value}
-                onClick={() => s.setAccent(a.value)}
-                className={cn(
-                  'flex items-center gap-2 rounded-pill border px-4 py-2 text-sm font-medium transition-colors',
-                  s.accent === a.value ? 'border-primary text-text-primary' : 'border-border-default text-text-secondary hover:text-text-primary',
-                )}
-              >
-                <span className="h-4 w-4 rounded-full" style={{ background: ACCENT_SWATCH[a.value] }} />
-                {a.label}
-              </button>
-            ))}
+        <Row label={t('settings.identity')}>
+          <div className="relative">
+            <Segmented
+              options={IDENTITIES}
+              value={s.identity}
+              onChange={(v) => {
+                s.setIdentity(v)
+                // Full reload, not a live swap — Safari can leave safe-area/viewport
+                // metrics stale after a style shift this big without a real navigation.
+                window.location.reload()
+              }}
+            />
+            <Coachmark
+              show={identityTip.show}
+              message={t('onboarding.identityTip')}
+              onDismiss={identityTip.gotIt}
+              onSkip={identityTip.skip}
+              className="absolute start-0 top-full z-50 mt-2"
+            />
           </div>
+          <p className="text-xs text-text-muted">{t('settings.identityNote')}</p>
         </Row>
 
         <Row label={t('settings.textDisplay')}>
@@ -185,6 +164,32 @@ export default function Settings() {
               aria-label={t('settings.country')}
             />
           </div>
+          <button
+            onClick={requestPrayerLocation}
+            className="flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary-dim"
+          >
+            <MapPin size={13} /> {t('prayer.useLocation')}
+          </button>
+        </Row>
+
+        <Row label={t('prayer.notifications')}>
+          <Segmented
+            options={[
+              { value: 'on', label: t('common.on') },
+              { value: 'off', label: t('common.off') },
+            ]}
+            value={s.prayerNotifications ? 'on' : 'off'}
+            onChange={(v) => {
+              if (v === 'off' || typeof Notification === 'undefined') {
+                s.setPrayerNotifications(false)
+                return
+              }
+              Notification.requestPermission().then((perm) => {
+                if (perm === 'granted') s.setPrayerNotifications(true)
+                else toast.error(tr('prayer.notificationsDenied'))
+              })
+            }}
+          />
         </Row>
       </div>
 

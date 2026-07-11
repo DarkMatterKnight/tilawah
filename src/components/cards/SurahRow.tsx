@@ -22,10 +22,12 @@ interface SurahRowProps {
   reciter: Reciter
   index: number
   moshaf?: Moshaf
+  /** Anchors the one-shot download coach-mark here — pass true for exactly one row on the page. */
+  showDownloadTip?: boolean
 }
 
 /** Spotify-style track row for a reciter's surah list. */
-export function SurahRow({ surah, reciter, index, moshaf }: SurahRowProps) {
+export function SurahRow({ surah, reciter, index, moshaf, showDownloadTip }: SurahRowProps) {
   const currentSurah = usePlayerStore((s) => s.currentSurah)
   const currentReciter = usePlayerStore((s) => s.currentReciter)
   const isPlaying = usePlayerStore((s) => s.isPlaying)
@@ -113,7 +115,7 @@ export function SurahRow({ surah, reciter, index, moshaf }: SurahRowProps) {
         </button>
       </div>
 
-      {index === 0 && (
+      {showDownloadTip && (
         <Coachmark
           show={downloadTip.show}
           message={t('onboarding.downloadTip')}
