@@ -21,9 +21,9 @@ export interface FeaturedReciter {
 }
 
 export const FEATURED_RECITERS: FeaturedReciter[] = [
-  { id: 137, name: 'Mishary Rashid Alafasy', arabicName: 'مشاري راشد العفاسي', country: 'Kuwait', flag: '🇰🇼', match: 'alafasy' },
-  { id: 6, name: 'Abdul Rahman Al-Sudais', arabicName: 'عبد الرحمن السديس', country: 'Saudi Arabia', flag: '🇸🇦', match: 'sudais' },
-  { id: 3, name: 'Mahmoud Khalil Al-Husary', arabicName: 'محمود خليل الحصري', country: 'Egypt', flag: '🇪🇬', match: 'husary' },
+  { id: 0, name: 'Mishary Rashid Alafasy', arabicName: 'مشاري راشد العفاسي', country: 'Kuwait', flag: '🇰🇼', match: 'alafasy' },
+  { id: 0, name: 'Abdul Rahman Al-Sudais', arabicName: 'عبد الرحمن السديس', country: 'Saudi Arabia', flag: '🇸🇦', match: 'sudais' },
+  { id: 0, name: 'Mahmoud Khalil Al-Husary', arabicName: 'محمود خليل الحصري', country: 'Egypt', flag: '🇪🇬', match: 'husary' },
   { id: 0, name: 'Abdul Basit Abdus-Samad', arabicName: 'عبد الباسط عبد الصمد', country: 'Egypt', flag: '🇪🇬', match: 'basit' },
   { id: 0, name: 'Maher Al-Muaiqly', arabicName: 'ماهر المعيقلي', country: 'Saudi Arabia', flag: '🇸🇦', match: 'muaiqly' },
   { id: 0, name: 'Saud Al-Shuraim', arabicName: 'سعود الشريم', country: 'Saudi Arabia', flag: '🇸🇦', match: 'shuraim' },

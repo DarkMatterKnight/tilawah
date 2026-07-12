@@ -127,14 +127,14 @@
     --c-bg-overlay: 250 245 232;
     --c-text-primary: 36 31 25;
     --c-text-secondary: 74 63 47;
-    --c-text-muted: 120 105 80;
+    --c-text-muted: 108 94 70;
     --c-text-arabic: 36 31 25;
     --c-border-subtle: 224 212 180;
     --c-border: 216 201 163;
     --c-border-strong: 196 176 130;
-    --c-gold: 201 162 74;
-    --c-gold-light: 219 186 110;
-    --c-gold-muted: 160 130 70;
+    --c-gold: 120 90 30;
+    --c-gold-light: 140 108 42;
+    --c-gold-muted: 170 145 100;
     --c-primary: 150 58 46;
     --c-primary-dim: 130 48 38;
     --c-primary-muted: 70 28 22;
@@ -153,7 +153,7 @@
     --c-bg-overlay: 38 94 98;
     --c-text-primary: 245 239 224;
     --c-text-secondary: 200 196 174;
-    --c-text-muted: 168 178 174;
+    --c-text-muted: 184 194 190;
     --c-text-arabic: 245 239 224;
     --c-border-subtle: 40 92 96;
     --c-border: 52 108 112;
@@ -161,8 +161,8 @@
     --c-gold: 232 217 181;
     --c-gold-light: 240 230 200;
     --c-gold-muted: 180 160 120;
-    --c-primary: 214 140 95;
-    --c-primary-dim: 190 122 80;
+    --c-primary: 230 168 128;
+    --c-primary-dim: 210 148 108;
     --c-primary-muted: 96 62 42;
     --c-on-accent: 18 58 62;
     --c-danger: 214 82 82;
@@ -179,7 +179,7 @@
     --c-bg-overlay: 30 35 48;
     --c-text-primary: 231 236 243;
     --c-text-secondary: 160 170 185;
-    --c-text-muted: 120 130 148;
+    --c-text-muted: 128 138 155;
     --c-text-arabic: 231 236 243;
     --c-border-subtle: 26 30 42;
     --c-border: 38 43 58;

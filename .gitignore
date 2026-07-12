@@ -24,3 +24,8 @@ pnpm-debug.log*
 
 # Vite / PWA generated
 dev-dist
+
+# Raw downloaded QUL resource dumps (zips + unrelated font/layout files) —
+# only the processed output in public/data/curated/ is committed.
+# See scripts/prep-curated-recitations.mjs.
+resources/

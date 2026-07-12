@@ -2,6 +2,7 @@ import type { Reciter, Moshaf, Surah } from '@/types'
 import { SURAHS, getSurah } from '@/data/surahs'
 import type { FamousRecitation } from '@/data/famousRecitations'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
+import { getCuratedAudioUrl } from '@/lib/api/curatedRecitations'
 import { usePlayerStore } from '@/store/playerStore'
 
 /**
@@ -18,25 +19,40 @@ export function availableSurahs(reciter: Reciter, moshaf?: Moshaf): Surah[] {
 
 /**
  * Play a surah with a reciter, queuing the reciter's full available surah list
- * so next/prev work naturally.
+ * so next/prev work naturally. Reciters sourced from QUL instead of mp3quran
+ * (see curatedRecitations.ts) resolve their audio URL from static per-surah
+ * data instead of templating one from a moshaf.
  */
-export function playSurahWithReciter(
+export async function playSurahWithReciter(
   surah: Surah,
   reciter: Reciter,
   moshaf?: Moshaf,
   opts?: { startAt?: number },
 ) {
+  if (reciter.curatedSlug) {
+    const audioUrl = await getCuratedAudioUrl(reciter.curatedSlug, surah.number)
+    if (!audioUrl) return
+    const queue = availableSurahs(reciter, moshaf)
+    usePlayerStore.getState().play(surah, reciter, { queue, audioUrl, startAt: opts?.startAt })
+    return
+  }
   const m = moshaf ?? defaultMoshaf(reciter)
   const queue = availableSurahs(reciter, m)
   usePlayerStore.getState().play(surah, reciter, { queue, moshaf: m, startAt: opts?.startAt })
 }
 
 /** Play a reciter from the beginning of their available list. */
-export function playReciter(reciter: Reciter, opts?: { shuffle?: boolean; moshaf?: Moshaf }) {
+export async function playReciter(reciter: Reciter, opts?: { shuffle?: boolean; moshaf?: Moshaf }) {
   const queue = availableSurahs(reciter, opts?.moshaf)
   if (queue.length === 0) return
   if (opts?.shuffle && !usePlayerStore.getState().shuffle) {
     usePlayerStore.getState().toggleShuffle()
+  }
+  if (reciter.curatedSlug) {
+    const audioUrl = await getCuratedAudioUrl(reciter.curatedSlug, queue[0].number)
+    if (!audioUrl) return
+    usePlayerStore.getState().play(queue[0], reciter, { queue, audioUrl })
+    return
   }
   usePlayerStore.getState().play(queue[0], reciter, { queue, moshaf: opts?.moshaf })
 }

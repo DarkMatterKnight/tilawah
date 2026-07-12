@@ -37,6 +37,8 @@ export interface Reciter {
   /** Optional curated display extras (from FEATURED_RECITERS). */
   country?: string
   flag?: string
+  /** Set only for synthetic reciters sourced from QUL instead of mp3quran (see curatedRecitations.ts). */
+  curatedSlug?: string
 }
 
 /** A single ayah (verse) with optional translation. */

@@ -9,6 +9,7 @@ import { playSurahWithReciter } from '@/lib/playback'
 import { surahAudioUrl, downloadFilename } from '@/lib/audioUrl'
 import { triggerDownload } from '@/lib/download'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
+import { getCuratedAudioUrl } from '@/lib/api/curatedRecitations'
 import { toArabicIndic } from '@/lib/arabic'
 import { surahSubtitle } from '@/lib/displayName'
 import { useSettingsStore } from '@/store/settingsStore'
@@ -39,8 +40,15 @@ export function SurahRow({ surah, reciter, index, moshaf, showDownloadTip }: Sur
 
   const isActive = currentSurah?.number === surah.number && currentReciter?.id === reciter.id
 
-  const handleDownload = (e: React.MouseEvent) => {
+  const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation()
+    if (reciter.curatedSlug) {
+      const url = await getCuratedAudioUrl(reciter.curatedSlug, surah.number)
+      if (!url) return
+      toast.info(tr('toast.downloading', { s: surah.nameTransliteration }))
+      void triggerDownload(url, downloadFilename(reciter.name, surah.nameTransliteration))
+      return
+    }
     const m = moshaf ?? defaultMoshaf(reciter)
     if (!m) return
     toast.info(tr('toast.downloading', { s: surah.nameTransliteration }))

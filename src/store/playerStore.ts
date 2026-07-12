@@ -12,6 +12,7 @@ import { surahAudioUrl } from '@/lib/audioUrl'
 import { everyayahFolderForReciter, everyayahUrl } from '@/lib/api/everyayah'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
 import { getAyahTimings, ayahAtTime, type AyahTiming } from '@/lib/api/timing'
+import { getCuratedAudioUrl, getCuratedTiming } from '@/lib/api/curatedRecitations'
 import { cacheGet, cacheSet } from '@/lib/cache'
 import { reciterImageUrl } from '@/data/reciterImages'
 import { setNowPlaying, setMediaHandlers, setPlaybackState, setPositionState } from '@/lib/mediaSession'
@@ -156,8 +157,26 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
   }
 
   async function loadTimings() {
-    const { currentSurah, currentMoshaf, customUrl } = get()
-    if (!currentSurah || !currentMoshaf || customUrl) {
+    const { currentSurah, currentReciter, currentMoshaf, customUrl } = get()
+    if (!currentSurah) {
+      set({ ayahTimings: null })
+      return
+    }
+
+    // Curated (QUL) reciters carry their own exact timing regardless of the
+    // moshaf/customUrl split below — they always play via a resolved audioUrl.
+    const curatedSlug = currentReciter?.curatedSlug
+    if (curatedSlug) {
+      const surahNo = currentSurah.number
+      const timings = await getCuratedTiming(curatedSlug, surahNo)
+      const cur = get()
+      if (cur.currentSurah?.number === surahNo && cur.currentReciter?.curatedSlug === curatedSlug) {
+        set({ ayahTimings: timings })
+      }
+      return
+    }
+
+    if (!currentMoshaf || customUrl) {
       set({ ayahTimings: null })
       return
     }
@@ -240,9 +259,10 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         everyayahFolder: folder,
         playbackMode: folder ? get().playbackMode : 'surah',
         currentAyah: 1,
-        // Custom-URL (famous/live) tracks never get an exact-timing lookup, so
-        // "no data" is already confirmed; a normal moshaf track is still pending.
-        ayahTimings: audioUrl ? null : undefined,
+        // Plain custom-URL (famous/live) tracks never get an exact-timing
+        // lookup, so "no data" is already confirmed. Curated reciters and
+        // normal moshaf tracks both have a real lookup pending.
+        ayahTimings: audioUrl && !reciter.curatedSlug ? null : undefined,
         currentTime: 0,
         duration: 0,
       })
@@ -255,7 +275,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       })
       loadAndPlay(ctx.startAt ?? 0)
       updateNowPlaying()
-      if (!audioUrl) loadTimings()
+      // Curated reciters always pass an audioUrl (see playSurahWithReciter)
+      // but still have exact timing to fetch, unlike a plain famous/live track.
+      if (!audioUrl || reciter.curatedSlug) loadTimings()
     },
 
     togglePlay: () => (get().isPlaying ? get().pause() : get().resume()),
@@ -282,8 +304,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       set({ currentTime: audio.currentTime })
     },
 
-    next: () => {
-      const { order, queueIndex, queue, repeatMode } = get()
+    next: async () => {
+      const { order, queueIndex, queue, repeatMode, currentReciter } = get()
       if (queue.length === 0) return
       const pos = order.indexOf(queueIndex)
       let nextPos = pos + 1
@@ -295,10 +317,15 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         }
       }
       const nextIndex = order[nextPos]
+      const nextSurah = queue[nextIndex]
+      const curatedSlug = currentReciter?.curatedSlug
+      const audioUrl = curatedSlug ? await getCuratedAudioUrl(curatedSlug, nextSurah.number) : null
+      // Bail if the user navigated elsewhere while the curated URL was resolving.
+      if (curatedSlug && get().queueIndex !== queueIndex) return
       set({
         queueIndex: nextIndex,
-        currentSurah: queue[nextIndex],
-        customUrl: null,
+        currentSurah: nextSurah,
+        customUrl: audioUrl,
         currentAyah: 1,
         currentTime: 0,
         ayahTimings: undefined,
@@ -308,8 +335,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       loadTimings()
     },
 
-    prev: () => {
-      const { order, queueIndex, queue, currentTime } = get()
+    prev: async () => {
+      const { order, queueIndex, queue, currentTime, currentReciter } = get()
       if (queue.length === 0) return
       if (currentTime > 3) {
         get().seek(0)
@@ -322,10 +349,14 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         return
       }
       const prevIndex = order[prevPos]
+      const prevSurah = queue[prevIndex]
+      const curatedSlug = currentReciter?.curatedSlug
+      const audioUrl = curatedSlug ? await getCuratedAudioUrl(curatedSlug, prevSurah.number) : null
+      if (curatedSlug && get().queueIndex !== queueIndex) return
       set({
         queueIndex: prevIndex,
-        currentSurah: queue[prevIndex],
-        customUrl: null,
+        currentSurah: prevSurah,
+        customUrl: audioUrl,
         currentAyah: 1,
         currentTime: 0,
         ayahTimings: undefined,
