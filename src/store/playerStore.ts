@@ -65,7 +65,8 @@ interface PlayerState {
   playbackMode: PlaybackMode
   currentAyah: number
   everyayahFolder: string | null
-  ayahTimings: AyahTiming[] | null
+  /** undefined = not yet resolved; null = resolved, confirmed no exact timing exists. */
+  ayahTimings: AyahTiming[] | null | undefined
 
   sleepDeadline: number | null
   isFullscreen: boolean
@@ -103,6 +104,7 @@ interface PlayerState {
   _syncTime: (t: number, d: number) => void
   _syncBuffered: (b: number) => void
   _syncAyahFromTime: (t: number) => void
+  _advanceApproxAyah: () => void
   _setPlaying: (p: boolean) => void
   _onEnded: () => void
   _onError: () => void
@@ -192,7 +194,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     playbackMode: 'surah',
     currentAyah: 1,
     everyayahFolder: null,
-    ayahTimings: null,
+    ayahTimings: undefined,
 
     sleepDeadline: null,
     isFullscreen: false,
@@ -238,7 +240,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         everyayahFolder: folder,
         playbackMode: folder ? get().playbackMode : 'surah',
         currentAyah: 1,
-        ayahTimings: null,
+        // Custom-URL (famous/live) tracks never get an exact-timing lookup, so
+        // "no data" is already confirmed; a normal moshaf track is still pending.
+        ayahTimings: audioUrl ? null : undefined,
         currentTime: 0,
         duration: 0,
       })
@@ -297,7 +301,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         customUrl: null,
         currentAyah: 1,
         currentTime: 0,
-        ayahTimings: null,
+        ayahTimings: undefined,
       })
       loadAndPlay(0)
       updateNowPlaying()
@@ -324,7 +328,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         customUrl: null,
         currentAyah: 1,
         currentTime: 0,
-        ayahTimings: null,
+        ayahTimings: undefined,
       })
       loadAndPlay(0)
       updateNowPlaying()
@@ -424,6 +428,14 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       if (a !== currentAyah) set({ currentAyah: a })
     },
 
+    // Only fires from the live silence-detector (see useAudio), which only
+    // runs when ayahTimings is confirmed null — exact data always wins.
+    _advanceApproxAyah: () => {
+      const { currentSurah, currentAyah, playbackMode, ayahTimings } = get()
+      if (!currentSurah || playbackMode !== 'surah' || ayahTimings !== null) return
+      if (currentAyah < currentSurah.ayahCount) set({ currentAyah: currentAyah + 1 })
+    },
+
     _setPlaying: (p) => {
       if (p) errorSkips = 0
       set({ isPlaying: p })
@@ -452,7 +464,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       }
 
       if (repeatMode === 'one') {
-        set({ currentAyah: playbackMode === 'ayah' ? 1 : get().currentAyah })
+        // Exact-timing surah mode self-corrects from time on the next tick anyway,
+        // but the approx-sync tracker only ever increments — it needs the reset.
+        set({ currentAyah: 1 })
         loadAndPlay(0)
         return
       }

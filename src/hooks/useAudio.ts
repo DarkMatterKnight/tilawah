@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from 'react'
 import { usePlayerStore } from '@/store/playerStore'
 import { setPositionState } from '@/lib/mediaSession'
+import { createApproxTracker, type ApproxAyahTracker } from '@/lib/verseSync'
 
 /**
  * Binds the singleton <audio> element (mounted once in App) to the player store.
@@ -12,10 +13,33 @@ export function useAudio(ref: RefObject<HTMLAudioElement>) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    el.crossOrigin = 'anonymous' // required before any src is set, for the approx-sync analyser below
     attachAudio(el)
 
     const store = usePlayerStore.getState
     let lastPersist = 0
+
+    // Approximate verse sync (see lib/verseSync): only runs when there's no
+    // exact timing anywhere for the current recitation. Tracker is recreated
+    // (fresh noise-floor state) whenever the surah/reciter changes, or the
+    // track restarts from ayah 1 (repeat-one) — it only ever counts forward.
+    let tracker: ApproxAyahTracker | null = null
+    const unsubscribeTrack = usePlayerStore.subscribe((state, prev) => {
+      const trackChanged =
+        state.currentSurah?.number !== prev.currentSurah?.number || state.currentReciter?.id !== prev.currentReciter?.id
+      const restarted = state.currentAyah === 1 && prev.currentAyah !== 1
+      if (trackChanged || restarted) tracker = null
+    })
+    let rafId = 0
+    const tick = () => {
+      const s = store()
+      if (s.isPlaying && s.playbackMode === 'surah' && s.ayahTimings === null) {
+        tracker ??= createApproxTracker(el)
+        if (tracker?.tick()) s._advanceApproxAyah()
+      }
+      rafId = requestAnimationFrame(tick)
+    }
+    rafId = requestAnimationFrame(tick)
 
     const onPlay = () => store()._setPlaying(true)
     const onPause = () => store()._setPlaying(false)
@@ -59,6 +83,8 @@ export function useAudio(ref: RefObject<HTMLAudioElement>) {
       el.removeEventListener('progress', onProgress)
       el.removeEventListener('ended', onEnded)
       el.removeEventListener('error', onError)
+      cancelAnimationFrame(rafId)
+      unsubscribeTrack()
     }
   }, [ref, attachAudio])
 }

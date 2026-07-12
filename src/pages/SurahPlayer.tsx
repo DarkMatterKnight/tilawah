@@ -98,9 +98,12 @@ export default function SurahPlayer() {
   const verseAvailable = selectedReciter ? !!everyayahFolderForReciter(selectedReciter.name) : false
 
   const [localAyah, setLocalAyah] = useState(1)
-  // Highlight follows the audio when in verse mode OR when timing data exists.
+  // Highlight follows the audio when in verse mode OR when exact timing data exists.
   const synced = isCurrent && (playbackMode === 'ayah' || !!ayahTimings)
-  const activeAyah = synced ? currentAyah : localAyah
+  // No exact source anywhere for this recitation — falls back to the live,
+  // approximate silence-gate tracker (see lib/verseSync + useAudio).
+  const approxSynced = isCurrent && !synced && playbackMode === 'surah' && ayahTimings === null
+  const activeAyah = synced || approxSynced ? currentAyah : localAyah
 
   const handlePlay = () => {
     if (isCurrent) togglePlay()
@@ -109,7 +112,9 @@ export default function SurahPlayer() {
 
   const onAyahClick = (n: number) => {
     setLocalAyah(n)
-    if (isCurrent) goToAyah(n) // seeks (timed surah mode) or loads the ayah (verse mode)
+    // Approx-sync has no timing to seek to — jumping the shared currentAyah
+    // here would just desync the live tracker's forward count from reality.
+    if (isCurrent && !approxSynced) goToAyah(n) // seeks (timed surah mode) or loads the ayah (verse mode)
   }
 
   // ── virtualized ayah list, scrolling against the app's main element ──
@@ -147,10 +152,10 @@ export default function SurahPlayer() {
 
   // auto-scroll the active ayah into view whenever playback drives the highlight
   useEffect(() => {
-    if (synced && ayahs.length > 0) {
+    if ((synced || approxSynced) && ayahs.length > 0) {
       rowVirtualizer.scrollToIndex(Math.max(0, activeAyah - 1), { align: 'center', behavior: 'smooth' })
     }
-  }, [activeAyah, synced, ayahs.length, rowVirtualizer])
+  }, [activeAyah, synced, approxSynced, ayahs.length, rowVirtualizer])
 
   if (!surah) {
     return <p className="px-8 py-24 text-center text-text-muted">{t('player.surahNotFound')}</p>
@@ -304,6 +309,15 @@ export default function SurahPlayer() {
             <span className="flex items-center gap-1.5 rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
               {t('player.synced')}
+            </span>
+          )}
+          {approxSynced && (
+            <span
+              className="flex items-center gap-1.5 rounded-pill bg-text-muted/10 px-2.5 py-1 text-[11px] font-semibold text-text-secondary"
+              title={t('player.approxSyncedHint')}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-text-muted" />
+              {t('player.approxSynced')}
             </span>
           )}
           <div className="flex items-center gap-2">

@@ -67,6 +67,8 @@ export const ar: Record<TranslationKey, string> = {
   'player.surahNotFound': 'السورة غير موجودة.',
   'player.nowPlaying': 'يُشغَّل الآن',
   'player.synced': 'متزامن',
+  'player.approxSynced': 'تزامن تقريبي',
+  'player.approxSyncedHint': 'لا يوجد توقيت دقيق لهذه التلاوة، يُقدَّر تمييز الآية من السكتات في الصوت.',
 
   'fav.title': 'المفضّلة',
   'fav.empty': 'لم تحفظ شيئاً بعد.',
