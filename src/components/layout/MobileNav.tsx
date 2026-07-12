@@ -1,5 +1,8 @@
+import { useRef } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
 import { MOBILE_NAV } from './navItems'
 import { useUIStore } from '@/store/uiStore'
 import { useT } from '@/i18n'
@@ -11,12 +14,23 @@ export function MobileNav() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const t = useT()
+  const scope = useRef<HTMLElement>(null)
 
   const isActivePath = (to: string) =>
     to === '/' ? pathname === '/' : pathname.startsWith(to)
 
+  useGSAP(
+    () => {
+      gsap.from(scope.current, { opacity: 0, y: 16, duration: 0.4, ease: 'power2.out' })
+    },
+    { scope },
+  )
+
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 h-nav-safe border-t border-border-subtle bg-bg-surface/90 pb-safe backdrop-blur-2xl lg:hidden">
+    <nav
+      ref={scope}
+      className="fixed inset-x-0 bottom-0 z-40 h-nav-safe border-t border-border-subtle bg-bg-surface/90 pb-safe backdrop-blur-2xl lg:hidden"
+    >
       {/* faint top glow line */}
       <span className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
       <div className="flex h-16 items-stretch">

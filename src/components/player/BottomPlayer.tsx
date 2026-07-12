@@ -69,6 +69,9 @@ export function BottomPlayer() {
         onDragEnd={(_, info) => {
           if (info.offset.y < -40) openFullscreen()
         }}
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         style={{ background: `linear-gradient(120deg, ${art.from}, ${art.to})` }}
         className="fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] z-40 overflow-hidden rounded-2xl border border-white/[0.06] shadow-player backdrop-blur-2xl lg:hidden"
       >
@@ -134,7 +137,11 @@ export function BottomPlayer() {
       />
 
       {/* ───────── Desktop: full bar ───────── */}
-      <div className="fixed inset-x-0 bottom-0 left-60 z-40 hidden border-t border-border-subtle bg-bg-overlay/85 shadow-player backdrop-blur-2xl lg:block">
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+        className="fixed inset-x-0 bottom-0 left-60 z-40 hidden border-t border-border-subtle bg-bg-overlay/85 shadow-player backdrop-blur-2xl lg:block">
         <div className="absolute inset-x-0 -top-px">
           <ProgressBar variant="thin" />
         </div>
@@ -204,7 +211,7 @@ export function BottomPlayer() {
             </Link>
           </div>
         </div>
-      </div>
+      </motion.div>
     </>
   )
 }

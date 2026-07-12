@@ -18,7 +18,7 @@ export function KhatamProgress() {
   const offset = CIRCUMFERENCE * (1 - pct)
 
   return (
-    <div className="mt-6 flex w-full max-w-md items-center gap-4 rounded-card bg-gradient-card p-4 shadow-card">
+    <div className="flex items-center gap-4 rounded-card bg-gradient-card p-4 shadow-card">
       <svg width="60" height="60" viewBox="0 0 64 64" className="-rotate-90 shrink-0">
         <circle cx="32" cy="32" r={RADIUS} fill="none" strokeWidth="6" className="stroke-border-subtle" />
         <circle

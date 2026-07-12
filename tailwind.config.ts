@@ -40,10 +40,15 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        // Manrope carries the Latin UI: warm, geometric, and distinct enough
+        // not to read as the default AI-generated "Inter everywhere" choice.
+        // The Arabic script (Amiri Quran / Noto Naskh) stays the genuine
+        // editorial anchor — no second, generic Western display serif added
+        // on top of it.
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
         arabic: ['"Amiri Quran"', '"Noto Naskh Arabic"', 'serif'],
         naskh: ['"Noto Naskh Arabic"', 'serif'],
-        ui: ['Inter', 'sans-serif'],
+        ui: ['Manrope', 'sans-serif'],
       },
       fontSize: {
         'arabic-sm': ['1.1rem', { lineHeight: '2.2', letterSpacing: '0.02em' }],
@@ -52,22 +57,24 @@ export default {
         'arabic-xl': ['2.2rem', { lineHeight: '2.8', letterSpacing: '0.03em' }],
       },
       backgroundImage: {
-        // Gradients reference the color vars, so they adapt to the active theme.
-        'gradient-card':
-          'linear-gradient(145deg, rgb(var(--c-bg-elevated)) 0%, rgb(var(--c-bg-surface)) 100%)',
+        // Flat by design (minimalist redesign): same color at both stops, so
+        // every existing bg-gradient-* call site keeps a real background
+        // (many use it as their *only* fill) without rendering a visible
+        // gradient. Cheaper than touching every card/panel that uses these.
+        'gradient-card': 'linear-gradient(0deg, rgb(var(--c-bg-elevated)), rgb(var(--c-bg-elevated)))',
         'gradient-player':
           'linear-gradient(180deg, transparent 0%, rgb(var(--c-bg-base)) 40%)',
-        'gradient-hero':
-          'radial-gradient(ellipse 80% 50% at 50% -10%, rgb(var(--c-primary) / 0.12) 0%, transparent 70%)',
-        'gradient-surah':
-          'linear-gradient(135deg, rgb(var(--c-gold) / 0.08) 0%, rgb(var(--c-primary) / 0.05) 100%)',
+        'gradient-hero': 'linear-gradient(0deg, rgb(var(--c-bg-elevated)), rgb(var(--c-bg-elevated)))',
+        'gradient-surah': 'linear-gradient(0deg, rgb(var(--c-bg-elevated)), rgb(var(--c-bg-elevated)))',
       },
       boxShadow: {
         card: 'var(--shadow-card)',
         'card-hover': 'var(--shadow-card-hover)',
         player: 'var(--shadow-player)',
-        'glow-green': '0 0 20px rgb(var(--c-primary) / 0.3)',
-        'glow-gold': '0 0 20px rgb(var(--c-gold) / 0.25)',
+        // Ultra-diffuse per the flat-minimalist direction — a whisper of lift,
+        // not a glow. Kept as named utilities; only the values changed.
+        'glow-green': '0 1px 2px rgb(var(--c-primary) / 0.06)',
+        'glow-gold': '0 1px 2px rgb(var(--c-gold) / 0.06)',
       },
       borderRadius: {
         card: '12px',

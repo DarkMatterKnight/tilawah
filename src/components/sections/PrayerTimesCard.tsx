@@ -19,7 +19,7 @@ export function PrayerTimesCard() {
   const num = (s: string) => (lang === 'ar' ? toArabicIndic(s) : s)
 
   return (
-    <div className="mt-6 w-full max-w-md rounded-card bg-gradient-card p-4 shadow-card">
+    <div className="rounded-card bg-gradient-card p-4 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-text-primary">{t('prayer.title')}</p>
