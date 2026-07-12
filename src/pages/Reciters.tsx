@@ -3,12 +3,15 @@ import { AlertCircle, RefreshCw } from 'lucide-react'
 import { useReciters } from '@/hooks/useReciters'
 import { ReciterCard } from '@/components/cards/ReciterCard'
 import { ReciterCardSkeleton } from '@/components/ui/Skeleton'
+import { useSettingsStore } from '@/store/settingsStore'
+import { moshafDisplayName } from '@/lib/displayName'
 import { useT } from '@/i18n'
 import { useSeo } from '@/lib/seo'
 import { cn } from '@/lib/cn'
 
 export default function Reciters() {
   const { reciters, loading, error, retry } = useReciters()
+  const lang = useSettingsStore((s) => s.language)
   const t = useT()
   useSeo({
     path: '/reciters',
@@ -18,16 +21,23 @@ export default function Reciters() {
   const [query, setQuery] = useState('')
   const [rewaya, setRewaya] = useState('all')
 
+  // Keyed by the (stable, language-independent) English name; label localizes.
   const rewayat = useMemo(() => {
-    const set = new Set<string>()
-    reciters.forEach((r) => r.moshaf.forEach((m) => set.add(m.name)))
-    return ['all', ...Array.from(set).sort()]
-  }, [reciters])
+    const byName = new Map<string, string | undefined>()
+    reciters.forEach((r) => r.moshaf.forEach((m) => byName.set(m.name, m.arabicName)))
+    return [
+      { value: 'all', label: t('reciters.allNarrations') },
+      ...Array.from(byName.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([name, arabicName]) => ({ value: name, label: moshafDisplayName({ name, arabicName }, lang) })),
+    ]
+  }, [reciters, lang, t])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return reciters.filter((r) => {
-      const matchesQ = !q || r.name.toLowerCase().includes(q)
+      const matchesQ =
+        !q || r.name.toLowerCase().includes(q) || (r.arabicName ? r.arabicName.includes(query.trim()) : false)
       const matchesRewaya = rewaya === 'all' || r.moshaf.some((m) => m.name === rewaya)
       return matchesQ && matchesRewaya
     })
@@ -44,6 +54,7 @@ export default function Reciters() {
         </div>
         <div className="flex flex-wrap gap-2">
           <input
+            dir="auto"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('reciters.search')}
@@ -57,8 +68,8 @@ export default function Reciters() {
             aria-label="Filter by narration"
           >
             {rewayat.map((r) => (
-              <option key={r} value={r}>
-                {r === 'all' ? t('reciters.allNarrations') : r}
+              <option key={r.value} value={r.value}>
+                {r.label}
               </option>
             ))}
           </select>

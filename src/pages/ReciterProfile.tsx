@@ -7,7 +7,7 @@ import { SurahRow } from '@/components/cards/SurahRow'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { Coachmark } from '@/components/ui/Coachmark'
 import { useSettingsStore } from '@/store/settingsStore'
-import { reciterDisplayName } from '@/lib/displayName'
+import { reciterDisplayName, moshafDisplayName } from '@/lib/displayName'
 import { useFavoritesStore } from '@/store/favoritesStore'
 import { playReciter, availableSurahs } from '@/lib/playback'
 import { defaultMoshaf } from '@/lib/api/mp3quran'
@@ -123,7 +123,7 @@ export default function ReciterProfile() {
             </h1>
             <p className="mt-2 text-sm text-white/70">
               {t('common.surahs', { n: surahs.length })}
-              {moshaf ? ` · ${moshaf.name}` : ''}
+              {moshaf ? ` · ${moshafDisplayName(moshaf, lang)}` : ''}
             </p>
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function ReciterProfile() {
               >
                 {reciter.moshaf.map((m) => (
                   <option key={m.id} value={m.id} className="text-text-primary">
-                    {m.name}
+                    {moshafDisplayName(m, lang)}
                   </option>
                 ))}
               </select>

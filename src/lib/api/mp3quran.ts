@@ -63,14 +63,23 @@ export async function getReciters(): Promise<Reciter[]> {
     if (reciters.length === 0) throw new Error('mp3quran returned no reciters')
 
     // Best-effort enrichment: fetch the Arabic list and attach arabicName by id
-    // so reciter names can localize. Non-fatal — English names ship regardless.
+    // (both reciter and moshaf/rewaya level) so labels can localize. Non-fatal
+    // — English names ship regardless.
     try {
       const arRes = await fetch(RECITERS_URL_AR)
       if (arRes.ok) {
         const arJson = (await arRes.json()) as RawResponse
-        const arById = new Map<number, string>()
-        for (const r of arJson.reciters ?? []) if (r?.name) arById.set(r.id, r.name)
-        reciters = reciters.map((r) => ({ ...r, arabicName: arById.get(r.id) }))
+        const arNameById = new Map<number, string>()
+        const arMoshafNameById = new Map<number, string>()
+        for (const r of arJson.reciters ?? []) {
+          if (r?.name) arNameById.set(r.id, r.name)
+          for (const m of r.moshaf ?? []) if (m?.name) arMoshafNameById.set(m.id, m.name)
+        }
+        reciters = reciters.map((r) => ({
+          ...r,
+          arabicName: arNameById.get(r.id),
+          moshaf: r.moshaf.map((m) => ({ ...m, arabicName: arMoshafNameById.get(m.id) })),
+        }))
       }
     } catch {
       /* keep English-only names */

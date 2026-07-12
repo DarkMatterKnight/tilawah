@@ -19,6 +19,7 @@ export interface Surah {
 export interface Moshaf {
   id: number
   name: string // narration / rewaya label, e.g. "Hafs A'n Assem"
+  arabicName?: string // best-effort Arabic label when available, e.g. "حفص عن عاصم"
   server: string // base URL ending with "/"
   surahTotal: number
   moshafType: number

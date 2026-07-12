@@ -1,4 +1,14 @@
-import type { Reciter, Surah } from '@/types'
+import type { Reciter, Moshaf, Surah } from '@/types'
+
+interface Nameable {
+  name: string
+  arabicName?: string
+}
+
+function localizedName(entity: Nameable | null | undefined, lang: string): string {
+  if (!entity) return ''
+  return lang === 'ar' && entity.arabicName ? entity.arabicName : entity.name
+}
 
 /**
  * Reciter name in the active UI language. Falls back to the English/transliterated
@@ -8,8 +18,15 @@ export function reciterDisplayName(
   reciter: Pick<Reciter, 'name' | 'arabicName'> | null | undefined,
   lang: string,
 ): string {
-  if (!reciter) return ''
-  return lang === 'ar' && reciter.arabicName ? reciter.arabicName : reciter.name
+  return localizedName(reciter, lang)
+}
+
+/** Narration/rewaya label in the active UI language (e.g. "حفص عن عاصم" vs "Hafs A'n Assem"). */
+export function moshafDisplayName(
+  moshaf: Pick<Moshaf, 'name' | 'arabicName'> | null | undefined,
+  lang: string,
+): string {
+  return localizedName(moshaf, lang)
 }
 
 /**
