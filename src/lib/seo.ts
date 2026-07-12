@@ -52,7 +52,7 @@ function clearJsonLd() {
 /** Per-page document head (title, description, canonical, OG/Twitter, JSON-LD). */
 export function useSeo({ title, description, path, jsonLd }: SeoOptions) {
   useEffect(() => {
-    const fullTitle = title ? `${title} — ${BASE_TITLE}` : `${BASE_TITLE} — Listen to the Holy Quran`
+    const fullTitle = title ? `${title} · ${BASE_TITLE}` : `${BASE_TITLE} · Listen to the Holy Quran`
     document.title = fullTitle
     const url = SITE_URL + (path ?? window.location.pathname)
 

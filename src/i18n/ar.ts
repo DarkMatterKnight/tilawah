@@ -66,6 +66,7 @@ export const ar: Record<TranslationKey, string> = {
   'player.textError': 'تعذّر تحميل نص هذه السورة.',
   'player.surahNotFound': 'السورة غير موجودة.',
   'player.nowPlaying': 'يُشغَّل الآن',
+  'player.readVerses': 'قراءة الآيات',
   'player.synced': 'متزامن',
   'player.approxSynced': 'تزامن تقريبي',
   'player.approxSyncedHint': 'لا يوجد توقيت دقيق لهذه التلاوة، يُقدَّر تمييز الآية من السكتات في الصوت.',

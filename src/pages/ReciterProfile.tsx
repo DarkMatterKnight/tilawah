@@ -109,7 +109,7 @@ export default function ReciterProfile() {
       {/* banner — the seeded gradient is always dark, so content is light-on-dark
           in every theme (a deliberate, consistent hero like an artist page) */}
       <div
-        className="relative overflow-hidden px-4 pb-6 pt-10 text-white sm:px-8"
+        className="relative px-4 pb-6 pt-10 text-white sm:px-8"
         style={{ background: `linear-gradient(135deg, ${colors.from}, ${colors.to})` }}
       >
         {/* legibility scrim */}
@@ -207,7 +207,7 @@ export default function ReciterProfile() {
                     reciter={reciter}
                     index={i}
                     moshaf={moshaf}
-                    showDownloadTip={juzIdx === 0 && i === 0}
+                    showDownloadTip={juzIdx === 0 && i === 0 && !narrationTip.show}
                   />
                 ))}
             </div>

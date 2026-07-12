@@ -11,6 +11,7 @@ import {
   Repeat1,
   ChevronDown,
   AudioLines,
+  BookOpen,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePlayerStore } from '@/store/playerStore'
@@ -86,6 +87,14 @@ export function FullscreenPlayer() {
               </button>
               <p className="text-xs font-semibold uppercase tracking-widest text-text-muted">{t('player.nowPlaying')}</p>
               <div className="flex items-center gap-3">
+                <Link
+                  to={`/surah/${surah.number}`}
+                  onClick={close}
+                  aria-label={t('player.readVerses')}
+                  className="text-text-secondary transition-colors hover:text-text-primary"
+                >
+                  <BookOpen size={20} />
+                </Link>
                 <ShareButton surah={surah} reciter={reciter} />
                 {moshaf && <DownloadButton surah={surah} reciter={reciter} moshaf={moshaf} />}
               </div>

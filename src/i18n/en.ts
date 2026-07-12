@@ -65,6 +65,7 @@ export const en = {
   'player.textError': "Couldn't load the text for this surah.",
   'player.surahNotFound': 'Surah not found.',
   'player.nowPlaying': 'Now Playing',
+  'player.readVerses': 'Read verses',
   'player.synced': 'Synced',
   'player.approxSynced': 'Est. sync',
   'player.approxSyncedHint': 'No exact timing for this recitation, verse highlight is estimated from pauses in the audio.',
