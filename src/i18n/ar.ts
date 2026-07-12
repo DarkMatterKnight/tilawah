@@ -166,6 +166,7 @@ export const ar: Record<TranslationKey, string> = {
   'notFound.returnHome': 'العودة للرئيسية ←',
   'error.crashed': 'حدث خطأ ما. يرجى إعادة تحميل الصفحة.',
   'error.reload': 'إعادة التحميل',
+  'error.stale': 'تم تحديث تلاوة للتو. جارٍ إعادة التحميل...',
 
   'toast.downloading': 'جارٍ تنزيل سورة {s}…',
   'toast.linkCopied': 'تم نسخ الرابط',

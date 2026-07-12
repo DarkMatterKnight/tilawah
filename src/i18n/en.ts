@@ -165,6 +165,7 @@ export const en = {
   'notFound.returnHome': 'Return home →',
   'error.crashed': 'Something went wrong. Please reload the page.',
   'error.reload': 'Reload',
+  'error.stale': 'Tilawah just updated. Reloading...',
 
   // toasts
   'toast.downloading': 'Downloading Surah {s}…',

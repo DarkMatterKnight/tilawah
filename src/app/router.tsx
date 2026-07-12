@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Link } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
+import { RouteError } from './RouteError'
 import { useT } from '@/i18n'
 
 const Home = lazy(() => import('@/pages/Home'))
@@ -33,6 +34,7 @@ function NotFound() {
 export const router = createBrowserRouter([
   {
     element: <AppShell />,
+    errorElement: <RouteError />,
     children: [
       { path: '/', element: <Home /> },
       { path: '/reciters', element: <Reciters /> },
