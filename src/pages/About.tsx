@@ -17,12 +17,12 @@ export function About() {
       {ar ? (
         <p>
           تلاوة موقع مجاني مفتوح المصدر للاستماع إلى القرآن الكريم وقراءته. لا يحتاج إلى حساب ولا يعرض إعلانات. تُحفظ اختياراتك على جهازك وحده.{' '}
-          <A href="https://github.com/DarkMatterKnight/sama">الشيفرة المصدرية</A>
+          <A href="https://github.com/DarkMatterKnight/tilawah">الشيفرة المصدرية</A>
         </p>
       ) : (
         <p>
           Tilawah is a free, open-source place to listen to the Quran and read it. There is no account and there are no ads. What you save stays on
-          your device. <A href="https://github.com/DarkMatterKnight/sama">Source code</A>
+          your device. <A href="https://github.com/DarkMatterKnight/tilawah">Source code</A>
         </p>
       )}
       <dl className="mt-8 grid gap-6">
