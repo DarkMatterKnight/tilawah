@@ -1,5 +1,6 @@
 @import '@fontsource-variable/readex-pro/wght.css';
 @import '@fontsource/amiri-quran/400.css';
+@import './palettes.css';
 
 @tailwind base;
 @tailwind components;
@@ -8,44 +9,26 @@
 @layer base {
   :root {
     color-scheme: light;
-    --page: #ffffff;
-    --raised: #f3f4fb;
-    --pressed: #e6e8f6;
-    --line: #dcdff0;
-    --control: #868bb8;
-    --ink: #171b45;
-    --soft: #555a86;
-    --action: #2a3284;
-    --action-hover: #1e2566;
-    --on-action: #ffffff;
-    --panel: #1c2260;
-    --on-panel: #ffffff;
-    --on-panel-soft: #bcc2ee;
-    --danger: #a8271c;
-    --recited: #fdf0c8;
-    --recited-ink: #171b45;
-    --recited-mark: #ebbc3f;
+    --page: #fbfbfc;
+    --raised: #f1f1f4;
+    --pressed: #e5e5ea;
+    --line: #e2e2e8;
+    --control: #8b8b99;
+    --ink: #17171c;
+    --soft: #5a5a66;
+    --danger: #b3261e;
   }
 
   [data-theme='dark'] {
     color-scheme: dark;
-    --page: #0e1233;
-    --raised: #171c46;
-    --pressed: #222859;
-    --line: #2a3066;
-    --control: #7077b3;
-    --ink: #eceefc;
-    --soft: #a9afdc;
-    --action: #dfe3ff;
-    --action-hover: #ffffff;
-    --on-action: #12173f;
-    --panel: #20276a;
-    --on-panel: #ffffff;
-    --on-panel-soft: #bfc5f2;
-    --danger: #ffaca0;
-    --recited: #1b1f45;
-    --recited-ink: #f3cd6b;
-    --recited-mark: #f3cd6b;
+    --page: #0d0d10;
+    --raised: #1a1a1f;
+    --pressed: #27272e;
+    --line: #2a2a32;
+    --control: #767684;
+    --ink: #f1f1f4;
+    --soft: #a9a9b6;
+    --danger: #ffb4a9;
   }
 
   html {
@@ -56,8 +39,7 @@
 
   body {
     @apply bg-page font-sans text-ink antialiased;
-    accent-color: var(--action);
-    caret-color: var(--action);
+    caret-color: currentColor;
   }
 
   h1,
@@ -71,12 +53,12 @@
   }
 
   ::selection {
-    background: var(--action);
-    color: var(--on-action);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
   :focus-visible {
-    outline: 2px solid var(--action);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
@@ -118,10 +100,10 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 text-[0.9375rem] font-medium transition-colors duration-150;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 text-[0.9375rem] font-medium transition-[background-color,opacity] duration-150;
   }
   .btn-action {
-    @apply btn bg-action text-on-action hover:bg-action-hover active:opacity-90;
+    @apply btn bg-accent text-on-accent hover:opacity-90 active:opacity-80;
   }
   .btn-quiet {
     @apply btn bg-raised text-ink hover:bg-pressed;
@@ -130,7 +112,7 @@
     @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-soft transition-colors duration-150 hover:bg-raised hover:text-ink disabled:opacity-40;
   }
   .icon-btn[aria-pressed='true'] {
-    @apply text-action;
+    @apply text-accent;
   }
   .field {
     @apply h-12 w-full rounded-md border border-control bg-page px-4 text-base text-ink placeholder:text-soft;
@@ -143,22 +125,22 @@
     @apply inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-sm px-3 text-sm font-medium text-soft transition-colors duration-150 hover:text-ink sm:flex-none sm:px-5;
   }
   .choice:has(:checked) {
-    @apply bg-action text-on-action;
+    @apply bg-ink text-page;
   }
   /* Longer choices with a second line, such as narrations. */
   .option {
     @apply flex min-h-14 cursor-pointer flex-col justify-center rounded-md border border-line px-3 py-2 text-sm leading-snug transition-colors duration-150 hover:bg-raised;
   }
   .option:has(:checked) {
-    @apply border-action bg-raised;
-    box-shadow: inset 0 0 0 1px var(--action);
+    @apply border-accent bg-tint;
+    box-shadow: inset 0 0 0 1px var(--accent);
   }
   .option:has(:focus-visible) {
-    outline: 2px solid var(--action);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   .choice:has(:focus-visible) {
-    outline: 2px solid var(--action);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   .choice:has(:disabled) {
@@ -169,7 +151,7 @@
     @apply m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-lg bg-page p-0 text-ink;
   }
   dialog::backdrop {
-    background: rgb(8 10 34 / 0.55);
+    background: rgb(0 0 0 / 0.55);
   }
   dialog[open] {
     display: flex;
@@ -188,18 +170,88 @@
     }
   }
 
+  /* A surah's cover: a still picture that the moving one fades in over. */
+  .cover {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--cover-ink);
+    background: var(--still-light) center / cover, linear-gradient(135deg, var(--c2), var(--c3), var(--c4));
+    container-type: inline-size;
+  }
+  [data-theme='dark'] .cover {
+    background: var(--still-dark) center / cover, linear-gradient(135deg, var(--c2), var(--c3), var(--c4));
+  }
+  .cover-live {
+    position: absolute !important;
+    inset: 0;
+    z-index: -1;
+    animation: appear 900ms ease-out both;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  /* The same colours without a picture, for small covers in lists. */
+  .swatch {
+    color: var(--cover-ink);
+    background: linear-gradient(var(--turn, 135deg), var(--c1) -20%, var(--c3) 55%, var(--c4));
+  }
+  /* Controls that sit on a cover. */
+  .on-cover {
+    @apply btn;
+    background: var(--cover-ink);
+    color: var(--c1);
+  }
+  [data-theme='light'] .on-cover {
+    color: #fff;
+  }
+  .on-cover:hover {
+    opacity: 0.9;
+  }
+  .on-cover-quiet {
+    @apply btn px-4;
+    color: var(--cover-ink);
+    background: color-mix(in srgb, var(--c1) 55%, transparent);
+  }
+  .on-cover-icon {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-opacity duration-150 hover:opacity-75;
+    color: var(--cover-ink);
+  }
+
+  /* A row of covers: slides on phones, a grid when there is room. */
+  .rail {
+    @apply -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-6;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .covers {
+    @apply grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6;
+  }
+  .rail > li {
+    @apply w-40 shrink-0 snap-start sm:w-auto;
+  }
+
+  dialog.now-playing {
+    @apply m-0 h-dvh max-h-none w-screen max-w-none rounded-none;
+    animation-duration: 320ms;
+  }
+
   .slider {
     @apply h-5 w-full cursor-pointer appearance-none bg-transparent;
   }
   .slider::-webkit-slider-runnable-track {
     height: 4px;
     border-radius: 2px;
-    background: linear-gradient(to right, var(--action) var(--fill, 0%), var(--control) var(--fill, 0%));
+    background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--control) var(--fill, 0%));
   }
   .slider::-moz-range-track {
     height: 4px;
     border-radius: 2px;
-    background: linear-gradient(to right, var(--action) var(--fill, 0%), var(--control) var(--fill, 0%));
+    background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--control) var(--fill, 0%));
   }
   .slider::-webkit-slider-thumb {
     appearance: none;
@@ -207,14 +259,20 @@
     width: 14px;
     margin-top: -5px;
     border-radius: 50%;
-    background: var(--action);
+    background: var(--accent);
   }
   .slider::-moz-range-thumb {
     height: 14px;
     width: 14px;
     border: 0;
     border-radius: 50%;
-    background: var(--action);
+    background: var(--accent);
+  }
+
+  /* On a cover, the progress line uses the cover's own lettering colour. */
+  .cover .slider {
+    --accent: var(--cover-ink);
+    --control: color-mix(in srgb, var(--cover-ink) 45%, transparent);
   }
 
   .settings > .setting {
@@ -225,22 +283,21 @@
   }
 
   .verse {
-    scroll-margin-block: 5rem 14rem;
+    scroll-margin-block: 8rem 14rem;
     transition: background-color 200ms;
   }
   .verse[aria-current] {
-    @apply bg-recited;
+    @apply bg-tint;
   }
   .verse[aria-current] .verse-ar {
-    @apply text-recited-ink;
+    @apply text-recited;
   }
   .row {
     @apply border-b border-line transition-colors duration-150 hover:bg-raised;
   }
 
   .verse[aria-current] .verse-no {
-    @apply bg-recited-mark font-semibold;
-    color: #171b45;
+    @apply bg-accent font-semibold text-on-accent;
   }
 
   .spin {
@@ -249,6 +306,18 @@
   @keyframes spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+}
+
+@layer components {
+  .verse-in {
+    animation: verse-in 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes verse-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
     }
   }
 }

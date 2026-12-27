@@ -136,4 +136,4 @@ export const getSurah = (n: number): Surah | undefined => SURAHS[n - 1]
 /** Where each of the 30 juz begins, as [surah, verse]. */
 export const JUZ_STARTS = juz as [number, number][]
 
-export const POPULAR_SURAHS = [1, 18, 36, 55, 56, 67, 78, 112]
+export const POPULAR_SURAHS = [18, 36, 67, 55, 56, 1, 2, 12, 19, 32, 48, 78]

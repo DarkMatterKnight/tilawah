@@ -7,6 +7,8 @@ import * as player from '@/player/engine'
 import { usePlayer } from '@/player/engine'
 import { useSettings } from '@/state/settings'
 import { DEFAULT_NARRATION } from '@/lib/reciters'
+import { colours } from '@/data/covers'
+import { Cover, CoverName, Swatch } from './Cover'
 import { Portrait } from './ui'
 
 export const surahName = (s: Surah, lang: Lang) => (lang === 'ar' ? s.nameArabic : s.nameTransliteration)
@@ -23,7 +25,7 @@ export function PlayButton({ surah, narrationId }: { surah: Surah; narrationId?:
   const active = status === 'playing' || status === 'loading'
   return (
     <button
-      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${active ? 'bg-action text-on-action' : 'text-action hover:bg-pressed'}`}
+      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${active ? 'bg-accent text-on-accent' : 'text-ink hover:bg-pressed'}`}
       aria-label={active ? t('pause') : t('playSurah', { name: surahName(surah, lang) })}
       onClick={() => (active ? player.pause() : player.play(narrationId ? id : status === 'idle' ? id : usePlayer.getState().narrationId, surah.number))}
     >
@@ -43,14 +45,12 @@ export function SurahRow({ surah, narrationId, note }: { surah: Surah; narration
   const { lang } = useLang()
   const facts = count(surah.ayahCount, 'verse', lang)
   return (
-    <li className="row flex items-center gap-1">
+    <li className={`row flex items-center gap-1 ${colours(surah.number)}`}>
       <Link
         to={`/surah/${surah.number}${narrationId ? `?n=${narrationId}` : ''}`}
         className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2"
       >
-        <span className="w-8 shrink-0 text-sm tabular-nums text-soft">
-          {lang === 'ar' ? arabicDigits(surah.number) : surah.number}
-        </span>
+        <Swatch surah={surah.number}>{lang === 'ar' ? arabicDigits(surah.number) : surah.number}</Swatch>
         {lang === 'en' ? (
           <>
             <span className="min-w-0 flex-1">
@@ -80,6 +80,28 @@ export function SurahRow({ surah, narrationId, note }: { surah: Surah; narration
   )
 }
 
+/** One surah as a cover, for short selections. */
+export function SurahCard({ surah, narrationId, note }: { surah: Surah; narrationId?: number; note?: string }) {
+  const { lang } = useLang()
+  const to = `/surah/${surah.number}${narrationId ? `?n=${narrationId}` : ''}`
+  return (
+    <li>
+      <Link to={to} className="block rounded-lg" tabIndex={-1} aria-hidden>
+        <Cover surah={surah.number} className="flex aspect-square items-center justify-center rounded-lg px-2">
+          <CoverName surah={surah.number} className="-translate-y-[6%]" />
+        </Cover>
+      </Link>
+      <div className={`mt-2 flex items-center gap-1 ${colours(surah.number)}`}>
+        <Link to={to} className="min-w-0 flex-1 rounded-sm hover:underline">
+          <span className={`block truncate font-medium ${lang === 'ar' ? 'leading-relaxed' : ''}`}>{surahName(surah, lang)}</span>
+          <span className="block truncate text-sm text-soft">{note ?? (lang === 'en' ? surah.nameEnglish : count(surah.ayahCount, 'verse', lang))}</span>
+        </Link>
+        <PlayButton surah={surah} narrationId={narrationId} />
+      </div>
+    </li>
+  )
+}
+
 export function ReciterRow({ reciter }: { reciter: Reciter }) {
   const { lang } = useLang()
   const [first, ...more] = reciter.narrations
@@ -102,4 +124,4 @@ export function ReciterRow({ reciter }: { reciter: Reciter }) {
   )
 }
 
-export const listClass = 'grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-10'
+export const listClass = 'grid grid-cols-1 sm:grid-cols-2 sm:gap-x-10'

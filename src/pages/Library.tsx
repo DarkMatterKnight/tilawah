@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ReciterRow, SurahRow, surahName } from '@/components/rows'
+import { listClass, ReciterRow, SurahCard, surahName } from '@/components/rows'
 import { SectionTitle } from '@/components/ui'
+import { colours } from '@/data/covers'
 import { getSurah, SURAHS } from '@/data/surahs'
 import { num } from '@/lib/i18n'
 import { findNarration, findReciter } from '@/lib/reciters'
@@ -22,45 +23,47 @@ export function Library() {
     <div data-live>
       <h1 className="mb-6 mt-6 text-[1.75rem] font-semibold sm:mt-10 sm:text-4xl">{t('library')}</h1>
 
-      <div className="grid gap-12 md:grid-cols-2 md:gap-x-10">
-        <section>
-          <SectionTitle>{t('favorites')}</SectionTitle>
-          {reciters.length || surahNumbers.length ? (
-            <ul className="border-t border-line">
-              {surahNumbers.map((n) => (
-                <SurahRow key={`s${n}`} surah={getSurah(n)!} />
-              ))}
-              {reciters.map((r) => (
-                <ReciterRow key={`r${r.id}`} reciter={r} />
-              ))}
-            </ul>
-          ) : (
-            <p className="border-t border-line py-5 text-soft">{t('favoritesEmpty')}</p>
-          )}
-        </section>
-        <section>
-          <SectionTitle>{t('recent')}</SectionTitle>
-          {recent.length ? (
-            <ul className="border-t border-line">
-              {recent.slice(0, 8).flatMap((e) => {
-                const found = findNarration(e.moshafId)
-                return found ? (
-                  <SurahRow
-                    key={`${e.surahNumber}-${e.moshafId}`}
-                    surah={getSurah(e.surahNumber)!}
-                    narrationId={e.moshafId}
-                    note={found.reciter.name[lang]}
-                  />
-                ) : (
-                  []
-                )
-              })}
-            </ul>
-          ) : (
-            <p className="border-t border-line py-5 text-soft">{t('recentEmpty')}</p>
-          )}
-        </section>
-      </div>
+      <section>
+        <SectionTitle>{t('favorites')}</SectionTitle>
+        {surahNumbers.length > 0 && (
+          <ul className="covers">
+            {surahNumbers.map((n) => (
+              <SurahCard key={n} surah={getSurah(n)!} />
+            ))}
+          </ul>
+        )}
+        {reciters.length > 0 && (
+          <ul className={`${listClass} ${surahNumbers.length ? 'mt-6' : ''}`}>
+            {reciters.map((r) => (
+              <ReciterRow key={r.id} reciter={r} />
+            ))}
+          </ul>
+        )}
+        {!reciters.length && !surahNumbers.length && <p className="rounded-lg bg-raised p-5 text-soft">{t('favoritesEmpty')}</p>}
+      </section>
+
+      <section className="mt-12">
+        <SectionTitle>{t('recent')}</SectionTitle>
+        {recent.length ? (
+          <ul className="covers">
+            {recent.slice(0, 6).flatMap((e) => {
+              const found = findNarration(e.moshafId)
+              return found ? (
+                <SurahCard
+                  key={`${e.surahNumber}-${e.moshafId}`}
+                  surah={getSurah(e.surahNumber)!}
+                  narrationId={e.moshafId}
+                  note={found.reciter.name[lang]}
+                />
+              ) : (
+                []
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="rounded-lg bg-raised p-5 text-soft">{t('recentEmpty')}</p>
+        )}
+      </section>
 
       <div className="mt-12">
         <SectionTitle>{t('khatam')}</SectionTitle>
@@ -76,7 +79,7 @@ export function Library() {
                 to={`/surah/${s.number}`}
                 title={surahName(s, lang)}
                 data-heard={heard.has(s.number)}
-                className="flex h-11 items-center justify-center rounded-sm bg-raised text-sm tabular-nums text-soft hover:bg-pressed data-[heard=true]:bg-action data-[heard=true]:font-medium data-[heard=true]:text-on-action"
+                className={`${colours(s.number)} flex h-11 items-center justify-center rounded-sm bg-raised text-sm tabular-nums text-soft hover:bg-pressed data-[heard=true]:bg-accent data-[heard=true]:font-medium data-[heard=true]:text-on-accent`}
               >
                 {num(s.number, lang)}
                 <span className="sr-only"> {t('surahN', { name: surahName(s, lang) })}</span>

@@ -8,6 +8,7 @@ Listen to the Quran and follow every verse as it is recited, in Arabic or Englis
 - **Exact verse following.** The highlighted verse comes from published timings for that recording, never from a guess. Where a recording has no timings, or a narration numbers its verses differently, the app says so and doesn't mark any.
 - **The text ships with the app**, so the whole Quran can be read offline.
 - **English and Arabic**, each with its own addresses: `/surah/18` and `/ar/surah/18`. Link to a verse with `?v=10`.
+- **A cover for every surah.** 16 palettes, each with a light and a dark version. The build stops if any text would be hard to read.
 - Prayer times, khatam progress, sleep timer, playback speed, downloads, and verse images to share.
 
 ## Run it
@@ -31,6 +32,7 @@ Any static host works. On Cloudflare Pages the build command is `npm run build` 
 | `src/player/timings.ts` | Verse timings, and when they may be trusted |
 | `src/lib/reciters.ts` | Reciter list: bundled copy first, refreshed once a day |
 | `src/state/` | What is saved on the listener's device |
+| `src/data/palettes.json` | The colours. `npm run data:covers` checks them and redraws the covers |
 | `scripts/prerender.mjs` | Writes one HTML page per address and language, the sitemap, redirects and service worker |
 | `public/data/` | Quran text, translation and reciter list |
 
@@ -52,4 +54,8 @@ Don't edit `public/data/surah/` by hand. `npm run data:text` downloads it again 
 
 Issues and pull requests are welcome. Please keep it free of accounts, tracking and servers, and add a test for anything a listener would notice.
 
-MIT licensed. May it benefit whoever listens.
+## Licence
+
+MIT, except `src/components/reactbits/`. Those files come from [React Bits](https://reactbits.dev) under **MIT with the Commons Clause** (see the licence in that folder): you may use them in a site or app, but not sell or republish them as components.
+
+May it benefit whoever listens.

@@ -10,11 +10,11 @@ test('every surah is a real page before any script runs', async ({ request }) =>
   expect(en).toContain('<title>Surah Al-Kahf (The Cave): listen and read | Tilawah</title>')
   expect(en).toContain('<link rel="canonical" href="https://quran.4ys.org/surah/18" />')
   expect(en).toContain('hreflang="ar" href="https://quran.4ys.org/ar/surah/18"')
-  expect(en).toContain('content="https://quran.4ys.org/share/surah-18.png"')
+  expect(en).toContain('content="https://quran.4ys.org/share/surah-18.jpg"')
   expect(en).toContain('إِذْ أَوَى ٱلْفِتْيَةُ')
-  expect((await request.get('/share/surah-18.png')).status()).toBe(200)
+  expect((await request.get('/share/surah-18.jpg')).status()).toBe(200)
   const ar = await (await request.get('/ar/surah/18')).text()
-  expect(ar).toContain('<html lang="ar" dir="rtl">')
+  expect(ar).toContain('<html lang="ar" dir="rtl"')
   expect(ar).toContain('سورة الكهف')
 })
 
@@ -95,10 +95,18 @@ test('the text can still be read if the app never loads', async ({ page }) => {
   await expect(page.locator('main h2').first()).toBeVisible()
 })
 
-test('first load stays small', () => {
-  const js = readdirSync('dist/assets').filter((f) => f.endsWith('.js'))
-  const size = js.reduce((n, f) => n + gzipSync(readFileSync(`dist/assets/${f}`)).length, 0)
-  expect(size).toBeLessThan(110_000)
+test('first load stays small', async ({ page }) => {
+  const js = new Set<string>()
+  page.on('request', (r) => void (r.url().endsWith('.js') && js.add(path.basename(r.url()))))
+  const size = () => [...js].reduce((n, f) => n + gzipSync(readFileSync(`dist/assets/${f}`)).length, 0)
+  for (const p of ['/', '/surah/18']) {
+    js.clear()
+    await open(page, p)
+    expect(size(), p).toBeLessThan(110_000)
+  }
+  // Animation comes later, and that stays small too.
+  await page.waitForTimeout(3000)
+  expect(size()).toBeLessThan(175_000)
 })
 
 test('the build stops if one mark in one verse changes', () => {
@@ -138,7 +146,7 @@ test('data saved by the earlier site is kept', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Ya-Sin.*Al-Husary/ })).toBeVisible()
   await open(page, '/settings')
   await expect(page.getByText('Cairo')).toBeVisible()
-  await expect(page.getByLabel('Arabic', { exact: true })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Arabic', exact: true })).toBeChecked()
   await expect(page.getByText('130%')).toBeVisible()
 })
 

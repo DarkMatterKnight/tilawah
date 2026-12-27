@@ -1,3 +1,4 @@
+import { PALETTES, paletteOf } from '@/data/covers'
 import { getSurah } from '@/data/surahs'
 import { translate, num } from './i18n'
 import { getText } from './quran'
@@ -29,8 +30,12 @@ export async function drawVerse(surah: number, ayah: number, lang: Lang): Promis
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = SIZE
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#1c2260'
+  ctx.fillStyle = PALETTES[paletteOf(surah)].dark[1]
   ctx.fillRect(0, 0, SIZE, SIZE)
+  const cover = new Image()
+  cover.src = `/covers/${surah}-dark.webp`
+  // Without the picture the plain colour is still a good background.
+  if (await cover.decode().then(() => true, () => false)) ctx.drawImage(cover, 0, 0, SIZE, SIZE)
   ctx.textAlign = 'center'
 
   const width = SIZE - EDGE * 2
@@ -55,7 +60,6 @@ export async function drawVerse(surah: number, ayah: number, lang: Lang): Promis
     ctx.fillText(l, SIZE / 2, y)
     y += size * 2
   }
-  ctx.fillStyle = '#bcc2ee'
   ctx.direction = 'ltr'
   ctx.font = `${small}px "Readex Pro Variable"`
   y += small * 0.6

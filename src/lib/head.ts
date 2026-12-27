@@ -29,7 +29,7 @@ export function headFor({ lang, path }: Location): Head {
   const base = {
     canonical: SITE + href(path, lang),
     alternates: { en: SITE + href(path, 'en'), ar: SITE + href(path, 'ar') },
-    image: `${SITE}/share/tilawah.png`,
+    image: `${SITE}/share/tilawah.jpg`,
     jsonLd: null as object | null,
   }
   const page = (title: string, description: string, more: Partial<Head> = {}): Head => ({
@@ -59,7 +59,7 @@ export function headFor({ lang, path }: Location): Head {
         ? `استمع إلى سورة ${surah.nameArabic} كاملة (${facts}) بصوت قارئك المفضّل، واقرأها بالرسم العثماني مع تتبّع الآيات.`
         : `Listen to Surah ${surah.nameTransliteration}, ${surah.nameEnglish}, from the reciter you prefer. Read all ${facts} in Arabic with English translation as they are recited.`,
       {
-        image: `${SITE}/share/surah-${surah.number}.png`,
+        image: `${SITE}/share/surah-${surah.number}.jpg`,
         jsonLd: crumbs(lang, [
           [ar ? 'السور' : 'Surahs', '/surahs'],
           [ar ? `سورة ${surah.nameArabic}` : `Surah ${surah.nameTransliteration}`, path],

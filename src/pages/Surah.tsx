@@ -1,10 +1,12 @@
 import { ALargeSmall, ArrowDown, ArrowUp, Bookmark, ChevronDown, LoaderCircle, Pause, Play, Share2 } from 'lucide-react'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { Cover, CoverName, Swatch } from '@/components/Cover'
 import { NarrationPicker } from '@/components/NarrationPicker'
 import { surahName, usableNarration } from '@/components/rows'
 import { shareLink, VerseDialog } from '@/components/ShareDialog'
 import { TextOptions } from '@/components/TextOptions'
 import { Notice, Portrait } from '@/components/ui'
+import { colours } from '@/data/covers'
 import { getSurah } from '@/data/surahs'
 import { count, num } from '@/lib/i18n'
 import { BASMALA, getText, hasBasmala, loadText, type SurahText } from '@/lib/quran'
@@ -14,6 +16,7 @@ import * as player from '@/player/engine'
 import { usePlayer } from '@/player/engine'
 import { toggleSurah, useFavorites } from '@/state/library'
 import { setSettings, useSettings, type TextView } from '@/state/settings'
+import { useView } from '@/state/view'
 
 export function SurahPage({ n }: { n: number }) {
   const surah = getSurah(n)!
@@ -43,6 +46,7 @@ export function SurahPage({ n }: { n: number }) {
 
   const { text, failed, retry } = useSurahText(n)
   const { listRef, back, follow } = useFollow(n, loaded)
+  const { headerRef, past } = usePast()
 
   useEffect(() => {
     if (!target || !text) return
@@ -80,89 +84,91 @@ export function SurahPage({ n }: { n: number }) {
   const isHafs = narration?.name.en.startsWith('Hafs')
 
   return (
-    <article className="mx-auto max-w-[44rem]">
-      <header className="pt-6 sm:pt-10">
-        {lang === 'en' ? (
-          <div className="flex items-end justify-between gap-4">
-            <div className="min-w-0">
-              <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">
-                <span className="sr-only">Surah </span>
-                {name}
-              </h1>
-              <p className="mt-1.5 flex flex-wrap gap-x-4 text-[0.9375rem] text-soft">
-                {facts.map((f) => (
-                  <span key={f as string}>{f}</span>
-                ))}
-              </p>
-            </div>
-            <p lang="ar" dir="rtl" aria-hidden className="shrink-0 font-quran text-[2.75rem] leading-[1.3] sm:text-6xl sm:leading-[1.3]">
-              {surah.nameArabic}
-            </p>
+    <article className={colours(n)}>
+      <header ref={headerRef} className="-mx-5 sm:mx-0 sm:mt-4 lg:mt-8">
+        <Cover surah={n} moving={2} className="grid gap-6 px-5 pb-6 pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] sm:items-end sm:rounded-xl sm:p-10">
+          <div className="[container-type:inline-size] sm:order-2 sm:self-center">
+            <CoverName surah={n} most={36} />
           </div>
-        ) : (
-          <div className="text-center">
-            <h1 className="font-quran text-6xl leading-[2] sm:text-7xl sm:leading-[2]">
-              <span className="sr-only">سورة </span>
-              {surah.nameArabic}
+          <div className="min-w-0">
+            <h1 className={lang === 'en' ? 'text-3xl font-semibold leading-tight sm:text-5xl' : 'sr-only'}>
+              <span className="sr-only">{lang === 'en' ? 'Surah ' : 'سورة '}</span>
+              {name}
             </h1>
-            <p className="flex justify-center gap-x-4 text-[0.9375rem] text-soft">
+            <p className={`flex flex-wrap gap-x-4 text-[0.9375rem] ${lang === 'en' ? 'mt-1.5' : ''}`}>
               {facts.map((f) => (
                 <span key={f as string}>{f}</span>
               ))}
             </p>
-          </div>
-        )}
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center" data-live>
-          {found && (
-            <button
-              className="flex min-h-14 min-w-0 items-center gap-3 rounded-md bg-raised py-1.5 pe-4 ps-2 text-start hover:bg-pressed sm:order-2"
-              onClick={() => setPicking(true)}
-              aria-haspopup="dialog"
-            >
-              <span className="sr-only">{t('changeReciter')}: </span>
-              <Portrait reciter={found.reciter} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium leading-snug">{found.reciter.name[lang]}</span>
-                <span className="block truncate text-sm leading-snug text-soft">{narrationLabel(found.narration, lang)}</span>
-              </span>
-              <ChevronDown size={20} className="shrink-0 text-soft" />
-            </button>
-          )}
-          <div className="flex items-center justify-between gap-2 sm:contents">
-            <button className="btn-action min-h-14 px-7 text-base sm:order-1" onClick={press}>
-              {loaded && status === 'loading' ? (
-                <LoaderCircle size={20} className="spin" />
-              ) : active ? (
-                <Pause size={20} fill="currentColor" />
-              ) : (
-                <Play size={20} fill="currentColor" />
+            <div className="mt-6 grid gap-3" data-live>
+              {found && (
+                <button className="on-cover-quiet min-h-14 min-w-0 !justify-start !gap-3 py-1.5 !pe-4 !ps-2 text-start" onClick={() => setPicking(true)} aria-haspopup="dialog">
+                  <span className="sr-only">{t('changeReciter')}: </span>
+                  <Portrait reciter={found.reciter} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium leading-snug">{found.reciter.name[lang]}</span>
+                    <span className="block truncate text-sm font-normal leading-snug">{narrationLabel(found.narration, lang)}</span>
+                  </span>
+                  <ChevronDown size={20} className="shrink-0" />
+                </button>
               )}
-              {active ? t('pause') : loaded ? t('continue') : target ? t('playFromVerse', { n: target }) : t('play')}
-            </button>
-            <div className="flex sm:order-3">
-              <button className="icon-btn" onClick={() => setDisplay(true)} aria-label={t('display')} aria-haspopup="dialog">
-                <ALargeSmall size={24} />
-              </button>
-              <button className="icon-btn" onClick={() => toggleSurah(n)} aria-pressed={saved} aria-label={t(saved ? 'removeSurah' : 'addSurah')}>
-                <Bookmark size={21} fill={saved ? 'currentColor' : 'none'} />
-              </button>
-              <button
-                className="icon-btn"
-                onClick={() => void shareLink(location.origin + href(`/surah/${n}`, lang), t('surahN', { name }), t('linkCopied'))}
-                aria-label={t('share')}
-              >
-                <Share2 size={20} />
-              </button>
+              <div className="flex items-center gap-1">
+                <button data-play className="on-cover me-auto min-h-12 px-7 text-base" onClick={press}>
+                  {loaded && status === 'loading' ? (
+                    <LoaderCircle size={20} className="spin" />
+                  ) : active ? (
+                    <Pause size={20} fill="currentColor" />
+                  ) : (
+                    <Play size={20} fill="currentColor" />
+                  )}
+                  {active ? t('pause') : loaded ? t('continue') : target ? t('playFromVerse', { n: target }) : t('play')}
+                </button>
+                <button
+                  className="on-cover-icon"
+                  onClick={() => toggleSurah(n)}
+                  aria-pressed={saved}
+                  aria-label={t(saved ? 'removeSurah' : 'addSurah')}
+                >
+                  <Bookmark size={22} fill={saved ? 'currentColor' : 'none'} />
+                </button>
+                <button
+                  className="on-cover-icon -me-2"
+                  onClick={() => void shareLink(location.origin + href(`/surah/${n}`, lang), t('surahN', { name }), t('linkCopied'))}
+                  aria-label={t('share')}
+                >
+                  <Share2 size={21} />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-        {(unfollowed || (narration && !isHafs)) && (
-          <p role="status" className="mt-4 text-sm leading-relaxed text-soft">
-            {unfollowed ? t(narration?.hafsNumbering ? 'noFollow' : 'noFollowNarration') : t('textIsHafs')}
-          </p>
-        )}
+        </Cover>
       </header>
+
+      <div id="surah-bar" className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 -mx-5 bg-page px-5 lg:top-0 lg:-mx-10 lg:px-10">
+        <div className="mx-auto flex min-h-14 max-w-[44rem] items-center gap-3 border-b border-line">
+          <button
+            className={`flex min-w-0 items-center gap-3 text-start transition-opacity duration-200 ${past ? '' : 'invisible opacity-0'}`}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          >
+            <Swatch surah={n} className="h-9 w-9 text-sm">
+              {num(n, lang)}
+            </Swatch>
+            <span className="truncate font-medium">{name}</span>
+          </button>
+          <div className="ms-auto flex items-center" data-live>
+            <button className="icon-btn -me-2" onClick={() => setDisplay(true)} aria-label={t('display')} aria-haspopup="dialog">
+              <ALargeSmall size={24} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[44rem]">
+      {(unfollowed || (narration && !isHafs)) && (
+        <p role="status" className="mt-4 text-sm leading-relaxed text-soft" data-live>
+          {unfollowed ? t(narration?.hafsNumbering ? 'noFollow' : 'noFollowNarration') : t('textIsHafs')}
+        </p>
+      )}
 
       {hasBasmala(n) && (
         <p lang="ar" dir="rtl" className="mt-10 text-center font-quran text-3xl leading-[2] sm:text-4xl sm:leading-[2]">
@@ -193,13 +199,16 @@ export function SurahPage({ n }: { n: number }) {
       <nav className="mt-10 grid grid-cols-2 gap-3" aria-label={t('surahs')}>
         {[getSurah(n - 1), getSurah(n + 1)].map((s, i) =>
           s ? (
-            <Link key={s.number} to={`/surah/${s.number}`} className={`rounded-md bg-raised p-4 hover:bg-pressed ${i ? 'col-start-2 text-end' : ''}`}>
-              <span className="block text-sm text-soft">{t(i ? 'nextSurah' : 'previousSurah')}</span>
-              <span className="mt-0.5 block font-medium">{surahName(s, lang)}</span>
+            <Link key={s.number} to={`/surah/${s.number}`} className={`rounded-lg ${i ? 'col-start-2 text-end' : ''}`}>
+              <Cover surah={s.number} className="h-full rounded-lg p-4 sm:p-5">
+                <span className="block text-sm">{t(i ? 'nextSurah' : 'previousSurah')}</span>
+                <span className="mt-0.5 block font-medium">{surahName(s, lang)}</span>
+              </Cover>
             </Link>
           ) : null,
         )}
       </nav>
+      </div>
 
       {back && (
         <button
@@ -310,6 +319,24 @@ function useSurahText(n: number) {
   return { text, failed: state.n === n && state.failed, retry: load }
 }
 
+/** Whether the cover has scrolled away, so the bar can say where you are. */
+function usePast() {
+  const headerRef = useRef<HTMLElement>(null)
+  const [past, setPast] = useState(false)
+  useEffect(() => {
+    const watch = new IntersectionObserver(([e]) => setPast(!e.isIntersecting), { rootMargin: '-60px 0px 0px' })
+    watch.observe(headerRef.current!)
+    return () => watch.disconnect()
+  }, [])
+  return { headerRef, past }
+}
+
+/** Height of everything pinned to the top of the page. */
+const pinned = () => {
+  const bar = document.getElementById('surah-bar')
+  return bar ? bar.offsetHeight + parseFloat(getComputedStyle(bar).top) : 0
+}
+
 /**
  * Keeps the recited verse in view. As soon as the listener scrolls by hand the
  * page stops moving and offers a way back instead.
@@ -324,11 +351,11 @@ function useFollow(n: number, loaded: boolean) {
     const el = document.getElementById(`v${ayah}`)
     if (!el) return
     const box = el.getBoundingClientRect()
-    const top = 56
+    const top = pinned()
     const room = window.innerHeight - top - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bottom')) || 0)
     // Centre a verse that fits; start a long one at its first line.
     const gap = Math.max(16, (room - box.height) / 2.6)
-    window.scrollTo({ top: window.scrollY + box.top - top - gap, behavior: 'smooth' })
+    window.scrollTo({ top: window.scrollY + box.top - top - gap, behavior: useView.getState().nowPlaying ? 'instant' : 'smooth' })
   }, [])
 
   const follow = useCallback(() => {
@@ -349,7 +376,7 @@ function useFollow(n: number, loaded: boolean) {
       if (surah !== n || !ayah || status === 'idle') return setBack(null)
       const box = document.getElementById(`v${ayah}`)?.getBoundingClientRect()
       if (!box || following.current) return
-      const visible = box.bottom > 80 && box.top < window.innerHeight * 0.75
+      const visible = box.bottom > pinned() + 24 && box.top < window.innerHeight * 0.75
       if (visible) {
         following.current = true
         setBack(null)

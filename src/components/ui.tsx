@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { PORTRAITS } from '@/data/portraits'
 import type { Reciter } from '@/lib/reciters'
 import { useLang } from '@/lib/router'
+import { SegmentControl, SwitchControl } from './controls'
 
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -49,7 +50,38 @@ interface Option<T> {
   disabled?: boolean
 }
 
-/** One choice from a few. Real radio buttons, so arrow keys work. */
+/** One choice from two to four short ones. */
+export function Segment<T extends string | number>(props: {
+  label: string
+  value: T
+  options: Option<T>[]
+  onChange: (value: T) => void
+  hideLabel?: boolean
+}) {
+  return (
+    <Field label={props.label} hideLabel={props.hideLabel}>
+      <SegmentControl
+        label={props.label}
+        items={props.options.map((o) => ({ value: String(o.value), label: o.label }))}
+        value={String(props.value)}
+        onChange={(i) => props.onChange(props.options[i].value)}
+      />
+    </Field>
+  )
+}
+
+export function Switch({ label, on, onChange }: { label: string; on: boolean; onChange: () => void }) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-4 text-[0.9375rem] font-medium">
+      <span aria-hidden>{label}</span>
+      <span dir="ltr">
+        <SwitchControl label={label} on={on} onChange={onChange} />
+      </span>
+    </div>
+  )
+}
+
+/** One choice from several. Real radio buttons, so arrow keys work. */
 export function Choices<T extends string | number>(props: {
   name: string
   label: string
@@ -101,7 +133,7 @@ export const Name = ({ children }: { children: string }) =>
     </Fragment>
   ))
 
-const SIZES = { sm: 'h-11 w-11 text-sm', md: 'h-16 w-16 text-lg', lg: 'h-24 w-24 text-2xl sm:h-32 sm:w-32 sm:text-3xl' }
+const SIZES = { sm: 'h-11 w-11 text-sm', md: 'h-20 w-20 text-xl sm:h-24 sm:w-24', lg: 'h-32 w-32 text-3xl sm:h-44 sm:w-44 sm:text-4xl' }
 
 export function Portrait({ reciter, size = 'sm' }: { reciter: Reciter; size?: keyof typeof SIZES }) {
   const { lang } = useLang()
@@ -130,7 +162,7 @@ export function Portrait({ reciter, size = 'sm' }: { reciter: Reciter; size?: ke
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-4">
-      <h2 className="text-xl font-semibold">{children}</h2>
+      <h2 className="text-xl font-semibold sm:text-2xl">{children}</h2>
       {action}
     </div>
   )

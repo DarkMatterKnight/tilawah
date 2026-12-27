@@ -1,0 +1,18 @@
+{
+  "ember":   { "dark": ["#1a0e0a", "#4a1708", "#8e2f0c", "#bf400c"], "light": ["#fff1e6", "#ffd9bd", "#ffb98a", "#ff9f6b"], "ink": "#3a1304", "accent": "#a93a0b", "glow": "#ffa877" },
+  "lagoon":  { "dark": ["#04191b", "#063b40", "#0b6167", "#0e777b"], "light": ["#e6f8f6", "#bdede8", "#8adDd8", "#5cc9c6"], "ink": "#042b2a", "accent": "#0b6b6e", "glow": "#6fdad6" },
+  "plum":    { "dark": ["#180a1e", "#3e1248", "#6e1f78", "#9a2f9e"], "light": ["#fbecfb", "#f2cdf3", "#e3a5e8", "#d182da"], "ink": "#35093b", "accent": "#8a268f", "glow": "#eba0f0" },
+  "forest":  { "dark": ["#07160d", "#0e3a20", "#17602f", "#237a3a"], "light": ["#eaf8ec", "#c4ecc9", "#95dba0", "#6bc77b"], "ink": "#072b17", "accent": "#1c6e34", "glow": "#86db98" },
+  "dusk":    { "dark": ["#0a1024", "#17295c", "#274a9a", "#3566c4"], "light": ["#eaf1ff", "#c6d9ff", "#9dbdfc", "#7aa3f5"], "ink": "#0a1a43", "accent": "#2a55ae", "glow": "#9cc0ff" },
+  "rose":    { "dark": ["#1e0a10", "#521226", "#8f1e3f", "#c02c56"], "light": ["#ffedf1", "#ffcbd7", "#fba3b8", "#f27f9b"], "ink": "#3d091a", "accent": "#a9234a", "glow": "#ff9db5" },
+  "olive":   { "dark": ["#14150a", "#363a12", "#5c611b", "#6d711f"], "light": ["#f7f8e2", "#e7eab5", "#d2d786", "#bcc25f"], "ink": "#2b2e08", "accent": "#5b6015", "glow": "#d6dc85" },
+  "ochre":   { "dark": ["#1b1206", "#4d300a", "#85540f", "#985c07"], "light": ["#fff5dd", "#fce0a6", "#f5c873", "#e8af4a"], "ink": "#3d2503", "accent": "#885208", "glow": "#f4c46c" },
+  "sky":     { "dark": ["#081820", "#0f3a50", "#175f82", "#1c739d"], "light": ["#e6f5fd", "#bfe4f8", "#8fcdef", "#64b5e2"], "ink": "#062637", "accent": "#146488", "glow": "#86cdf3" },
+  "violet":  { "dark": ["#120c24", "#2c1c60", "#4b32a0", "#6746cc"], "light": ["#f1edff", "#dacfff", "#bdabfb", "#a189f2"], "ink": "#1f1049", "accent": "#573ab2", "glow": "#c0aeff" },
+  "clay":    { "dark": ["#1d0b08", "#551a12", "#93301f", "#bc432b"], "light": ["#ffefea", "#ffd0c3", "#fbab96", "#f08a70"], "ink": "#41110a", "accent": "#a5361f", "glow": "#ffaa94" },
+  "mint":    { "dark": ["#061a14", "#0b4031", "#10664c", "#147a5a"], "light": ["#e4f9f1", "#b6efda", "#80ddbe", "#52c8a2"], "ink": "#042d25", "accent": "#0c6b4f", "glow": "#74dcb9" },
+  "slate":   { "dark": ["#0e1116", "#252c38", "#434f63", "#5c6b84"], "light": ["#f0f3f7", "#d5dde8", "#b4c1d3", "#95a6be"], "ink": "#161e2b", "accent": "#475670", "glow": "#b7c6dc" },
+  "orchid":  { "dark": ["#1e0818", "#540f40", "#921a6c", "#be2a8b"], "light": ["#ffebf7", "#ffc8e8", "#f99dd2", "#ee78bc"], "ink": "#3f082f", "accent": "#a52078", "glow": "#ff9cd6" },
+  "sand":    { "dark": ["#17130e", "#40362a", "#6e5d47", "#7e684c"], "light": ["#f8f3eb", "#e9dcc8", "#d5c0a0", "#c0a57e"], "ink": "#2e2517", "accent": "#705b3d", "glow": "#dcc6a2" },
+  "indigo":  { "dark": ["#0a0f2a", "#1a2270", "#2b3bb0", "#4356d6"], "light": ["#eceeff", "#cdd3ff", "#a9b3fd", "#8793f6"], "ink": "#10174d", "accent": "#3444be", "glow": "#afb8ff" }
+}

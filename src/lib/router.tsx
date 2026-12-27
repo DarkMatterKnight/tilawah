@@ -3,6 +3,8 @@ import { flushSync } from 'react-dom'
 import { translate, type Key } from './i18n'
 import { loadText } from './quran'
 import type { Lang } from './reciters'
+import { loadControls } from '@/components/controls'
+import { useView } from '@/state/view'
 
 // The language is part of the address: /surah/18 and /ar/surah/18.
 
@@ -22,11 +24,13 @@ export function parse(url: string): Location {
 export const href = (path: string, lang: Lang) => (lang === 'en' ? path : path === '/' ? '/ar' : `/ar${path}`)
 
 let current: Location | null = null
+let shown = '' // the address of the page on screen
 const listeners = new Set<() => void>()
 const read = () => (current ??= parse(window.location.pathname + window.location.search))
 
 function update(): void {
   current = null
+  shown = window.location.pathname + window.location.search
   flushSync(() => listeners.forEach((fn) => fn()))
 }
 
@@ -38,7 +42,8 @@ const subscribe = (fn: () => void) => {
 /** Fetches what a page needs so it appears complete instead of filling in. */
 export function prepare(path: string): Promise<unknown> {
   const surah = /^\/surah\/(\d+)$/.exec(path)
-  return surah ? loadText(Number(surah[1])) : Promise.resolve()
+  if (surah) return loadText(Number(surah[1]))
+  return path === '/settings' || path === '/surahs' ? loadControls() : Promise.resolve()
 }
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
@@ -63,6 +68,7 @@ const saveScroll = () => window.history.replaceState({ y: window.scrollY }, '')
 
 export function setupRouter(): void {
   window.history.scrollRestoration = 'manual'
+  shown = window.location.pathname + window.location.search
   let timer = 0
   window.addEventListener(
     'scroll',
@@ -74,6 +80,13 @@ export function setupRouter(): void {
   )
   window.addEventListener('popstate', async (event) => {
     window.clearTimeout(timer)
+    if (useView.getState().nowPlaying) {
+      // Back closed the full-screen player. The page underneath may have moved
+      // on to another surah meanwhile, so keep that page and its address.
+      useView.setState({ nowPlaying: false })
+      window.history.replaceState(event.state, '', shown)
+      return
+    }
     const y = (event.state as { y?: number } | null)?.y ?? 0
     await Promise.race([prepare(parse(window.location.pathname).path).catch(() => {}), wait(300)])
     update()

@@ -1,7 +1,8 @@
 import { Pause, Play } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { PrayerDialog } from '@/components/PrayerDialog'
-import { listClass, SurahRow, surahName, usableNarration } from '@/components/rows'
+import { Cover, CoverName } from '@/components/Cover'
+import { SurahCard, surahName, usableNarration } from '@/components/rows'
 import { Name, Portrait, SectionTitle } from '@/components/ui'
 import { AL_KAHF, DAILY, dailyFor, FRIDAY } from '@/data/daily'
 import { getSurah, POPULAR_SURAHS } from '@/data/surahs'
@@ -23,23 +24,32 @@ export function Home() {
         <PrayerLine />
       </div>
       <PlayPanel />
+      <Covers title={t('popularSurahs')} surahs={POPULAR_SURAHS} action={<SeeAll to="/surahs" />} />
       <WellKnown />
-      <section className="mt-12">
-        <SectionTitle action={<SeeAll to="/surahs" />}>{t('surahs')}</SectionTitle>
-        <ul className={listClass}>
-          {POPULAR_SURAHS.map((n) => (
-            <SurahRow key={n} surah={getSurah(n)!} />
-          ))}
-        </ul>
-      </section>
+      <Covers title={t('shortSurahs')} surahs={SHORT_SURAHS} />
     </>
+  )
+}
+
+const SHORT_SURAHS = [93, 94, 95, 97, 99, 103, 108, 109, 110, 112, 113, 114]
+
+function Covers({ title, surahs, action }: { title: string; surahs: readonly number[]; action?: ReactNode }) {
+  return (
+    <section className="mt-10 sm:mt-14">
+      <SectionTitle action={action}>{title}</SectionTitle>
+      <ul className="rail">
+        {surahs.map((n) => (
+          <SurahCard key={n} surah={getSurah(n)!} />
+        ))}
+      </ul>
+    </section>
   )
 }
 
 function SeeAll({ to }: { to: string }) {
   const { t } = useLang()
   return (
-    <Link to={to} className="-me-3 inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-action hover:bg-raised">
+    <Link to={to} className="-me-3 inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-accent hover:bg-raised">
       {t('seeAll')}
     </Link>
   )
@@ -114,39 +124,33 @@ function PlayPanel() {
   }
 
   return (
-    <section
-      data-live
-      aria-labelledby="offer"
-      className="grid min-h-[19rem] grid-rows-[1fr_auto] gap-4 rounded-lg bg-panel p-6 text-on-panel sm:min-h-[17rem] sm:grid-cols-[minmax(0,1fr)_auto] sm:grid-rows-1 sm:items-center sm:gap-10 sm:px-12 sm:py-10"
-    >
-      <p
-        lang="ar"
-        dir="rtl"
-        aria-hidden
-        className="-mt-3 self-center justify-self-center whitespace-nowrap font-quran text-[clamp(4.25rem,22vw,6.5rem)] leading-[1.7] sm:order-2 sm:mt-0 sm:-translate-y-4 sm:text-[9rem] sm:leading-[1.3]"
+    <section data-live aria-labelledby="offer">
+      <Cover
+        surah={surah.number}
+        moving={1}
+        className="grid min-h-[21rem] grid-rows-[1fr_auto] gap-2 rounded-xl p-6 sm:min-h-[21rem] sm:grid-cols-2 sm:grid-rows-1 sm:items-end sm:p-10"
       >
-        {surah.nameArabic}
-      </p>
-      <div className="min-w-0">
-        <h2 id="offer" className="text-2xl font-semibold leading-tight sm:text-4xl">
-          {t('surahN', { name: surahName(surah, lang) })}
-        </h2>
-        <p className="mt-2 leading-relaxed text-on-panel-soft">
-          <Name>{t(line, { name: by })}</Name>
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3 sm:mt-7">
-          <button className="btn min-h-12 bg-on-panel px-6 text-panel hover:bg-on-panel-soft" onClick={press}>
-            {active ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-            {active ? t('pause') : ayah > 0 ? t('fromVerse', { n: ayah }) : t(started || offer.kind === 'continue' ? 'continue' : 'play')}
-          </button>
-          <Link
-            to={`/surah/${surah.number}${started ? '' : `?n=${offer.narrationId}`}`}
-            className="btn min-h-12 px-4 text-on-panel underline decoration-on-panel-soft underline-offset-4 hover:decoration-current"
-          >
-            {t('readAlong')}
-          </Link>
+        <div className="w-full self-center [container-type:inline-size] sm:order-2">
+          <CoverName surah={surah.number} most={38} />
         </div>
-      </div>
+        <div className="min-w-0">
+          <h2 id="offer" className="text-3xl font-semibold leading-tight sm:text-4xl">
+            {t('surahN', { name: surahName(surah, lang) })}
+          </h2>
+          <p className="mt-2 leading-relaxed">
+            <Name>{t(line, { name: by })}</Name>
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3 sm:mt-7">
+            <button className="on-cover min-h-12 px-6" onClick={press}>
+              {active ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+              {active ? t('pause') : ayah > 0 ? t('fromVerse', { n: ayah }) : t(started || offer.kind === 'continue' ? 'continue' : 'play')}
+            </button>
+            <Link to={`/surah/${surah.number}${started ? '' : `?n=${offer.narrationId}`}`} className="on-cover-quiet min-h-12 px-5">
+              {t('readAlong')}
+            </Link>
+          </div>
+        </div>
+      </Cover>
     </section>
   )
 }
@@ -156,7 +160,7 @@ function WellKnown() {
   const list = useReciters((s) => s.list)
   const shown = WELL_KNOWN.slice(0, 12).flatMap((id) => list.find((r) => r.id === id) ?? [])
   return (
-    <section className="mt-12">
+    <section className="mt-10 sm:mt-14">
       <SectionTitle action={<SeeAll to="/reciters" />}>{t('reciters')}</SectionTitle>
       <ul className="-mx-2 grid grid-cols-3 gap-y-3 sm:grid-cols-4 md:grid-cols-6">
         {shown.map((r, i) => (

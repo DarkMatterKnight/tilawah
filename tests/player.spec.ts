@@ -1,4 +1,4 @@
-import { audio, dock, expect, open, playButton, playing, reciting, test } from './fixtures'
+import { audio, dock, expect, open, openPlayerOptions, playButton, playing, reciting, test } from './fixtures'
 
 test('switching narration changes the audio at once and keeps the verse', async ({ page }) => {
   await open(page, '/reciter/112')
@@ -151,15 +151,16 @@ test('repeat plays the same surah again; sleep at the end stops there', async ({
   hosts.seconds = 3
   await open(page, '/surah/112')
   await playButton(page).click()
-  await page.getByRole('button', { name: 'Player options' }).click()
-  await page.getByLabel('Repeat this surah').check()
-  await page.getByRole('button', { name: 'Close' }).click()
+  await openPlayerOptions(page)
+  const options = page.getByRole('dialog', { name: 'Player options' })
+  await options.getByRole('switch', { name: 'Repeat this surah' }).click()
+  await options.getByRole('button', { name: 'Close' }).click()
   await page.waitForTimeout(4500)
   expect((await audio(page)).src).toContain('/112.mp3')
   await playing(page)
   await page.getByRole('button', { name: 'Player options' }).click()
-  await page.getByText('End of surah').click()
-  await page.getByRole('button', { name: 'Close' }).click()
+  await options.getByText('End of surah').click()
+  await options.getByRole('button', { name: 'Close' }).click()
   await expect(dock(page)).toHaveAttribute('data-status', 'paused', { timeout: 6000 })
 })
 

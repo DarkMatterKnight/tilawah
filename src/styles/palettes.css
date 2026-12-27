@@ -1,0 +1,33 @@
+/* Written by scripts/build-palettes.mjs from src/data/palettes.json. */
+.pal-ember { --c1: #fff1e6; --c2: #ffd9bd; --c3: #ffb98a; --c4: #ff9f6b; --cover-ink: #3a1304; --accent: #a93a0b; --on-accent: #ffffff; --tint: #fde6d5; --recited: #3a1304; }
+[data-theme='dark'] .pal-ember, [data-theme='dark'].pal-ember { --c1: #1a0e0a; --c2: #4a1708; --c3: #8e2f0c; --c4: #bf400c; --cover-ink: #ffffff; --accent: #ffa877; --on-accent: #111114; --tint: #3e1a0e; --recited: #ffa877; }
+.pal-lagoon { --c1: #e6f8f6; --c2: #bdede8; --c3: #8adDd8; --c4: #5cc9c6; --cover-ink: #042b2a; --accent: #0b6b6e; --on-accent: #ffffff; --tint: #d5f2f0; --recited: #042b2a; }
+[data-theme='dark'] .pal-lagoon, [data-theme='dark'].pal-lagoon { --c1: #04191b; --c2: #063b40; --c3: #0b6167; --c4: #0e777b; --cover-ink: #ffffff; --accent: #6fdad6; --on-accent: #111114; --tint: #0c2d31; --recited: #6fdad6; }
+.pal-plum { --c1: #fbecfb; --c2: #f2cdf3; --c3: #e3a5e8; --c4: #d182da; --cover-ink: #35093b; --accent: #8a268f; --on-accent: #ffffff; --tint: #f5def6; --recited: #35093b; }
+[data-theme='dark'] .pal-plum, [data-theme='dark'].pal-plum { --c1: #180a1e; --c2: #3e1248; --c3: #6e1f78; --c4: #9a2f9e; --cover-ink: #ffffff; --accent: #eba0f0; --on-accent: #111114; --tint: #321438; --recited: #eba0f0; }
+.pal-forest { --c1: #eaf8ec; --c2: #c4ecc9; --c3: #95dba0; --c4: #6bc77b; --cover-ink: #072b17; --accent: #1c6e34; --on-accent: #ffffff; --tint: #d9f2dc; --recited: #072b17; }
+[data-theme='dark'] .pal-forest, [data-theme='dark'].pal-forest { --c1: #07160d; --c2: #0e3a20; --c3: #17602f; --c4: #237a3a; --cover-ink: #ffffff; --accent: #86db98; --on-accent: #111114; --tint: #112d1c; --recited: #86db98; }
+.pal-dusk { --c1: #eaf1ff; --c2: #c6d9ff; --c3: #9dbdfc; --c4: #7aa3f5; --cover-ink: #0a1a43; --accent: #2a55ae; --on-accent: #ffffff; --tint: #dae6fe; --recited: #0a1a43; }
+[data-theme='dark'] .pal-dusk, [data-theme='dark'].pal-dusk { --c1: #0a1024; --c2: #17295c; --c3: #274a9a; --c4: #3566c4; --cover-ink: #ffffff; --accent: #9cc0ff; --on-accent: #111114; --tint: #172444; --recited: #9cc0ff; }
+.pal-rose { --c1: #ffedf1; --c2: #ffcbd7; --c3: #fba3b8; --c4: #f27f9b; --cover-ink: #3d091a; --accent: #a9234a; --on-accent: #ffffff; --tint: #fddde5; --recited: #3d091a; }
+[data-theme='dark'] .pal-rose, [data-theme='dark'].pal-rose { --c1: #1e0a10; --c2: #521226; --c3: #8f1e3f; --c4: #c02c56; --cover-ink: #ffffff; --accent: #ff9db5; --on-accent: #111114; --tint: #3e1322; --recited: #ff9db5; }
+.pal-olive { --c1: #f7f8e2; --c2: #e7eab5; --c3: #d2d786; --c4: #bcc25f; --cover-ink: #2b2e08; --accent: #5b6015; --on-accent: #ffffff; --tint: #eff0d0; --recited: #2b2e08; }
+[data-theme='dark'] .pal-olive, [data-theme='dark'].pal-olive { --c1: #14150a; --c2: #363a12; --c3: #5c611b; --c4: #6d711f; --cover-ink: #ffffff; --accent: #d6dc85; --on-accent: #111114; --tint: #2b2d14; --recited: #d6dc85; }
+.pal-ochre { --c1: #fff5dd; --c2: #fce0a6; --c3: #f5c873; --c4: #e8af4a; --cover-ink: #3d2503; --accent: #885208; --on-accent: #ffffff; --tint: #fceac7; --recited: #3d2503; }
+[data-theme='dark'] .pal-ochre, [data-theme='dark'].pal-ochre { --c1: #1b1206; --c2: #4d300a; --c3: #85540f; --c4: #985c07; --cover-ink: #ffffff; --accent: #f4c46c; --on-accent: #111114; --tint: #3b2810; --recited: #f4c46c; }
+.pal-sky { --c1: #e6f5fd; --c2: #bfe4f8; --c3: #8fcdef; --c4: #64b5e2; --cover-ink: #062637; --accent: #146488; --on-accent: #ffffff; --tint: #d6edfa; --recited: #062637; }
+[data-theme='dark'] .pal-sky, [data-theme='dark'].pal-sky { --c1: #081820; --c2: #0f3a50; --c3: #175f82; --c4: #1c739d; --cover-ink: #ffffff; --accent: #86cdf3; --on-accent: #111114; --tint: #112c3b; --recited: #86cdf3; }
+.pal-violet { --c1: #f1edff; --c2: #dacfff; --c3: #bdabfb; --c4: #a189f2; --cover-ink: #1f1049; --accent: #573ab2; --on-accent: #ffffff; --tint: #e7e0fe; --recited: #1f1049; }
+[data-theme='dark'] .pal-violet, [data-theme='dark'].pal-violet { --c1: #120c24; --c2: #2c1c60; --c3: #4b32a0; --c4: #6746cc; --cover-ink: #ffffff; --accent: #c0aeff; --on-accent: #111114; --tint: #251b47; --recited: #c0aeff; }
+.pal-clay { --c1: #ffefea; --c2: #ffd0c3; --c3: #fbab96; --c4: #f08a70; --cover-ink: #41110a; --accent: #a5361f; --on-accent: #ffffff; --tint: #fde0d9; --recited: #41110a; }
+[data-theme='dark'] .pal-clay, [data-theme='dark'].pal-clay { --c1: #1d0b08; --c2: #551a12; --c3: #93301f; --c4: #bc432b; --cover-ink: #ffffff; --accent: #ffaa94; --on-accent: #111114; --tint: #401a16; --recited: #ffaa94; }
+.pal-mint { --c1: #e4f9f1; --c2: #b6efda; --c3: #80ddbe; --c4: #52c8a2; --cover-ink: #042d25; --accent: #0c6b4f; --on-accent: #ffffff; --tint: #d0f4e7; --recited: #042d25; }
+[data-theme='dark'] .pal-mint, [data-theme='dark'].pal-mint { --c1: #061a14; --c2: #0b4031; --c3: #10664c; --c4: #147a5a; --cover-ink: #ffffff; --accent: #74dcb9; --on-accent: #111114; --tint: #0e2f27; --recited: #74dcb9; }
+.pal-slate { --c1: #f0f3f7; --c2: #d5dde8; --c3: #b4c1d3; --c4: #95a6be; --cover-ink: #161e2b; --accent: #475670; --on-accent: #ffffff; --tint: #e3e8f0; --recited: #161e2b; }
+[data-theme='dark'] .pal-slate, [data-theme='dark'].pal-slate { --c1: #0e1116; --c2: #252c38; --c3: #434f63; --c4: #5c6b84; --cover-ink: #ffffff; --accent: #b7c6dc; --on-accent: #111114; --tint: #222630; --recited: #b7c6dc; }
+.pal-orchid { --c1: #ffebf7; --c2: #ffc8e8; --c3: #f99dd2; --c4: #ee78bc; --cover-ink: #3f082f; --accent: #a52078; --on-accent: #ffffff; --tint: #fddbf0; --recited: #3f082f; }
+[data-theme='dark'] .pal-orchid, [data-theme='dark'].pal-orchid { --c1: #1e0818; --c2: #540f40; --c3: #921a6c; --c4: #be2a8b; --cover-ink: #ffffff; --accent: #ff9cd6; --on-accent: #111114; --tint: #401233; --recited: #ff9cd6; }
+.pal-sand { --c1: #f8f3eb; --c2: #e9dcc8; --c3: #d5c0a0; --c4: #c0a57e; --cover-ink: #2e2517; --accent: #705b3d; --on-accent: #ffffff; --tint: #f0e8dc; --recited: #2e2517; }
+[data-theme='dark'] .pal-sand, [data-theme='dark'].pal-sand { --c1: #17130e; --c2: #40362a; --c3: #6e5d47; --c4: #7e684c; --cover-ink: #ffffff; --accent: #dcc6a2; --on-accent: #111114; --tint: #322b25; --recited: #dcc6a2; }
+.pal-indigo { --c1: #eceeff; --c2: #cdd3ff; --c3: #a9b3fd; --c4: #8793f6; --cover-ink: #10174d; --accent: #3444be; --on-accent: #ffffff; --tint: #dee2fe; --recited: #10174d; }
+[data-theme='dark'] .pal-indigo, [data-theme='dark'].pal-indigo { --c1: #0a0f2a; --c2: #1a2270; --c3: #2b3bb0; --c4: #4356d6; --cover-ink: #ffffff; --accent: #afb8ff; --on-accent: #111114; --tint: #181e4d; --recited: #afb8ff; }

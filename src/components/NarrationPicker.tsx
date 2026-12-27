@@ -88,7 +88,7 @@ function ReciterChoice({ reciter, selected, onChoose }: { reciter: Reciter; sele
           aria-pressed={only.id === selected}
         >
           {heading}
-          {only.id === selected && <Check size={20} className="text-action" />}
+          {only.id === selected && <Check size={20} className="text-accent" />}
         </button>
       </li>
     )
@@ -105,7 +105,7 @@ function ReciterChoice({ reciter, selected, onChoose }: { reciter: Reciter; sele
               aria-pressed={n.id === selected}
             >
               {narrationLabel(n, lang)}
-              {n.id === selected && <Check size={20} className="shrink-0 text-action" />}
+              {n.id === selected && <Check size={20} className="shrink-0 text-accent" />}
             </button>
           </li>
         ))}

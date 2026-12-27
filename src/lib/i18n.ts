@@ -66,6 +66,10 @@ const en = {
   recitesIn: 'Narration',
   narrationMissing: "Surah {name} isn't recorded in this narration, so the current one keeps playing.",
   playAll: 'Play from the beginning',
+  popularSurahs: 'Popular surahs',
+  shortSurahs: 'Short surahs',
+  openPlayer: 'Open the full-screen player',
+  nowPlaying: 'Now playing',
 
   reciter: 'Reciter',
   changeReciter: 'Change reciter or narration',
@@ -224,6 +228,10 @@ const ar: Record<Key, string> = {
   recitesIn: 'الرواية',
   narrationMissing: 'سورة {name} غير مسجّلة بهذه الرواية، لذلك تستمر التلاوة الحالية.',
   playAll: 'استمع من البداية',
+  popularSurahs: 'سور مختارة',
+  shortSurahs: 'قصار السور',
+  openPlayer: 'فتح المشغّل بملء الشاشة',
+  nowPlaying: 'يُتلى الآن',
 
   reciter: 'القارئ',
   changeReciter: 'تغيير القارئ أو الرواية',

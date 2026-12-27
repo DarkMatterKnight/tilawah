@@ -76,7 +76,13 @@ export async function open(page: Page, url: string) {
 
 export const dock = (page: Page) => page.locator('section[data-status]')
 export const reciting = (page: Page) => page.locator('.verse[aria-current]')
-export const playButton = (page: Page) => page.locator('article header .btn-action')
+export const playButton = (page: Page) => page.locator('[data-play]')
+
+/** On phones, more controls are one step away in the full-screen player. */
+export async function openPlayerOptions(page: Page, ar = false) {
+  await dock(page).locator('button').filter({ hasText: ar ? 'سورة' : 'Surah' }).click()
+  await page.getByRole('button', { name: ar ? 'خيارات المشغّل' : 'Player options' }).click()
+}
 
 export const audio = (page: Page) =>
   page.evaluate(() => {

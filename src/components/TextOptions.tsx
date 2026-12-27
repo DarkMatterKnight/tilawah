@@ -2,7 +2,7 @@ import { AArrowDown, AArrowUp } from 'lucide-react'
 import { num } from '@/lib/i18n'
 import { useLang } from '@/lib/router'
 import { setSettings, TEXT_SCALES, useSettings, type TextView } from '@/state/settings'
-import { Choices, Dialog, Field } from './ui'
+import { Dialog, Field, Segment } from './ui'
 
 /** Translation and text size, used on the surah page and in Settings. */
 export function TextControls() {
@@ -13,8 +13,7 @@ export function TextControls() {
   const change = (by: number) => setSettings({ arabicFontScale: TEXT_SCALES[at + by] })
   return (
     <>
-      <Choices<TextView>
-        name="view"
+      <Segment<TextView>
         label={t('shown')}
         value={view}
         options={[

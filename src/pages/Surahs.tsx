@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { listClass, SurahRow, surahName } from '@/components/rows'
-import { Choices } from '@/components/ui'
+import { Segment } from '@/components/ui'
 import { getSurah, JUZ_STARTS } from '@/data/surahs'
 import { num } from '@/lib/i18n'
 import { Link, useLang } from '@/lib/router'
@@ -15,8 +15,7 @@ export function Surahs() {
     <>
       <h1 className="mb-5 mt-6 text-[1.75rem] font-semibold sm:mt-10 sm:text-4xl">{t('surahs')}</h1>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Choices
-          name="by"
+        <Segment
           label={t('surahs')}
           hideLabel
           value={by}

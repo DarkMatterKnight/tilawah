@@ -8,17 +8,19 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "node scripts/verify-text.mjs && tsc --noEmit && vite build && vite build --ssr src/server.tsx --outDir node_modules/.tilawah-server --logLevel warn && node scripts/prerender.mjs",
+    "build": "node scripts/verify-text.mjs && node scripts/build-palettes.mjs --check && tsc --noEmit && vite build && vite build --ssr src/server.tsx --outDir node_modules/.tilawah-server --logLevel warn && node scripts/prerender.mjs",
     "preview": "node tests/server.mjs",
     "test": "playwright test",
     "data:text": "node scripts/build-text.mjs",
     "data:reciters": "node scripts/build-reciters.mjs",
+    "data:covers": "node scripts/build-palettes.mjs && node scripts/build-covers.mjs",
     "data:images": "node scripts/build-images.mjs"
   },
   "dependencies": {
     "@fontsource-variable/readex-pro": "^6.0.1",
     "@fontsource/amiri-quran": "^6.0.0",
     "lucide-react": "^0.400.0",
+    "motion": "^12.43.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "zustand": "^4.5.0"

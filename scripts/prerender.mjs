@@ -33,7 +33,7 @@ async function page(url, file, { empty = false } = {}) {
   const surah = /\/surah\/(\d+)$/.exec(url)
   const preload = [...FONTS[lang], data('reciters'), ...(surah ? [data(`surah/${surah[1]}`)] : [])]
   const out = template
-    .replace('<html lang="en" dir="ltr">', `<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">`)
+    .replace('<html lang="en" dir="ltr"', `<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`)
     .replace('<!--head-->', () => [empty ? '<title>Tilawah</title>' : head, ...preload].join('\n    '))
     .replace('<!--app-->', () => (empty ? '' : html))
   const target = path.join(DIST, file)
@@ -95,6 +95,11 @@ const { count, size, warnings } = await generateSW({
   clientsClaim: true,
   cleanupOutdatedCaches: true,
   runtimeCaching: [
+    {
+      urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/covers/'),
+      handler: 'StaleWhileRevalidate',
+      options: { cacheName: 'covers', expiration: { maxEntries: 228 }, cacheableResponse: { statuses: [200] } },
+    },
     {
       // Pages come from the network whenever there is one, so an update is
       // never hidden behind an old copy.

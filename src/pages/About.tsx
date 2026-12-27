@@ -3,7 +3,7 @@ import { findReciter } from '@/lib/reciters'
 import { Link, useLang } from '@/lib/router'
 
 const A = ({ href, children }: { href: string; children: string }) => (
-  <a className="font-medium text-action underline underline-offset-4" href={href} rel="noopener">
+  <a className="font-medium text-accent underline underline-offset-4" href={href} rel="noopener">
     {children}
   </a>
 )
@@ -84,6 +84,13 @@ export function About() {
                 </li>
               ))}
             </ul>
+          </dd>
+        </div>
+        <div>
+          <dt className="font-semibold">{ar ? 'الأغلفة المتحركة' : 'Moving covers'}</dt>
+          <dd>
+            {ar ? 'مبنية بمكوّنات ' : 'Built with components from '}
+            <A href="https://reactbits.dev">React Bits</A>
           </dd>
         </div>
       </dl>
