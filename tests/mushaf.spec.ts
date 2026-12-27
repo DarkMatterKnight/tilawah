@@ -20,7 +20,8 @@ test('a page has the lines of the printed one and the real text for screen reade
   await expect(page.locator('.mushaf-line')).toHaveCount(9)
   const text = JSON.parse(readFileSync('public/data/surah/114.json', 'utf8'))
   await expect(page.getByRole('button', { name: 'Verse 6' }).locator('.sr-only')).toHaveText(text.ar[5])
-  await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled()
+  await expect(page.getByRole('link', { name: 'Next page' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Previous page' })).toHaveAttribute('href', '/page/603')
 })
 
 for (const [url, lang] of [
@@ -63,8 +64,8 @@ test('the page turns with the recitation, unless the reader has moved on', async
   await expect(marked(page)).toHaveAttribute('data-verse', '2:4')
   await expect(page).toHaveURL(/page\/3$/, { timeout: 8000 })
   await expect(marked(page)).toHaveAttribute('data-verse', /^2:[67]$/)
-  await page.getByRole('button', { name: 'Next page' }).click()
-  await page.getByRole('button', { name: 'Next page' }).click()
+  await page.getByRole('link', { name: 'Next page' }).click()
+  await page.getByRole('link', { name: 'Next page' }).click()
   await expect(page).toHaveURL(/page\/5$/)
   await page.waitForTimeout(2500)
   await expect(page).toHaveURL(/page\/5$/)

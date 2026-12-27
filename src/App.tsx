@@ -13,11 +13,13 @@ import { headFor } from '@/lib/head'
 import { fetchDay, nextPrayer, type Prayer } from '@/lib/prayer'
 import { PAGE_COUNT } from '@/lib/pages'
 import { loadReciters, useReciters } from '@/lib/reciters'
-import { Link, useLang, useLocation } from '@/lib/router'
+import { href, Link, navigate, useLang, useLocation } from '@/lib/router'
 import { About } from '@/pages/About'
 import { Home } from '@/pages/Home'
+import { Juz } from '@/pages/Juz'
 import { Library } from '@/pages/Library'
 import { Mushaf } from '@/pages/Mushaf'
+import { findPassage, Passage } from '@/pages/Passage'
 import { ReciterPage, Reciters } from '@/pages/Reciters'
 import { Search } from '@/pages/Search'
 import { Settings } from '@/pages/Settings'
@@ -25,7 +27,7 @@ import { SurahPage } from '@/pages/Surah'
 import { Surahs } from '@/pages/Surahs'
 import * as player from '@/player/engine'
 import { usePlayer } from '@/player/engine'
-import { useSettings } from '@/state/settings'
+import { setSettings, useSettings } from '@/state/settings'
 import { openNowPlaying, useView } from '@/state/view'
 
 const NAV = [
@@ -207,8 +209,11 @@ function Page() {
   if (extra === undefined) {
     if (section === 'surah' && /^\d+$/.test(id ?? '') && getSurah(Number(id))) return <SurahPage key={id} n={Number(id)} />
     if (section === 'page' && /^[1-9]\d*$/.test(id ?? '') && Number(id) <= PAGE_COUNT) return <Mushaf page={Number(id)} />
+    if (section === 'juz' && /^([1-9]|[12]\d|30)$/.test(id ?? '')) return <Juz key={id} juz={Number(id)} />
     if (reciter) return <ReciterPage key={id} reciter={reciter} />
     if (id === undefined) {
+      const passage = findPassage(section)
+      if (passage) return <Passage key={section} passage={passage} />
       if (section === '') return <Home />
       if (section === 'surahs') return <Surahs />
       if (section === 'reciters') return <Reciters />
@@ -256,7 +261,9 @@ interface InstallEvent extends Event {
 }
 
 function Footer() {
-  const { t } = useLang()
+  const { lang, t } = useLang()
+  const { path } = useLocation()
+  const other = lang === 'ar' ? 'en' : 'ar'
   const [install, setInstall] = useState<InstallEvent | null>(null)
   const [ios, setIos] = useState(false)
   useEffect(() => {
@@ -274,6 +281,19 @@ function Footer() {
         <Link to="/about" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">
           {t('about')}
         </Link>
+        <a
+          className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink"
+          href={href(path, other)}
+          hrefLang={other}
+          lang={other}
+          onClick={(e) => {
+            e.preventDefault()
+            setSettings({ language: other })
+            void navigate(href(path, other), { replace: true, keepScroll: true })
+          }}
+        >
+          {other === 'ar' ? 'العربية' : 'English'}
+        </a>
         {install && (
           <button
             className="min-h-11 underline underline-offset-4 hover:text-ink"

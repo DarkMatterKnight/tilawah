@@ -7,7 +7,7 @@ import { expect, open, playButton, playing, reciting, test } from './fixtures'
 
 test('every surah is a real page before any script runs', async ({ request }) => {
   const en = await (await request.get('/surah/18')).text()
-  expect(en).toContain('<title>Surah Al-Kahf (The Cave): listen and read | Tilawah</title>')
+  expect(en).toContain('<title>Surah Al-Kahf, The Cave: Read and Listen | Tilawah</title>')
   expect(en).toContain('<link rel="canonical" href="https://quran.4ys.org/surah/18" />')
   expect(en).toContain('hreflang="ar" href="https://quran.4ys.org/ar/surah/18"')
   expect(en).toContain('content="https://quran.4ys.org/share/surah-18.jpg"')
@@ -39,7 +39,6 @@ test('unknown addresses are real 404s and old addresses still work', async ({ re
     ['/favorites', /\/library$/],
     ['/recent', /\/library$/],
     ['/famous', /\/reciters$/],
-    ['/juz/2', /\/surah\/2\?v=142$/],
     ['/surah/18/118', /\/surah\/18\?r=118$/],
   ] as const) {
     await page.goto(from)
@@ -60,9 +59,13 @@ test('earlier links to Mishary Alafasy and old images still work', async ({ page
 })
 
 test('the sitemap lists every surah and reciter in both languages', async ({ request }) => {
-  const xml = await (await request.get('/sitemap.xml')).text()
+  const index = await (await request.get('/sitemap.xml')).text()
+  const maps = [...index.matchAll(/<loc>([^<]+)/g)].map((m) => new URL(m[1]).pathname)
+  expect(maps).toHaveLength(5)
+  const xml = (await Promise.all(maps.map(async (m) => (await request.get(m)).text()))).join()
   const urls = [...xml.matchAll(/<loc>([^<]+)/g)].map((m) => m[1])
-  expect(urls.length).toBeGreaterThan(700)
+  expect(urls.length).toBeGreaterThan(2000)
+  expect(xml).toContain('hreflang="x-default"')
   for (const url of [urls[0], urls[100], urls.at(-1)!]) expect((await request.get(new URL(url).pathname)).status()).toBe(200)
 })
 

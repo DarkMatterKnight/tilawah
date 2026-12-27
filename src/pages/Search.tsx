@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { listClass, ReciterRow, SurahRow, surahName } from '@/components/rows'
 import { SectionTitle } from '@/components/ui'
+import { colours } from '@/data/covers'
 import { getText, loadText } from '@/lib/quran'
 import { useReciters } from '@/lib/reciters'
 import { href, Link, navigate, useLang, useLocation } from '@/lib/router'
-import { findReciters, findSurahs, findVerse } from '@/lib/search'
+import { findNamed, findReciters, findSurahs, findVerse } from '@/lib/search'
 
 export function Search() {
   const { lang, t } = useLang()
@@ -24,6 +25,7 @@ export function Search() {
   const typed = query.trim()
   const verse = findVerse(typed)
   const surahs = typed ? findSurahs(typed) : []
+  const named = typed ? findNamed(typed) : []
   const reciters = typed && !/^[\d٠-٩:\s]+$/.test(typed) ? findReciters(list, typed) : []
   const [preview, setPreview] = useState('')
   useEffect(() => {
@@ -58,6 +60,17 @@ export function Search() {
           )}
         </Link>
       )}
+      {named.length > 0 && (
+        <ul className="mb-8 grid gap-3 sm:grid-cols-2">
+          {named.map((n) => (
+            <li key={n.to}>
+              <Link to={n.to} className={`swatch ${colours(n.surah)} flex min-h-16 items-center rounded-lg px-5 py-4 font-medium hover:underline`}>
+                {n.name[lang]}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {surahs.length > 0 && !verse && (
         <section className="mb-10">
           <SectionTitle>{t('surahs')}</SectionTitle>
@@ -78,7 +91,7 @@ export function Search() {
           </ul>
         </section>
       )}
-      {typed && !verse && !surahs.length && !reciters.length && <p className="text-soft">{t('noResults', { q: typed })}</p>}
+      {typed && !verse && !named.length && !surahs.length && !reciters.length && <p className="text-soft">{t('noResults', { q: typed })}</p>}
     </>
   )
 }

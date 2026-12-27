@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useSyncExternalStore, type AnchorHTMLAttributes } from 'react'
 import { flushSync } from 'react-dom'
 import { translate, type Key } from './i18n'
-import { loadPage, loadRows, versesOn, PAGE_COUNT } from './pages'
+import { PASSAGES } from '@/data/aliases'
+import { juzParts, loadPage, loadRows, versesOn, PAGE_COUNT } from './pages'
 import { loadText } from './quran'
 import type { Lang } from './reciters'
 import { loadControls } from '@/components/controls'
@@ -52,6 +53,10 @@ export function prepare(path: string): Promise<unknown> {
     // The font comes from another site, so never wait long for it.
     return Promise.all([loadRows(page), ...texts, Promise.race([loadPage(page).catch(() => {}), wait(2500)])])
   }
+  const juz = Number(/^\/juz\/(\d+)$/.exec(path)?.[1])
+  if (juz >= 1 && juz <= 30) return loadText(juzParts(juz)[0].surah)
+  const passage = PASSAGES.find((p) => path === `/${p.slug}`)
+  if (passage) return loadText(passage.surah)
   return path === '/settings' || path === '/surahs' ? loadControls() : Promise.resolve()
 }
 

@@ -1,5 +1,7 @@
-import { SURAH_ALIASES } from '@/data/aliases'
+import { PASSAGES, SURAH_ALIASES } from '@/data/aliases'
 import { SURAHS, type Surah } from '@/data/surahs'
+import { arabicDigits } from './i18n'
+import { juzName, juzParts } from './pages'
 import { WELL_KNOWN, type Reciter } from './reciters'
 
 /** Makes "الإخلاص", "الاخلاص" and "اخلاص" (or "Al-Kahf" and "kahf") match. */
@@ -43,6 +45,33 @@ export function findSurahs(query: string): Surah[] {
     .filter((r) => r.rank < 3)
     .sort((x, y) => x.rank - y.rank)
     .map((r) => r.surah)
+}
+
+/** Passages and juz known by a name, or "juz 30". */
+export function findNamed(query: string): { to: string; name: Record<'en' | 'ar', string>; surah: number }[] {
+  const q = joined(query)
+  if (q.length < 3) return []
+  // "Al-Kahf" means the surah, not a few of its verses.
+  const isSurah = surahIndex.some((s) => s.names.includes(q) || s.names.includes(bare(query)))
+  const passages = (isSurah ? [] : PASSAGES).filter((p) => [p.name.en, p.name.ar, ...p.aliases].some((n) => joined(n).includes(q))).map((p) => ({
+    to: `/${p.slug}`,
+    name: p.name,
+    surah: p.surah,
+  }))
+  const juz = Array.from({ length: 30 }, (_, i) => i + 1)
+    .filter((n) => {
+      const names = [juzName(n, 'en'), juzName(n, 'ar')].filter(Boolean).map(joined)
+      return [`juz${n}`, `para${n}`, `sipara${n}`, `الجزء${n}`, `جزء${n}`].includes(q) || names.includes(q)
+    })
+    .map((n) => ({
+      to: `/juz/${n}`,
+      name: {
+        en: [`Juz ${n}`, juzName(n, 'en')].filter(Boolean).join(', '),
+        ar: [`الجزء ${arabicDigits(n)}`, juzName(n, 'ar')].filter(Boolean).join('، '),
+      },
+      surah: juzParts(n)[0].surah,
+    }))
+  return [...passages, ...juz]
 }
 
 export function findReciters(list: Reciter[], query: string): Reciter[] {

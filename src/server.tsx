@@ -2,7 +2,8 @@ import { renderToString } from 'react-dom/server'
 import { App } from './App'
 import { headFor, headHtml, indexedPaths } from './lib/head'
 import { setText, type SurahText } from './lib/quran'
-import { fontUrl } from './lib/pages'
+import { PASSAGES } from './data/aliases'
+import { fontUrl, juzParts } from './lib/pages'
 import { setReciters, unpack, useReciters, type Packed } from './lib/reciters'
 import { href, parse, ServerLocationProvider } from './lib/router'
 
@@ -24,6 +25,13 @@ export function renderPage(url: string) {
       </ServerLocationProvider>,
     ),
   }
+}
+
+/** The surah text a juz or passage page needs, if any. */
+export function textFor(url: string): number | undefined {
+  const { path } = parse(url)
+  const juz = /^\/juz\/(\d+)$/.exec(path)
+  return juz ? juzParts(Number(juz[1]))[0].surah : PASSAGES.find((p) => path === `/${p.slug}`)?.surah
 }
 
 export { fontUrl, headFor, href, indexedPaths }

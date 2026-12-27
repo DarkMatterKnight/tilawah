@@ -3,6 +3,7 @@ import { listClass, SurahRow, surahName } from '@/components/rows'
 import { Segment } from '@/components/ui'
 import { getSurah, JUZ_STARTS } from '@/data/surahs'
 import { num } from '@/lib/i18n'
+import { juzName } from '@/lib/pages'
 import { Link, useLang } from '@/lib/router'
 import { findSurahs } from '@/lib/search'
 
@@ -40,8 +41,11 @@ export function Surahs() {
         <ol className={listClass}>
           {JUZ_STARTS.map(([surah, verse], i) => (
             <li key={i}>
-              <Link to={`/surah/${surah}?v=${verse}`} className="flex min-h-16 items-center justify-between gap-4 rounded-md px-3 hover:bg-raised">
-                <span className="font-medium">{t('juzN', { n: i + 1 })}</span>
+              <Link to={`/juz/${i + 1}`} className="flex min-h-16 items-center justify-between gap-4 rounded-md px-3 hover:bg-raised">
+                <span className="font-medium">
+                  {t('juzN', { n: i + 1 })}
+                  {juzName(i + 1, lang) && <span className="text-soft"> {juzName(i + 1, lang)}</span>}
+                </span>
                 <span className="text-sm text-soft">{t('juzStart', { surah: surahName(getSurah(surah)!, lang), n: num(verse, lang) })}</span>
               </Link>
             </li>

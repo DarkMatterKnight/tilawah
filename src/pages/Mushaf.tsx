@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowLeft, Pause, Play } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Pause, Play, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react'
 import { Cover, Swatch } from '@/components/Cover'
 import { MemoriseDialog, MemoriseStatus } from '@/components/Memorise'
@@ -335,9 +335,7 @@ function PageNav({ page, go }: { page: number; go: (page: number) => void }) {
   }
   return (
     <nav dir="ltr" aria-label={t('mushaf')} className="mx-auto mt-4 flex max-w-[31rem] items-center justify-between gap-3">
-      <button className="btn-quiet px-4" disabled={page === PAGE_COUNT} onClick={() => go(page + 1)} aria-label={t('nextPage')}>
-        <ArrowLeft size={20} />
-      </button>
+      <Turner to={page + 1} label={t('nextPage')} go={go} Icon={ArrowLeft} />
       <form
         dir={lang === 'ar' ? 'rtl' : 'ltr'}
         className="flex items-center gap-2 text-[0.9375rem]"
@@ -359,10 +357,27 @@ function PageNav({ page, go }: { page: number; go: (page: number) => void }) {
         />
         <span className="text-soft">{t('ofPages', { n: PAGE_COUNT })}</span>
       </form>
-      <button className="btn-quiet px-4" disabled={page === 1} onClick={() => go(page - 1)} aria-label={t('previousPage')}>
-        <ArrowRight size={20} />
-      </button>
+      <Turner to={page - 1} label={t('previousPage')} go={go} Icon={ArrowRight} />
     </nav>
+  )
+}
+
+/** A real link, so it can be opened in a tab and found by search engines. */
+function Turner({ to, label, go, Icon }: { to: number; label: string; go: (page: number) => void; Icon: LucideIcon }) {
+  if (to < 1 || to > PAGE_COUNT) return <span className="w-14" />
+  return (
+    <Link
+      to={`/page/${to}`}
+      className="btn-quiet px-4"
+      aria-label={label}
+      onClick={(e) => {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        e.preventDefault()
+        go(to)
+      }}
+    >
+      <Icon size={20} />
+    </Link>
   )
 }
 

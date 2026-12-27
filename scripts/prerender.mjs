@@ -1,5 +1,6 @@
 // Turns the built app into real pages: one HTML file per address and language,
 // then the sitemap, redirects for old addresses, and the service worker.
+import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -7,7 +8,7 @@ import { generateSW } from 'workbox-build'
 
 const DIST = 'dist'
 const SERVER = 'node_modules/.tilawah-server'
-const { fontUrl, headFor, href, indexedPaths, prepareData, renderPage } = await import(pathToFileURL(path.resolve(SERVER, 'server.js')))
+const { fontUrl, textFor, headFor, href, indexedPaths, prepareData, renderPage } = await import(pathToFileURL(path.resolve(SERVER, 'server.js')))
 const json = async (file) => JSON.parse(await readFile(file, 'utf8'))
 
 const texts = await Promise.all(Array.from({ length: 114 }, (_, i) => json(`public/data/surah/${i + 1}.json`)))
@@ -28,13 +29,23 @@ const FONTS = {
 }
 const data = (file) => `<link rel="preload" as="fetch" crossorigin href="/data/${file}.json" />`
 
+/** Changes only when a page's own words do, not with every build. */
+const digest = (head, html) => {
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
+  const words = `${head}${main}`.replace(/<(?!meta|title|link)[^>]*>/g, ' ').replace(/\s+/g, ' ')
+  return createHash('sha256').update(words).digest('hex').slice(0, 10)
+}
+const digests = {}
+
 async function page(url, file, { empty = false } = {}) {
   const { lang, head, html } = renderPage(url)
+  digests[url] = digest(head, html)
   // Every page has one heading; a page that failed to render has none.
   if (!empty && !/<h1/.test(html)) throw new Error(`${url} was built without its content`)
   const surah = /\/surah\/(\d+)$/.exec(url)
   const mushaf = /\/page\/(\d+)$/.exec(url)
-  const preload = [...FONTS[lang], data('reciters'), ...(surah ? [data(`surah/${surah[1]}`)] : [])]
+  const needs = surah ? surah[1] : textFor(url)
+  const preload = [...FONTS[lang], data('reciters'), ...(needs ? [data(`surah/${needs}`)] : [])]
   if (mushaf) preload.push(data(`page/${mushaf[1]}`), `<link rel="preload" as="font" type="font/woff2" crossorigin href="${fontUrl(mushaf[1])}" />`)
   const out = template
     .replace('<html lang="en" dir="ltr"', `<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`)
@@ -45,7 +56,8 @@ async function page(url, file, { empty = false } = {}) {
   await writeFile(target, out)
 }
 
-const indexed = indexedPaths()
+const groups = indexedPaths()
+const indexed = Object.values(groups).flat()
 let pages = 0
 for (const lang of ['en', 'ar']) {
   for (const p of [...indexed, '/library', '/settings', '/search', '/404']) {
@@ -58,28 +70,53 @@ for (const lang of ['en', 'ar']) {
 await page('/', 'app.html', { empty: true })
 
 const SITE = 'https://quran.4ys.org'
+
+// When each page's words last changed. UPDATE_DATES=1 records today for the
+// pages that did; a page that changed and wasn't recorded gets no date.
+const DATES = 'scripts/reference/page-dates.json'
+const dates = await json(DATES).catch(() => ({}))
+if (process.env.UPDATE_DATES) {
+  const today = new Date().toISOString().slice(0, 10)
+  const next = {}
+  for (const p of indexed) for (const l of ['en', 'ar']) {
+    const url = href(p, l)
+    next[url] = dates[url]?.[0] === digests[url] ? dates[url] : [digests[url], today]
+  }
+  await writeFile(DATES, `{\n${Object.entries(next).map(([u, d]) => `${JSON.stringify(u)}: ${JSON.stringify(d)}`).join(',\n')}\n}\n`)
+  Object.assign(dates, next)
+}
+const changed = (url) => (dates[url]?.[0] === digests[url] ? dates[url][1] : null)
+
 const entry = (p) =>
   ['en', 'ar']
-    .map(
-      (lang) =>
-        `<url><loc>${SITE}${href(p, lang)}</loc>` +
-        ['en', 'ar'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${href(p, l)}"/>`).join('') +
-        '</url>',
-    )
+    .map((lang) => {
+      const url = href(p, lang)
+      const other = (code, l) => `<xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${href(p, l)}"/>`
+      const date = changed(url)
+      return `<url><loc>${SITE}${url}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}${other('en', 'en')}${other('ar', 'ar')}${other('x-default', 'en')}</url>`
+    })
     .join('\n')
+const XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
+for (const [name, paths] of Object.entries(groups)) {
+  await writeFile(
+    `${DIST}/sitemap-${name}.xml`,
+    `${XML}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${paths.map(entry).join('\n')}\n</urlset>\n`,
+  )
+}
+const newest = (paths) => paths.flatMap((p) => ['en', 'ar'].map((l) => changed(href(p, l)))).filter(Boolean).sort().at(-1)
 await writeFile(
   `${DIST}/sitemap.xml`,
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${indexed.map(entry).join('\n')}\n</urlset>\n`,
+  `${XML}<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.entries(groups)
+    .map(([name, paths]) => `<sitemap><loc>${SITE}/sitemap-${name}.xml</loc>${newest(paths) ? `<lastmod>${newest(paths)}</lastmod>` : ''}</sitemap>`)
+    .join('\n')}\n</sitemapindex>\n`,
 )
 
-const juz = await json('src/data/juz.json')
 await writeFile(
   `${DIST}/_redirects`,
   [
     '/favorites /library 301',
     '/recent /library 301',
     '/famous /reciters 301',
-    ...juz.map(([s, v], i) => `/juz/${i + 1} /surah/${s}?v=${v} 301`),
     // The earlier site gave Mishary Alafasy an address of its own.
     '/reciter/-1001 /reciter/123 301',
     '/surah/:surah/-1001 /surah/:surah?r=123 301',

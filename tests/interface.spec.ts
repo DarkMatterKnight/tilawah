@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { audio, dock, expect, open, openPlayerOptions, playButton, playing, test } from './fixtures'
 
-const PAGES = ['/', '/surahs', '/surah/18', '/page/562', '/reciters', '/reciter/118', '/library', '/settings', '/search?q=kahf', '/about']
+const PAGES = ['/', '/surahs', '/surah/18', '/page/562', '/juz/30', '/ayat-al-kursi', '/reciters', '/reciter/118', '/library', '/settings', '/search?q=kahf', '/about']
 const both = PAGES.flatMap((p) => [p, p === '/' ? '/ar' : `/ar${p}`])
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 const bar = (page: Page) => page.locator('meta[name="theme-color"]').getAttribute('content')

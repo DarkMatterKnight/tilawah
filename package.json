@@ -8,9 +8,10 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "node scripts/verify-text.mjs && node scripts/build-palettes.mjs --check && tsc --noEmit && vite build && vite build --ssr src/server.tsx --outDir node_modules/.tilawah-server --logLevel warn && node scripts/prerender.mjs",
+    "build": "node scripts/verify-text.mjs && node scripts/build-palettes.mjs --check && tsc --noEmit && vite build && vite build --ssr src/server.tsx --outDir node_modules/.tilawah-server --logLevel warn && node scripts/prerender.mjs && node scripts/check-seo.mjs",
     "preview": "node tests/server.mjs",
     "test": "playwright test",
+    "data:dates": "UPDATE_DATES=1 npm run build",
     "data:text": "node scripts/build-text.mjs",
     "data:pages": "node scripts/build-pages.mjs",
     "data:portraits": "node scripts/build-portraits.mjs",

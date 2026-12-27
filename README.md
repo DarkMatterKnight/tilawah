@@ -9,6 +9,7 @@ Listen to the Quran and follow every verse as it is recited, in Arabic or Englis
 - **The text ships with the app**, so every surah can be read offline.
 - **English and Arabic**, each with its own addresses: `/surah/18` and `/ar/surah/18`. Link to a verse with `?v=10`.
 - **The printed page.** All 604 pages of the Madinah Mushaf, line for line, that turn with the recitation: `/page/562`.
+- **Juz and well-known passages** have pages of their own, such as `/juz/30` and `/ayat-al-kursi`.
 - **Memorisation.** Repeat a verse or a range, leave yourself a turn after each verse, and hide the text until you tap it.
 - **A cover for every surah.** 16 palettes, each with a light and a dark version. The build stops if any text would be hard to read.
 - Prayer times, khatam progress, sleep timer, playback speed, downloads, and verse images to share.
@@ -43,6 +44,10 @@ Any static host works. On Cloudflare Pages the build command is `npm run build` 
 Don't edit `public/data/surah/` by hand. `npm run data:text` downloads it again from the Tanzil Project. Every build compares all 6,236 verses with a second published source and **stops if a single mark differs**.
 
 `npm run data:pages` downloads the Mushaf page layout. The build checks that every verse is on it once, in order, with every word in place.
+
+### Being found
+
+The build stops if a page has no title, repeats another's, links nowhere, or can't be reached by links (`scripts/check-seo.mjs`). After changing what pages say, run `npm run data:dates` and commit the result: it records which pages changed, for the sitemap and for IndexNow, which tells Bing and others once `main` is live.
 
 `npm run data:reciters` refreshes the bundled reciter list, and `npm run data:images` redraws the icons and share images.
 

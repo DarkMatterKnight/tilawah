@@ -1,0 +1,21 @@
+# After a new version is live, tell search engines which pages changed.
+name: Tell search engines
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/reference/page-dates.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Cloudflare needs a few minutes to build and publish.
+      - run: sleep 420
+      - run: node scripts/indexnow.mjs

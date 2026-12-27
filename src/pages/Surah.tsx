@@ -4,6 +4,7 @@ import { Cover, CoverName, Swatch } from '@/components/Cover'
 import { MemoriseDialog, MemoriseStatus } from '@/components/Memorise'
 import { NarrationPicker } from '@/components/NarrationPicker'
 import { ReadingView } from '@/components/ReadingView'
+import { AboutSurah, Passages } from '@/components/Related'
 import { surahName, usableNarration } from '@/components/rows'
 import { shareLink, VerseDialog } from '@/components/ShareDialog'
 import { TextOptions } from '@/components/TextOptions'
@@ -223,6 +224,9 @@ export function SurahPage({ n }: { n: number }) {
       ) : (
         <div className="min-h-dvh" aria-busy="true" />
       )}
+
+      <Passages surah={n} />
+      <AboutSurah surah={surah} />
 
       <nav className="mt-10 grid grid-cols-2 gap-3" aria-label={t('surahs')}>
         {[getSurah(n - 1), getSurah(n + 1)].map((s, i) =>

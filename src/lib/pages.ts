@@ -1,5 +1,7 @@
 import starts from '@/data/pages.json'
-import { SURAHS } from '@/data/surahs'
+import { JUZ_ALIASES } from '@/data/aliases'
+import { JUZ_STARTS, SURAHS } from '@/data/surahs'
+import type { Lang } from './reciters'
 
 export const PAGE_COUNT = 604
 const STARTS = starts as [surah: number, ayah: number][]
@@ -38,6 +40,40 @@ export function versesOn(page: number): [surah: number, ayah: number][] {
     }
   }
   return out
+}
+
+export interface Part {
+  surah: number
+  from: number
+  to: number
+}
+
+/** What a juz contains, surah by surah. */
+export function juzParts(juz: number): Part[] {
+  const [s, a] = JUZ_STARTS[juz - 1]
+  const [endS, endA] = JUZ_STARTS[juz] ?? [115, 1]
+  const out: Part[] = []
+  for (let n = s; n <= Math.min(endS, 114); n++) {
+    const from = n === s ? a : 1
+    const to = n === endS ? endA - 1 : SURAHS[n - 1].ayahCount
+    if (to >= from) out.push({ surah: n, from, to })
+  }
+  return out
+}
+
+export const juzOf = (surah: number, ayah: number) =>
+  JUZ_STARTS.reduce((n, [s, a], i) => (s < surah || (s === surah && a <= ayah) ? i + 1 : n), 1)
+
+export function juzPages(juz: number): [first: number, last: number] {
+  const parts = juzParts(juz)
+  const end = parts[parts.length - 1]
+  return [pageOf(parts[0].surah, parts[0].from), pageOf(end.surah, end.to)]
+}
+
+/** "Juz Amma" for juz 30, and nothing for those known by number only. */
+export const juzName = (juz: number, lang: Lang) => {
+  const names = JUZ_ALIASES[juz]
+  return names ? (lang === 'ar' ? `جزء ${names[1]}` : `Juz ${names[0]}`) : ''
 }
 
 const rows = new Map<number, Row[]>()
