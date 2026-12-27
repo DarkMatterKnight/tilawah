@@ -17,6 +17,11 @@ async function start(): Promise<void> {
   const y = (history.state as { y?: number } | null)?.y ?? window.scrollY
   flushSync(() => createRoot(document.getElementById('root')!).render(<App />))
   document.documentElement.classList.add('ready')
+  try {
+    sessionStorage.removeItem('reloads')
+  } catch {
+    // Storage is off; nothing to clear.
+  }
   if (!new URLSearchParams(location.search).has('v')) window.scrollTo(0, y)
   if (import.meta.env.PROD) void navigator.serviceWorker?.register('/sw.js').catch(() => {})
   setTimeout(() => void refreshReciters(), 3_000)

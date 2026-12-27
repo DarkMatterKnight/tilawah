@@ -2,11 +2,13 @@ import { renderToString } from 'react-dom/server'
 import { App } from './App'
 import { headFor, headHtml, indexedPaths } from './lib/head'
 import { setText, type SurahText } from './lib/quran'
-import { setReciters, unpack, type Packed } from './lib/reciters'
+import { setReciters, unpack, useReciters, type Packed } from './lib/reciters'
 import { href, parse, ServerLocationProvider } from './lib/router'
 
 export function prepareData(reciters: Packed[], texts: SurahText[]): void {
   setReciters(unpack(reciters))
+  // Server rendering reads a store's initial state, so put the list there too.
+  Object.assign(useReciters.getInitialState(), useReciters.getState())
   texts.forEach((text, i) => setText(i + 1, text))
 }
 

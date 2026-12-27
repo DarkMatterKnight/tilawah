@@ -7,6 +7,30 @@
       ;(function () {
         var root = document.documentElement
         root.classList.add('js')
+
+        // For a few seconds after an update goes out, a page can ask for a file
+        // that isn't there yet. Try again by itself, a little later each time.
+        addEventListener(
+          'error',
+          function (e) {
+            if (!e.target || e.target.tagName !== 'SCRIPT' || !e.target.src) return
+            var tries = 0
+            try {
+              tries = Number(sessionStorage.getItem('reloads')) || 0
+              sessionStorage.setItem('reloads', tries + 1)
+            } catch (x) {
+              tries = 9
+            }
+            if (tries < 4)
+              setTimeout(function () {
+                location.reload()
+              }, 1500 * (tries + 1))
+            // The text can still be read without the app.
+            else root.classList.remove('js')
+          },
+          true,
+        )
+
         var theme = 'system'
         var chosen = null
         try {

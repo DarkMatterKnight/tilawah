@@ -18,6 +18,21 @@ test('every surah is a real page before any script runs', async ({ request }) =>
   expect(ar).toContain('سورة الكهف')
 })
 
+test('home, reciters and lists are complete before any script runs', async ({ request }) => {
+  for (const [url, ...expected] of [
+    ['/', 'Listen to the Quran</h1>', 'Mahmoud', 'Ar-Rahman'],
+    ['/ar', 'استمع إلى القرآن الكريم</h1>', 'الحصري', 'الرحمن'],
+    ['/reciters', 'Reciters</h1>', 'Mishary Alafasy', 'Zaki Daghistani'],
+    ['/reciter/118', 'Mahmoud', 'Mujawwad', 'Al-Kahf'],
+    ['/ar/reciter/118', 'الحصري', 'مجوّد', 'الكهف'],
+    ['/surahs', 'Al-Fatihah', 'An-Nas'],
+  ]) {
+    const main = /<main[\s\S]*<\/main>/.exec(await (await request.get(url)).text())![0]
+    for (const text of expected) expect(main, `${url}: ${text}`).toContain(text)
+    expect(main).not.toMatch(/couldn(&#x27;|')t load|تعذّر/)
+  }
+})
+
 test('unknown addresses are real 404s and old addresses still work', async ({ request, page }) => {
   for (const p of ['/nonsense', '/surah/115', '/ar/reciter/999999']) expect((await request.get(p)).status(), p).toBe(404)
   for (const [from, to] of [
@@ -39,6 +54,22 @@ test('the sitemap lists every surah and reciter in both languages', async ({ req
   const urls = [...xml.matchAll(/<loc>([^<]+)/g)].map((m) => m[1])
   expect(urls.length).toBeGreaterThan(700)
   for (const url of [urls[0], urls[100], urls.at(-1)!]) expect((await request.get(new URL(url).pathname)).status()).toBe(200)
+})
+
+test('a page recovers by itself when the app file is briefly missing', async ({ page }) => {
+  let missing = 2
+  await page.route(/assets\/index-.*\.js/, (route) => (missing-- > 0 ? route.fulfill({ status: 404 }) : route.continue()))
+  await page.goto('/surah/18')
+  await page.waitForSelector('html.ready', { timeout: 15_000 })
+  await playButton(page).click()
+  await playing(page)
+})
+
+test('the text can still be read if the app never loads', async ({ page }) => {
+  await page.route(/assets\/index-.*\.js/, (route) => route.fulfill({ status: 404 }))
+  await page.addInitScript(() => sessionStorage.setItem('reloads', '4'))
+  await page.goto('/')
+  await expect(page.locator('main h2').first()).toBeVisible()
 })
 
 test('first load stays small', () => {

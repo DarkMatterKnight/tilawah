@@ -28,6 +28,8 @@ const data = (file) => `<link rel="preload" as="fetch" crossorigin href="/data/$
 
 async function page(url, file, { empty = false } = {}) {
   const { lang, head, html } = renderPage(url)
+  // Every page has one heading; a page that failed to render has none.
+  if (!empty && !/<h1/.test(html)) throw new Error(`${url} was built without its content`)
   const surah = /\/surah\/(\d+)$/.exec(url)
   const preload = [...FONTS[lang], data('reciters'), ...(surah ? [data(`surah/${surah[1]}`)] : [])]
   const out = template
