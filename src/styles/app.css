@@ -1,0 +1,227 @@
+@import '@fontsource-variable/readex-pro/wght.css';
+@import '@fontsource/amiri-quran/400.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --page: #ffffff;
+    --raised: #f3f4fb;
+    --pressed: #e6e8f6;
+    --line: #dcdff0;
+    --control: #868bb8;
+    --ink: #171b45;
+    --soft: #555a86;
+    --action: #2a3284;
+    --action-hover: #1e2566;
+    --on-action: #ffffff;
+    --panel: #1c2260;
+    --on-panel: #ffffff;
+    --on-panel-soft: #bcc2ee;
+    --danger: #a8271c;
+    --recited: #fdf0c8;
+    --recited-ink: #171b45;
+    --recited-mark: #ebbc3f;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --page: #0e1233;
+    --raised: #171c46;
+    --pressed: #222859;
+    --line: #2a3066;
+    --control: #7077b3;
+    --ink: #eceefc;
+    --soft: #a9afdc;
+    --action: #dfe3ff;
+    --action-hover: #ffffff;
+    --on-action: #12173f;
+    --panel: #20276a;
+    --on-panel: #ffffff;
+    --on-panel-soft: #bfc5f2;
+    --danger: #ffaca0;
+    --recited: #1b1f45;
+    --recited-ink: #f3cd6b;
+    --recited-mark: #f3cd6b;
+  }
+
+  html {
+    background: var(--page);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 4.5rem;
+  }
+
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    accent-color: var(--action);
+    caret-color: var(--action);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  [lang='ar'] {
+    letter-spacing: 0 !important;
+  }
+
+  ::selection {
+    background: var(--action);
+    color: var(--on-action);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
+  }
+
+  input:focus-visible {
+    outline-offset: 0;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Parts that depend on the visitor stay hidden, with their space kept,
+     until the app can fill them in. Search engines still read them. */
+  html.js:not(.ready) [data-live] {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[0.9375rem] font-medium transition-colors duration-150;
+  }
+  .btn-action {
+    @apply btn bg-action text-on-action hover:bg-action-hover active:opacity-90;
+  }
+  .btn-quiet {
+    @apply btn bg-raised text-ink hover:bg-pressed;
+  }
+  .icon-btn {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-soft transition-colors duration-150 hover:bg-raised hover:text-ink disabled:opacity-40;
+  }
+  .icon-btn[aria-pressed='true'] {
+    @apply text-action;
+  }
+  .field {
+    @apply h-12 w-full rounded-md border border-control bg-page px-4 text-base text-ink placeholder:text-soft;
+  }
+  .choice {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-line px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-raised;
+  }
+  .choice:has(:checked) {
+    @apply border-action bg-action text-on-action;
+  }
+  .choice:has(:focus-visible) {
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
+  }
+  .choice:has(:disabled) {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  dialog {
+    @apply m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-lg bg-page p-0 text-ink;
+  }
+  dialog::backdrop {
+    background: rgb(8 10 34 / 0.55);
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: sheet 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (min-width: 640px) {
+    dialog {
+      @apply m-auto max-h-[80dvh] max-w-lg rounded-lg;
+    }
+  }
+  @keyframes sheet {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+
+  .slider {
+    @apply h-5 w-full cursor-pointer appearance-none bg-transparent;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--action) var(--fill, 0%), var(--control) var(--fill, 0%));
+  }
+  .slider::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--action) var(--fill, 0%), var(--control) var(--fill, 0%));
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    height: 14px;
+    width: 14px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--action);
+  }
+  .slider::-moz-range-thumb {
+    height: 14px;
+    width: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--action);
+  }
+
+  .verse {
+    scroll-margin-block: 5rem 14rem;
+    transition: background-color 200ms;
+  }
+  .verse[aria-current] {
+    @apply bg-recited;
+  }
+  .verse[aria-current] .verse-ar {
+    @apply text-recited-ink;
+  }
+  .verse[aria-current] .verse-no {
+    @apply bg-recited-mark font-semibold;
+    color: #171b45;
+  }
+
+  .spin {
+    animation: spin 900ms linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

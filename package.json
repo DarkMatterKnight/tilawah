@@ -1,41 +1,41 @@
 {
   "name": "tilawah",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Tilawah (تلاوة): a free, open-source Quran recitation streaming platform.",
+  "description": "Tilawah (تلاوة): listen to the Quran and follow every verse as it is recited.",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/gen-sitemap.mjs",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "lint": "tsc --noEmit",
-    "og": "node scripts/gen-og-image.mjs"
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/verify-text.mjs && tsc --noEmit && vite build && vite build --ssr src/server.tsx --outDir node_modules/.tilawah-server --logLevel warn && node scripts/prerender.mjs",
+    "preview": "node tests/server.mjs",
+    "test": "playwright test",
+    "data:text": "node scripts/build-text.mjs",
+    "data:reciters": "node scripts/build-reciters.mjs",
+    "data:images": "node scripts/build-images.mjs"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
-    "@tanstack/react-virtual": "^3.10.0",
-    "clsx": "^2.1.0",
-    "framer-motion": "^11.0.0",
-    "gsap": "^3.15.0",
+    "@fontsource-variable/readex-pro": "^6.0.1",
+    "@fontsource/amiri-quran": "^6.0.0",
     "lucide-react": "^0.400.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
-    "react-router-dom": "^6.26.0",
-    "tailwind-merge": "^2.5.0",
     "zustand": "^4.5.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
     "@types/node": "^20.19.43",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.0",
     "autoprefixer": "^10.4.0",
+    "esbuild": "^0.28.2",
     "postcss": "^8.4.0",
     "tailwindcss": "^3.4.0",
     "typescript": "^5.5.0",
     "vite": "^5.4.0",
-    "vite-plugin-pwa": "^0.20.0"
+    "workbox-build": "^7.4.1"
   }
 }

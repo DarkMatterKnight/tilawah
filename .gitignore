@@ -29,3 +29,7 @@ dev-dist
 # only the processed output in public/data/curated/ is committed.
 # See scripts/prep-curated-recitations.mjs.
 resources/
+
+# Tests
+test-results
+playwright-report

@@ -1,107 +1,127 @@
+import { Bookmark, Play, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { AlertCircle, RefreshCw } from 'lucide-react'
-import { useReciters } from '@/hooks/useReciters'
-import { ReciterCard } from '@/components/cards/ReciterCard'
-import { ReciterCardSkeleton } from '@/components/ui/Skeleton'
-import { useSettingsStore } from '@/store/settingsStore'
-import { moshafDisplayName } from '@/lib/displayName'
-import { useT } from '@/i18n'
-import { useSeo } from '@/lib/seo'
-import { cn } from '@/lib/cn'
+import { listClass, ReciterRow, SurahRow, surahName } from '@/components/rows'
+import { shareLink } from '@/components/ShareDialog'
+import { Choices, Portrait, say, SectionTitle } from '@/components/ui'
+import { getSurah } from '@/data/surahs'
+import { count } from '@/lib/i18n'
+import { narrationLabel, useReciters, type Reciter } from '@/lib/reciters'
+import { href, useLang } from '@/lib/router'
+import { findReciters, orderReciters } from '@/lib/search'
+import * as player from '@/player/engine'
+import { usePlayer } from '@/player/engine'
+import { toggleReciter, useFavorites } from '@/state/library'
+import { useSettings } from '@/state/settings'
 
-export default function Reciters() {
-  const { reciters, loading, error, retry } = useReciters()
-  const lang = useSettingsStore((s) => s.language)
-  const t = useT()
-  useSeo({
-    path: '/reciters',
-    title: 'Browse Reciters',
-    description: 'Browse 150+ Quran reciters and listen to every surah: Sudais, Alafasy, Minshawi, Husary, Abdul Basit and more.',
-  })
+export function Reciters() {
+  const { lang, t } = useLang()
+  const list = useReciters((s) => s.list)
   const [query, setQuery] = useState('')
-  const [rewaya, setRewaya] = useState('all')
+  const { wellKnown, others } = useMemo(() => orderReciters(list, lang), [list, lang])
+  const found = query.trim() ? findReciters(list, query) : null
+  return (
+    <>
+      <h1 className="mb-5 mt-6 text-[1.75rem] font-semibold sm:mt-10 sm:text-4xl">{t('reciters')}</h1>
+      <input
+        className="field mb-7 sm:max-w-sm"
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t('filterReciters')}
+        aria-label={t('filterReciters')}
+      />
+      {found ? (
+        found.length ? (
+          <List reciters={found} />
+        ) : (
+          <p className="py-6 text-soft">{t('noReciters', { q: query })}</p>
+        )
+      ) : (
+        <>
+          <SectionTitle>{t('wellKnown')}</SectionTitle>
+          <List reciters={wellKnown} />
+          <div className="mt-10">
+            <SectionTitle>{t('allReciters')}</SectionTitle>
+            <List reciters={others} />
+          </div>
+        </>
+      )}
+    </>
+  )
+}
 
-  // Keyed by the (stable, language-independent) English name; label localizes.
-  const rewayat = useMemo(() => {
-    const byName = new Map<string, string | undefined>()
-    reciters.forEach((r) => r.moshaf.forEach((m) => byName.set(m.name, m.arabicName)))
-    return [
-      { value: 'all', label: t('reciters.allNarrations') },
-      ...Array.from(byName.entries())
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([name, arabicName]) => ({ value: name, label: moshafDisplayName({ name, arabicName }, lang) })),
-    ]
-  }, [reciters, lang, t])
+const List = ({ reciters }: { reciters: Reciter[] }) => (
+  <ul className={listClass}>
+    {reciters.map((r) => (
+      <ReciterRow key={r.id} reciter={r} />
+    ))}
+  </ul>
+)
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return reciters.filter((r) => {
-      const matchesQ =
-        !q || r.name.toLowerCase().includes(q) || (r.arabicName ? r.arabicName.includes(query.trim()) : false)
-      const matchesRewaya = rewaya === 'all' || r.moshaf.some((m) => m.name === rewaya)
-      return matchesQ && matchesRewaya
-    })
-  }, [reciters, query, rewaya])
+export function ReciterPage({ reciter }: { reciter: Reciter }) {
+  const { lang, t } = useLang()
+  const saved = useFavorites((s) => s.reciterIds.includes(reciter.id))
+  const preferred = useSettings((s) => s.narrationId)
+  const playing = usePlayer((s) => (s.status === 'idle' ? 0 : s.narrationId))
+  const own = (id: number) => reciter.narrations.find((n) => n.id === id)
+  const [chosen, setChosen] = useState(0)
+  const narration = own(chosen) ?? own(playing) ?? own(preferred) ?? reciter.narrations[0]
+
+  const choose = (id: number) => {
+    setChosen(id)
+    if (!own(playing) || player.switchNarration(id)) return
+    say(t('narrationMissing', { name: surahName(getSurah(usePlayer.getState().surah)!, lang) }))
+  }
 
   return (
-    <div className="px-4 py-6 sm:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-text-primary">{t('reciters.title')}</h1>
-          <p className="mt-1 text-sm text-text-secondary">
-            {loading ? t('reciters.loading') : t('reciters.count', { n: reciters.length })}
+    <>
+      <header className="mb-8 mt-6 flex flex-col items-center gap-5 text-center sm:mt-10 sm:flex-row sm:text-start">
+        <Portrait reciter={reciter} size="lg" />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">{reciter.name[lang]}</h1>
+          <p className="mt-1.5 text-[0.9375rem] text-soft">
+            {narrationLabel(narration, lang)} · {count(narration.surahs.length, 'surah', lang)}
           </p>
+          <div className="mt-4 flex items-center justify-center gap-2 sm:justify-start">
+            <button className="btn-action" onClick={() => player.play(narration.id, narration.surahs[0])}>
+              <Play size={18} fill="currentColor" />
+              {t('playAll')}
+            </button>
+            <button
+              className="icon-btn"
+              onClick={() => toggleReciter(reciter.id)}
+              aria-pressed={saved}
+              aria-label={t(saved ? 'removeReciter' : 'addReciter')}
+            >
+              <Bookmark size={21} fill={saved ? 'currentColor' : 'none'} />
+            </button>
+            <button
+              className="icon-btn"
+              onClick={() => void shareLink(location.origin + href(`/reciter/${reciter.id}`, lang), reciter.name[lang], t('linkCopied'))}
+              aria-label={t('share')}
+            >
+              <Share2 size={20} />
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <input
-            dir="auto"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('reciters.search')}
-            className="h-10 w-48 rounded-pill border border-border-default bg-bg-surface px-4 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none"
-            aria-label={t('reciters.search')}
+      </header>
+      {reciter.narrations.length > 1 && (
+        <div className="mb-8">
+          <Choices
+            name="narration"
+            label={t('recitesIn')}
+            value={narration.id}
+            options={reciter.narrations.map((n) => ({ value: n.id, label: narrationLabel(n, lang) }))}
+            onChange={choose}
           />
-          <select
-            value={rewaya}
-            onChange={(e) => setRewaya(e.target.value)}
-            className="h-10 max-w-[200px] rounded-pill border border-border-default bg-bg-surface px-4 text-sm text-text-secondary focus:border-primary focus:outline-none"
-            aria-label="Filter by narration"
-          >
-            {rewayat.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {error && (
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 rounded-modal border border-border-subtle bg-bg-surface py-16 text-center">
-          <AlertCircle size={32} className="text-danger" />
-          <p className="text-sm text-text-secondary">{t('reciters.loadError')}</p>
-          <button
-            onClick={retry}
-            className="flex items-center gap-2 rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-primary-dim"
-          >
-            <RefreshCw size={16} /> {t('common.tryAgain')}
-          </button>
         </div>
       )}
-
-      <div
-        className={cn(
-          'mt-6 grid grid-cols-2 justify-items-center gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6',
-        )}
-      >
-        {loading && reciters.length === 0
-          ? Array.from({ length: 18 }).map((_, i) => <ReciterCardSkeleton key={i} />)
-          : filtered.map((r) => <ReciterCard key={r.id} name={r.name} reciter={r} />)}
-      </div>
-
-      {!loading && !error && filtered.length === 0 && (
-        <p className="mt-12 text-center text-sm text-text-muted">{t('reciters.noMatch')}</p>
-      )}
-    </div>
+      <SectionTitle>{t('surahs')}</SectionTitle>
+      <ul className={listClass}>
+        {narration.surahs.map((n) => (
+          <SurahRow key={n} surah={getSurah(n)!} narrationId={narration.id} />
+        ))}
+      </ul>
+    </>
   )
 }

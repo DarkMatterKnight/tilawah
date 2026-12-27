@@ -1,105 +1,55 @@
 # Tilawah · تلاوة
 
-> Free, open-source Quran recitation streaming platform: a Spotify-like
-> listening experience whose look itself shifts through the day. 100% static
-> frontend, no backend, no database, no API keys.
+Listen to the Quran and follow every verse as it is recited, in Arabic or English.
 
-Tilawah ("تلاوة", *recitation*) lets you browse 150+ reciters, play any of the
-114 surahs, follow along with synchronized Arabic text and translation, switch
-to verse-by-verse playback, track a khatam, share verses, and download
-recitations for offline listening, all streamed at runtime from free public
-CDNs, no account required.
+**[quran.4ys.org](https://quran.4ys.org)** · free, no account, no ads, no tracking.
 
-**Use it as-is at your own domain, or fork it and make it yours.** See
-[Deploy your own](#deploy-your-own) below. MIT licensed, PRs welcome.
+- **247 reciters, 303 narrations**, including Hafs, Warsh, Qalun and others. Switch at any time and the recitation continues from the same verse.
+- **Exact verse following.** The highlighted verse comes from published timings for that recording, never from a guess. Where a recording has no timings, or a narration numbers its verses differently, the app says so and doesn't mark any.
+- **The text ships with the app**, so the whole Quran can be read offline.
+- **English and Arabic**, each with its own addresses: `/surah/18` and `/ar/surah/18`. Link to a verse with `?v=10`.
+- Prayer times, khatam progress, sleep timer, playback speed, downloads, and verse images to share.
 
-## Features
-
-- **Premium player**: persistent bottom bar + slide-up full-screen player,
-  queue, shuffle, repeat (one/all), playback speed (0.75–1.5×), sleep timer,
-  keyboard shortcuts (`Space`, `←/→`, `M`, `J/K`).
-- **Synchronized text**: per-ayah Arabic (Uthmani) + English (Sahih
-  International), three view modes, adjustable font size, optional (approximate)
-  Tajweed coloring, virtualized for performance.
-- **Verse-by-verse mode**: ayah-by-ayah playback via everyayah.com with live
-  highlighting and auto-scroll (for supported reciters).
-- **Browse**: reciters (filter by narration), all surahs, 30-juz navigator,
-  favorites, recently played, instant search.
-- **Prayer times**: geolocation-based (or manual city) daily schedule, live
-  countdown, optional browser notification when a prayer begins.
-- **Khatam tracker**: auto-marks surahs listened to completion, a progress
-  ring on Home, and a celebration when you finish all 114.
-- **Shareable ayah cards**: any verse renders as a PNG (Arabic + translation +
-  reciter credit) for the native share sheet or download.
-- **Installable PWA**: offline-ready (cache-first text, network-first audio),
-  home-screen install prompt, manifest shortcuts (Continue Listening, Sleep in
-  20 min), deep-link-safe SPA fallback.
-- **A visual identity that shifts with the day**: Manuscript (parchment +
-  rubrication) mornings, Muqarnas (teal + terracotta tessellation) afternoons,
-  Night Vigil (near-black + moonlight) after dusk, auto by clock, or pin one
-  in Settings.
-- **Generated artwork**: every reciter avatar and all 114 surah thumbnails are
-  deterministic SVG geometry, recolored per identity. No images in the repo.
-- **Bilingual, RTL-correct**: full English/Arabic UI, not just the Quran text.
-- **One-shot onboarding**: a few coach-marks on first use, never repeated.
-
-## Data sources (all free, no keys)
-
-| Source | Use |
-| --- | --- |
-| [mp3quran.net](https://mp3quran.net/ar/api) v3 API | Reciters + full-surah audio (primary) |
-| [everyayah.com](https://everyayah.com) | Verse-by-verse audio |
-| [AlQuran.cloud](https://alquran.cloud) | Quran text + translation (primary) |
-| [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) (jsDelivr) | Text fallback |
-| [aladhan.com](https://aladhan.com) | Prayer times |
-| [bigdatacloud.net](https://www.bigdatacloud.com/) | Reverse geocoding (city label for GPS-based prayer times) |
-
-Reciter list is cached 24h; surah text and prayer times are cached
-appropriately. If a primary source fails, Tilawah falls back automatically and
-shows graceful error states, never a blank screen.
-
-## Tech stack
-
-React 18 · TypeScript · Vite · Tailwind CSS v3 (custom CSS-variable token
-theme) · Zustand · React Router v6 · Framer Motion · Lucide ·
-`@tanstack/react-virtual` · vite-plugin-pwa.
-
-## Develop
+## Run it
 
 ```bash
 npm install
-npm run dev      # start the dev server
-npm run build    # typecheck + production build to dist/
-npm run preview  # serve the production build locally
+npm run dev        # development
+npm run build      # checks the Quran text and types, then builds dist/
+npm run preview    # serves dist/ the way Cloudflare Pages does
+npm test           # browser tests (after a build)
+LIVE=1 npm test    # follows real recordings from the audio host
 ```
 
-No `.env` is required, clone and run.
+Any static host works. On Cloudflare Pages the build command is `npm run build` and the output directory is `dist`. There are no keys or environment variables. If you publish your own copy, change the address in `src/lib/head.ts` and `scripts/prerender.mjs`.
 
-## Deploy your own
+## How it is put together
 
-This is a static site: any static host works.
+| | |
+| --- | --- |
+| `src/player/engine.ts` | The player: one audio element, five states, one retry before asking the listener |
+| `src/player/timings.ts` | Verse timings, and when they may be trusted |
+| `src/lib/reciters.ts` | Reciter list: bundled copy first, refreshed once a day |
+| `src/state/` | What is saved on the listener's device |
+| `scripts/prerender.mjs` | Writes one HTML page per address and language, the sitemap, redirects and service worker |
+| `public/data/` | Quran text, translation and reciter list |
 
-**Cloudflare Pages** (what this project uses):
-- Build command: `npm run build`
-- Output directory: `dist`
-- `public/_redirects` provides the SPA fallback (`/* /index.html 200`).
+### Changing the Quran text
 
-**Netlify / Vercel / GitHub Pages**: same build command and output directory;
-just add the equivalent SPA-fallback rewrite (`/* -> /index.html`) for your
-host, since all routes are client-side.
+Don't edit `public/data/surah/` by hand. `npm run data:text` downloads it again from the Tanzil Project. Every build compares all 6,236 verses with a second published source and **stops if a single mark differs**.
 
-Want to make it your own? Everything visual is CSS-variable tokens (see
-`src/styles/globals.css` and `src/lib/theme.ts`). Swap the palettes, add a
-fourth identity, or point `SITE_URL` in `src/lib/seo.ts` at your own domain.
-No API keys or backend to provision.
+`npm run data:reciters` refreshes the bundled reciter list, and `npm run data:images` redraws the icons and share images.
+
+## Sources
+
+- Quran text: [Tanzil Project](https://tanzil.net), Uthmani, CC BY 3.0, used unchanged. Checked against [quran.com](https://quran.com).
+- Translation: Saheeh International.
+- Recordings and verse timings: [mp3quran.net](https://www.mp3quran.net).
+- Prayer times: [aladhan.com](https://aladhan.com). City names: bigdatacloud.com.
+- Portraits: Wikimedia Commons, credited on the site's About page.
 
 ## Contributing
 
-Issues and PRs are welcome: bug fixes, new reciters/narrations surfaced by
-the mp3quran API, translations, or new identities. Keep it dependency-light
-and keep the "no backend, no account, no tracking" constraint; that's the
-point of the project.
+Issues and pull requests are welcome. Please keep it free of accounts, tracking and servers, and add a test for anything a listener would notice.
 
-## License
-
-MIT. Made for the sake of Allah, may it benefit whoever listens.
+MIT licensed. May it benefit whoever listens.

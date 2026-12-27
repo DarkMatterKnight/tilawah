@@ -1,29 +1,21 @@
-/**
- * Force a real download instead of navigating. Cross-origin audio ignores the
- * <a download> attribute and opens a tab, so fetch the file as a blob first and
- * download the object URL. Falls back to opening only if fetch/CORS fails.
- */
-export async function triggerDownload(url: string, filename: string): Promise<void> {
+/** Saves a file from another site; a plain link would open it in a tab instead. */
+export async function triggerDownload(url: string, filename: string): Promise<boolean> {
   try {
     const res = await fetch(url)
-    if (!res.ok) throw new Error(`download ${res.status}`)
-    const blob = await res.blob()
-    const objUrl = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = objUrl
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(objUrl), 10_000)
+    if (!res.ok) return false
+    saveBlob(await res.blob(), filename)
+    return true
   } catch {
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    a.rel = 'noopener'
-    a.target = '_blank'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
+    return false
   }
+}
+
+export function saveBlob(blob: Blob, filename: string): void {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = filename
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
 }

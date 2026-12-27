@@ -1,96 +1,84 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Search as SearchIcon } from 'lucide-react'
-import { useReciters } from '@/hooks/useReciters'
-import { SURAHS } from '@/data/surahs'
-import { SurahCard } from '@/components/cards/SurahCard'
-import { ReciterCard } from '@/components/cards/ReciterCard'
-import { Section } from '@/components/ui/Section'
-import { useT } from '@/i18n'
+import { useEffect, useState } from 'react'
+import { listClass, ReciterRow, SurahRow, surahName } from '@/components/rows'
+import { SectionTitle } from '@/components/ui'
+import { getText, loadText } from '@/lib/quran'
+import { useReciters } from '@/lib/reciters'
+import { href, Link, navigate, useLang, useLocation } from '@/lib/router'
+import { findReciters, findSurahs, findVerse } from '@/lib/search'
 
-function useDebounced<T>(value: T, delay = 300): T {
-  const [v, setV] = useState(value)
-  useEffect(() => {
-    const id = setTimeout(() => setV(value), delay)
-    return () => clearTimeout(id)
-  }, [value, delay])
-  return v
-}
-
-export default function Search() {
-  const [params, setParams] = useSearchParams()
+export function Search() {
+  const { lang, t } = useLang()
+  const { query: params } = useLocation()
+  const list = useReciters((s) => s.list)
   const [query, setQuery] = useState(params.get('q') ?? '')
-  const debounced = useDebounced(query, 300)
-  const { reciters } = useReciters()
-  const t = useT()
 
+  // Keep the address in step so Back returns to these results.
   useEffect(() => {
-    setParams(debounced ? { q: debounced } : {}, { replace: true })
-  }, [debounced, setParams])
+    const timer = setTimeout(() => {
+      const url = href('/search', lang) + (query.trim() ? `?q=${encodeURIComponent(query.trim())}` : '')
+      if (url !== location.pathname + location.search) void navigate(url, { replace: true, keepScroll: true })
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [query, lang])
 
-  const q = debounced.trim().toLowerCase()
-
-  const surahResults = useMemo(() => {
-    if (!q) return []
-    return SURAHS.filter(
-      (s) =>
-        s.nameTransliteration.toLowerCase().includes(q) ||
-        s.nameEnglish.toLowerCase().includes(q) ||
-        s.nameArabic.includes(debounced.trim()) ||
-        String(s.number) === q,
-    )
-  }, [q, debounced])
-
-  const reciterResults = useMemo(() => {
-    if (!q) return []
-    return reciters.filter((r) => r.name.toLowerCase().includes(q))
-  }, [q, reciters])
+  const typed = query.trim()
+  const verse = findVerse(typed)
+  const surahs = typed ? findSurahs(typed) : []
+  const reciters = typed && !/^[\d٠-٩:\s]+$/.test(typed) ? findReciters(list, typed) : []
+  const [preview, setPreview] = useState('')
+  useEffect(() => {
+    if (!verse) return
+    let stale = false
+    loadText(verse.surah.number)
+      .then(() => !stale && setPreview(`${verse.surah.number}:${verse.ayah}`))
+      .catch(() => {})
+    return () => void (stale = true)
+  }, [verse?.surah.number, verse?.ayah]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="px-4 py-6 sm:px-8">
-      <h1 className="text-2xl font-bold text-text-primary">{t('search.title')}</h1>
-
-      <div className="mt-4 flex items-center gap-3 rounded-pill border border-border-default bg-bg-surface px-4">
-        <SearchIcon size={18} className="text-text-muted" />
-        <input
-          autoFocus
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('search.placeholder')}
-          className="h-12 flex-1 bg-transparent text-base text-text-primary placeholder:text-text-muted focus:outline-none"
-          aria-label={t('search.title')}
-        />
-      </div>
-
-      {!q && (
-        <p className="mt-12 text-center text-sm text-text-muted">
-          {t('search.hint', { n: reciters.length || '150+' })}
-        </p>
+    <>
+      <h1 className="mb-5 mt-6 text-[1.75rem] font-semibold sm:mt-10 sm:text-4xl">{t('search')}</h1>
+      <input
+        className="field mb-7 h-14 text-lg"
+        type="search"
+        enterKeyHint="search"
+        autoFocus
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        aria-label={t('search')}
+      />
+      {!typed && <p className="text-soft">{t('searchHint')}</p>}
+      {verse && (
+        <Link to={`/surah/${verse.surah.number}?v=${verse.ayah}`} className="mb-8 block rounded-md bg-raised p-5 hover:bg-pressed">
+          <span className="font-medium">{t('goToVerse', { name: surahName(verse.surah, lang), n: verse.ayah })}</span>
+          {preview === `${verse.surah.number}:${verse.ayah}` && (
+            <span lang="ar" dir="rtl" className="mt-2 line-clamp-2 font-quran text-2xl leading-[2.1]">
+              {getText(verse.surah.number)!.ar[verse.ayah - 1]}
+            </span>
+          )}
+        </Link>
       )}
-
-      {q && surahResults.length === 0 && reciterResults.length === 0 && (
-        <p className="mt-12 text-center text-sm text-text-muted">{t('search.noResults', { q: debounced.trim() })}</p>
-      )}
-
-      {reciterResults.length > 0 && (
-        <Section title={`${t('search.reciters')} · ${reciterResults.length}`}>
-          <div className="grid grid-cols-2 justify-items-center gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {reciterResults.slice(0, 18).map((r) => (
-              <ReciterCard key={r.id} name={r.name} reciter={r} />
+      {surahs.length > 0 && !verse && (
+        <section className="mb-10">
+          <SectionTitle>{t('surahs')}</SectionTitle>
+          <ul className={listClass}>
+            {surahs.slice(0, 20).map((s) => (
+              <SurahRow key={s.number} surah={s} />
             ))}
-          </div>
-        </Section>
+          </ul>
+        </section>
       )}
-
-      {surahResults.length > 0 && (
-        <Section title={`${t('search.surahs')} · ${surahResults.length}`}>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {surahResults.map((s) => (
-              <SurahCard key={s.number} surah={s} />
+      {reciters.length > 0 && (
+        <section>
+          <SectionTitle>{t('reciters')}</SectionTitle>
+          <ul className={listClass}>
+            {reciters.slice(0, 40).map((r) => (
+              <ReciterRow key={r.id} reciter={r} />
             ))}
-          </div>
-        </Section>
+          </ul>
+        </section>
       )}
-    </div>
+      {typed && !verse && !surahs.length && !reciters.length && <p className="text-soft">{t('noResults', { q: typed })}</p>}
+    </>
   )
 }

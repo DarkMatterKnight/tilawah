@@ -2,115 +2,46 @@
 <html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0A0A0B" />
-    <meta
-      name="description"
-      content="Tilawah (تلاوة): listen to the Holy Quran from 150+ reciters, all 114 surahs, with synchronized Arabic text and translation. Free and open source."
-    />
-    <meta
-      name="keywords"
-      content="Quran, Holy Quran, Quran audio, Quran recitation, listen Quran, Quran online, مصحف, القرآن الكريم, تلاوات, قرآن, surah, reciters, Quran mp3, Quran with translation"
-    />
-    <meta name="robots" content="index, follow" />
-    <meta name="author" content="Tilawah" />
-    <link rel="canonical" href="https://quran.4ys.org/" />
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Tilawah · تلاوة" />
-    <meta property="og:title" content="Tilawah · تلاوة: Listen to the Holy Quran" />
-    <meta
-      property="og:description"
-      content="Listen to the Holy Quran from 150+ reciters, all 114 surahs, with synchronized Arabic text and translation. Free, no account."
-    />
-    <meta property="og:url" content="https://quran.4ys.org/" />
-    <meta property="og:image" content="https://quran.4ys.org/og.png" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="ar_AR" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Tilawah · تلاوة: Listen to the Holy Quran" />
-    <meta
-      name="twitter:description"
-      content="150+ reciters · all 114 surahs · synchronized Arabic text + translation. Free and open source."
-    />
-    <meta name="twitter:image" content="https://quran.4ys.org/og.png" />
-
-    <!-- Structured data -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Tilawah",
-        "alternateName": "تلاوة",
-        "url": "https://quran.4ys.org/",
-        "description": "Listen to the Holy Quran from 150+ reciters, all 114 surahs, with synchronized Arabic text and translation.",
-        "inLanguage": ["en", "ar"],
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": "https://quran.4ys.org/search?q={search_term_string}",
-          "query-input": "required name=search_term_string"
-        }
-      }
-    </script>
-
-    <!-- iOS / installable PWA -->
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Tilawah" />
-    <link rel="apple-touch-icon" href="/icon-192.svg" />
-    <link rel="mask-icon" href="/favicon.svg" color="#1DB88A" />
-
-    <!-- Apply persisted theme/identity/lang before paint to avoid a flash -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script>
-      (function () {
+      ;(function () {
+        var root = document.documentElement
+        root.classList.add('js')
+        var theme = 'system'
+        var chosen = null
         try {
-          var raw = localStorage.getItem('sama:settings')
-          var s = raw ? JSON.parse(raw).state || {} : {}
-          var mode = s.themeMode || 'system'
-          var dark = s.darkTheme || 'midnight'
-          var accent = s.accent || 'emerald'
-          var lang = s.language || 'en'
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-          var theme = mode === 'light' ? 'light' : mode === 'dark' ? dark : prefersDark ? dark : 'light'
-
-          // Mirrors resolveIdentity()/timeOfDayIdentity() in src/lib/theme.ts.
-          // Keep both in sync if the time buckets ever change.
-          var identity = s.identity || 'auto'
-          if (identity === 'auto') {
-            var h = new Date().getHours()
-            identity = h >= 5 && h < 12 ? 'manuscript' : h >= 12 && h < 18 ? 'muqarnas' : 'nightVigil'
-          }
-
-          var r = document.documentElement
-          r.dataset.theme = theme
-          r.dataset.accent = accent
-          r.dataset.identity = identity
-          r.lang = lang
-          r.dir = lang === 'ar' ? 'rtl' : 'ltr'
-
-          var themeColor = { manuscript: '#f3ecdd', muqarnas: '#123a3e', nightVigil: '#0a0d14' }[identity]
-          var metaEl = document.querySelector('meta[name="theme-color"]')
-          if (metaEl && themeColor) metaEl.setAttribute('content', themeColor)
+          var saved = JSON.parse(localStorage.getItem('sama:settings')) || {}
+          theme = (saved.state && saved.state.themeMode) || theme
+          chosen = saved.state && saved.state.language
+          // The earlier version always stored "en", so only "ar" was a choice.
+          if (!saved.version && chosen === 'en') chosen = null
         } catch (e) {}
+
+        // Honour the listener's language on any link they open.
+        var path = location.pathname
+        var arabic = /^\/ar(\/|$)/.test(path)
+        if (!chosen && path === '/' && /^ar\b/i.test(navigator.language || '')) chosen = 'ar'
+        if (chosen && (chosen === 'ar') !== arabic) {
+          var other = arabic ? path.slice(3) || '/' : path === '/' ? '/ar' : '/ar' + path
+          return location.replace(other + location.search + location.hash)
+        }
+
+        if (theme === 'system') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        root.dataset.theme = theme
+        var bar = document.createElement('meta')
+        bar.name = 'theme-color'
+        bar.content = theme === 'dark' ? '#0e1233' : '#ffffff'
+        document.head.appendChild(bar)
       })()
     </script>
-
-    <title>Tilawah · تلاوة: Listen to the Holy Quran</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!--head-->
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Tilawah" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

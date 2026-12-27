@@ -1,4 +1,14 @@
-import type { Surah } from '@/types'
+import juz from './juz.json'
+
+export interface Surah {
+  number: number
+  nameArabic: string
+  nameEnglish: string
+  nameTransliteration: string
+  ayahCount: number
+  revelationType: 'Meccan' | 'Medinan'
+  juzStart: number
+}
 
 /**
  * The 114 surahs of the Quran. Static, immutable reference data
@@ -121,41 +131,9 @@ export const SURAHS: Surah[] = [
   { number: 114, nameArabic: 'الناس', nameEnglish: 'Mankind', nameTransliteration: 'An-Nas', ayahCount: 6, revelationType: 'Meccan', juzStart: 30 },
 ]
 
-/** Fast lookup by surah number. */
-export const SURAH_BY_NUMBER: Record<number, Surah> = Object.fromEntries(
-  SURAHS.map((s) => [s.number, s]),
-)
+export const getSurah = (n: number): Surah | undefined => SURAHS[n - 1]
 
-export function getSurah(number: number): Surah | undefined {
-  return SURAH_BY_NUMBER[number]
-}
+/** Where each of the 30 juz begins, as [surah, verse]. */
+export const JUZ_STARTS = juz as [number, number][]
 
-/** Surahs that *begin* in a given juz (may be empty, e.g. juz 2). */
-export function surahsByJuz(juz: number): Surah[] {
-  return SURAHS.filter((s) => s.juzStart === juz)
-}
-
-/**
- * The surah being recited at the very start of a juz — the last surah whose
- * recitation has begun by then. Always defined (handles juz like 2 that sit
- * entirely inside a long surah).
- */
-export function surahStartingJuz(juz: number): Surah {
-  const candidates = SURAHS.filter((s) => s.juzStart <= juz)
-  return candidates[candidates.length - 1] ?? SURAHS[0]
-}
-
-/**
- * Surahs whose recitation overlaps a juz (begins before/at it and continues
- * into it). A surah spans from its own juzStart to the next surah's juzStart.
- */
-export function surahsInJuz(juz: number): Surah[] {
-  return SURAHS.filter((s, i) => {
-    const startJuz = s.juzStart
-    const endJuz = i + 1 < SURAHS.length ? SURAHS[i + 1].juzStart : 30
-    return startJuz <= juz && juz <= endJuz
-  })
-}
-
-/** A curated set of widely-loved surahs for the Home "Popular" grid. */
-export const POPULAR_SURAH_NUMBERS = [1, 2, 18, 36, 55, 56, 67, 78, 112, 113, 114, 97]
+export const POPULAR_SURAHS = [1, 18, 36, 55, 56, 67, 78, 112]
