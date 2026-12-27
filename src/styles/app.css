@@ -283,6 +283,7 @@
   }
 
   .verse {
+    position: relative;
     scroll-margin-block: 8rem 14rem;
     transition: background-color 200ms;
   }
@@ -311,6 +312,14 @@
 }
 
 @layer components {
+  /* Hidden text while memorising: its shape stays, the words don't. */
+  .veiled {
+    @apply select-none opacity-60;
+    filter: blur(0.55rem);
+  }
+  .veil {
+    @apply absolute inset-0 z-[1] rounded-md;
+  }
   .verse-in {
     animation: verse-in 360ms cubic-bezier(0.16, 1, 0.3, 1);
   }

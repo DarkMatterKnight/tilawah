@@ -8,6 +8,7 @@ Listen to the Quran and follow every verse as it is recited, in Arabic or Englis
 - **Exact verse following.** The highlighted verse comes from published timings for that recording, never from a guess. Where a recording has no timings, or a narration numbers its verses differently, the app says so and doesn't mark any.
 - **The text ships with the app**, so the whole Quran can be read offline.
 - **English and Arabic**, each with its own addresses: `/surah/18` and `/ar/surah/18`. Link to a verse with `?v=10`.
+- **Memorisation.** Repeat a verse or a range, leave yourself a turn after each verse, and hide the text until you tap it.
 - **A cover for every surah.** 16 palettes, each with a light and a dark version. The build stops if any text would be hard to read.
 - Prayer times, khatam progress, sleep timer, playback speed, downloads, and verse images to share.
 

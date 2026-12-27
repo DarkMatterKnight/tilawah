@@ -10,6 +10,7 @@ import { usePlayer } from '@/player/engine'
 import { closeNowPlaying } from '@/state/view'
 import { Cover } from './Cover'
 import { CurrentVerse } from './CurrentVerse'
+import { MemoriseStatus } from './Memorise'
 import { NarrationPicker } from './NarrationPicker'
 import { PlayerOptions } from './PlayerOptions'
 import ChapterRail from './reactbits/ChapterRail'
@@ -83,7 +84,7 @@ export default function NowPlaying() {
 
             <div className="flex min-h-0 flex-1 overflow-y-auto py-4">
               <div className="m-auto w-full" aria-live="off">
-                <CurrentVerse base={2.6} />
+                <CurrentVerse base={2.6} canPeek />
               </div>
             </div>
 
@@ -110,6 +111,7 @@ export default function NowPlaying() {
                 </div>
               ) : (
                 <>
+                  <MemoriseStatus onCover />
                   <Progress />
                   <div className="mt-4">
                     <Transport large />

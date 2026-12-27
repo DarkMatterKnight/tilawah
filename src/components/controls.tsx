@@ -1,19 +1,24 @@
+import type { ComponentType } from 'react'
 import { create } from 'zustand'
 import type { RubberSegmentProps } from './reactbits/RubberSegment'
+import type { ScrubFieldProps } from './reactbits/ScrubField'
 import type { SquishSwitchProps } from './reactbits/SquishSwitch'
 
 /**
  * The animated controls arrive after the page itself. Until then, and if they
  * never arrive, plain ones of the same size do the same job.
  */
-const useAnimated = create<{ Segment: React.ComponentType<RubberSegmentProps> | null; Switch: React.ComponentType<SquishSwitchProps> | null }>(
-  () => ({ Segment: null, Switch: null }),
-)
+interface Animated {
+  Segment: ComponentType<RubberSegmentProps> | null
+  Switch: ComponentType<SquishSwitchProps> | null
+  Number: ComponentType<ScrubFieldProps> | null
+}
+const useAnimated = create<Animated>(() => ({ Segment: null, Switch: null, Number: null }))
 
 let loading: Promise<void> | undefined
 export const loadControls = () =>
-  (loading ??= Promise.all([import('./reactbits/RubberSegment'), import('./reactbits/SquishSwitch')]).then(
-    ([segment, toggle]) => useAnimated.setState({ Segment: segment.default, Switch: toggle.default }),
+  (loading ??= Promise.all([import('./reactbits/RubberSegment'), import('./reactbits/SquishSwitch'), import('./reactbits/ScrubField')]).then(
+    ([segment, toggle, number]) => useAnimated.setState({ Segment: segment.default, Switch: toggle.default, Number: number.default }),
     () => {},
   ))
 
@@ -95,5 +100,51 @@ export function SwitchControl({ label, on, onChange }: { label: string; on: bool
     >
       <span className="h-6 w-6 rounded-full bg-page" />
     </button>
+  )
+}
+
+interface NumberProps {
+  label: string
+  value: number
+  min: number
+  max: number
+  onChange: (value: number) => void
+  digits: (text: string) => string
+}
+
+export function NumberControl({ label, value, min, max, onChange, digits }: NumberProps) {
+  const { Number: Scrub } = useAnimated()
+  if (Scrub) {
+    return (
+      <Scrub
+        label={label}
+        suffix=""
+        value={value}
+        min={min}
+        max={max}
+        onChange={(v) => onChange(Math.round(v))}
+        digits={digits}
+        fineMultiplier={1}
+        size="lg"
+        showDelta={false}
+        showFill={false}
+        accent="var(--ink)"
+        chipColor="var(--raised)"
+        className="!w-full"
+      />
+    )
+  }
+  return (
+    <label className="flex h-11 w-full items-center gap-2 rounded-md bg-raised px-3 text-[0.9375rem] font-medium">
+      <span className="text-soft">{label}</span>
+      <input
+        type="number"
+        className="w-full min-w-0 bg-transparent text-end tabular-nums"
+        value={value}
+        min={min}
+        max={max}
+        onChange={(e) => e.target.value && onChange(Math.min(max, Math.max(min, Math.round(e.target.valueAsNumber))))}
+      />
+    </label>
   )
 }

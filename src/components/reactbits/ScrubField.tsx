@@ -1,4 +1,5 @@
 'use client';
+// From React Bits. Changed for Tilawah: numbers can be shown and typed in Arabic digits.
 
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
@@ -37,6 +38,7 @@ export interface ScrubFieldProps {
   onChange?: (value: number) => void;
   onCommit?: (value: number) => void;
   className?: string;
+  digits?: (text: string) => string;
 }
 
 interface DragState {
@@ -97,7 +99,8 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   disabled = false,
   onChange,
   onCommit,
-  className = ''
+  className = '',
+  digits = text => text
 }) => {
   const id = useId();
   const reduce = useReducedMotion();
@@ -123,7 +126,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
 
   const fmt = (v: number) => {
     const scaled = v * 10 ** baseDecimals;
-    return v.toFixed(Math.abs(scaled - Math.round(scaled)) < 1e-6 ? baseDecimals : fineDecimals);
+    return digits(v.toFixed(Math.abs(scaled - Math.round(scaled)) < 1e-6 ? baseDecimals : fineDecimals));
   };
   const signed = (d: number) => (d < 0 ? '−' : '+') + fmt(Math.abs(d));
 
@@ -302,7 +305,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   };
 
   const handleBlur = () => {
-    const n = !typingRef.current || draft === null ? NaN : parseFloat(draft.replace(/[^\d.-]/g, ''));
+    const n = !typingRef.current || draft === null ? NaN : parseFloat(draft.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^\d.-]/g, ''));
     if (!Number.isNaN(n)) {
       commit(n);
       onCommit?.(valueRef.current);
@@ -324,7 +327,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   return (
     <motion.div
       ref={chipRef}
-      className={`group relative inline-flex h-[var(--sf-h)] w-[var(--sf-w)] items-center gap-1 rounded-[var(--sf-r)] box-border pl-[5px] pr-3 [color:var(--sf-accent)] leading-none select-none isolate [font-family:inherit] [font-size:var(--sf-fs)] [background:var(--sf-chip)] shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--sf-accent)_7%,transparent),transparent),0_2px_6px_rgb(0_0_0/6%)] data-[typing=true]:[outline:1px_solid_color-mix(in_srgb,var(--sf-accent)_45%,transparent)] data-[typing=true]:outline-offset-2 cursor-ew-resize touch-pan-y data-[typing=true]:cursor-text data-[disabled=true]:cursor-default [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:background-color_200ms_ease,box-shadow_200ms_ease] data-[dirty=true]:[box-shadow:0_0_0_1px_color-mix(in_srgb,var(--sf-accent)_55%,transparent)] data-[dirty=true]:[transition-duration:0ms] data-[typing=true]:[background:color-mix(in_srgb,currentColor_7%,var(--sf-chip))] data-[disabled=true]:opacity-50 ${className}`}
+      className={`group relative inline-flex h-[var(--sf-h)] w-[var(--sf-w)] items-center gap-1 rounded-[var(--sf-r)] box-border ps-[5px] pe-3 [color:var(--sf-accent)] leading-none select-none isolate [font-family:inherit] [font-size:var(--sf-fs)] [background:var(--sf-chip)] shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--sf-accent)_7%,transparent),transparent),0_2px_6px_rgb(0_0_0/6%)] data-[typing=true]:[outline:1px_solid_color-mix(in_srgb,var(--sf-accent)_45%,transparent)] data-[typing=true]:outline-offset-2 cursor-ew-resize touch-pan-y data-[typing=true]:cursor-text data-[disabled=true]:cursor-default [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:background-color_200ms_ease,box-shadow_200ms_ease] data-[dirty=true]:[box-shadow:0_0_0_1px_color-mix(in_srgb,var(--sf-accent)_55%,transparent)] data-[dirty=true]:[transition-duration:0ms] data-[typing=true]:[background:color-mix(in_srgb,currentColor_7%,var(--sf-chip))] data-[disabled=true]:opacity-50 ${className}`}
       data-dirty={dirty ? 'true' : 'false'}
       data-dragging={dragging ? 'true' : 'false'}
       data-typing={draft !== null ? 'true' : 'false'}
@@ -380,7 +383,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
       <input
         ref={inputRef}
         id={id}
-        className="m-0 w-full min-w-0 flex-1 cursor-[inherit] border-0 bg-transparent p-0 text-right font-medium tabular-nums outline-0 [color:inherit] [font-family:inherit] [font-size:inherit] [transition:color_120ms_ease] group-data-[typing=true]:cursor-text group-data-[over=true]:[color:color-mix(in_srgb,currentColor_55%,transparent)]"
+        className="m-0 w-full min-w-0 flex-1 cursor-[inherit] border-0 bg-transparent p-0 text-end font-medium tabular-nums outline-0 [color:inherit] [font-family:inherit] [font-size:inherit] [transition:color_120ms_ease] group-data-[typing=true]:cursor-text group-data-[over=true]:[color:color-mix(in_srgb,currentColor_55%,transparent)]"
         type="text"
         inputMode="decimal"
         role="spinbutton"

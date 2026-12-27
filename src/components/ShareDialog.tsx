@@ -1,4 +1,4 @@
-import { Image, Link2, Play } from 'lucide-react'
+import { Image, Link2, Play, Repeat } from 'lucide-react'
 import { useState } from 'react'
 import { getSurah } from '@/data/surahs'
 import { saveBlob } from '@/lib/download'
@@ -20,11 +20,12 @@ interface VerseProps {
   surah: number
   ayah: number
   onPlay: (ayah: number) => void
+  onMemorise: (ayah: number) => void
   onClose: () => void
 }
 
 /** What can be done with one verse. */
-export function VerseDialog({ surah, ayah, onPlay, onClose }: VerseProps) {
+export function VerseDialog({ surah, ayah, onPlay, onMemorise, onClose }: VerseProps) {
   const { lang, t } = useLang()
   const [busy, setBusy] = useState(false)
   const url = `${location.origin}${href(`/surah/${surah}`, lang)}?v=${ayah}`
@@ -63,6 +64,16 @@ export function VerseDialog({ surah, ayah, onPlay, onClose }: VerseProps) {
         >
           <Play size={18} fill="currentColor" />
           {t('playFromVerse', { n: ayah })}
+        </button>
+        <button
+          className="btn-quiet"
+          onClick={() => {
+            onClose()
+            onMemorise(ayah)
+          }}
+        >
+          <Repeat size={18} />
+          {t('memoriseFrom')}
         </button>
         <button className="btn-quiet" onClick={() => void copy()}>
           <Link2 size={18} />

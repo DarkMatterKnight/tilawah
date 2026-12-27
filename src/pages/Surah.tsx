@@ -1,6 +1,7 @@
-import { ALargeSmall, ArrowDown, ArrowUp, Bookmark, ChevronDown, LoaderCircle, Pause, Play, Share2 } from 'lucide-react'
+import { ALargeSmall, ArrowDown, ArrowUp, Bookmark, ChevronDown, LoaderCircle, Pause, Play, Repeat, Share2 } from 'lucide-react'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Cover, CoverName, Swatch } from '@/components/Cover'
+import { MemoriseDialog, MemoriseStatus } from '@/components/Memorise'
 import { NarrationPicker } from '@/components/NarrationPicker'
 import { surahName, usableNarration } from '@/components/rows'
 import { shareLink, VerseDialog } from '@/components/ShareDialog'
@@ -15,6 +16,7 @@ import { href, Link, navigate, useLang, useLocation, type Translate } from '@/li
 import * as player from '@/player/engine'
 import { usePlayer } from '@/player/engine'
 import { toggleSurah, useFavorites } from '@/state/library'
+import { useMemorise } from '@/state/memorise'
 import { setSettings, useSettings, type TextView } from '@/state/settings'
 import { useView } from '@/state/view'
 
@@ -28,6 +30,8 @@ export function SurahPage({ n }: { n: number }) {
   const [picking, setPicking] = useState(false)
   const [display, setDisplay] = useState(false)
   const [opened, setOpened] = useState(0)
+  /** Verse to begin at, 0 for the last plan, or closed. */
+  const [learning, setLearning] = useState<number | null>(null)
 
   const linked = Number(query.get('v')) || 0
   const target = linked >= 1 && linked <= surah.ayahCount ? linked : 0
@@ -43,6 +47,9 @@ export function SurahPage({ n }: { n: number }) {
   const status = usePlayer((s) => s.status)
   const active = loaded && (status === 'playing' || status === 'loading')
   const unfollowed = usePlayer((s) => s.timings === null) && loaded
+
+  const looping = usePlayer((s) => s.surah === n && s.loop !== null)
+  const hideText = useMemorise((m) => m.hideText) && looping
 
   const { text, failed, retry } = useSurahText(n)
   const { listRef, back, follow } = useFollow(n, loaded)
@@ -156,11 +163,20 @@ export function SurahPage({ n }: { n: number }) {
             <span className="truncate font-medium">{name}</span>
           </button>
           <div className="ms-auto flex items-center" data-live>
+            <button className="btn px-3 text-ink hover:bg-raised" onClick={() => setLearning(0)} aria-haspopup="dialog">
+              <Repeat size={18} />
+              {t('memorise')}
+            </button>
             <button className="icon-btn -me-2" onClick={() => setDisplay(true)} aria-label={t('display')} aria-haspopup="dialog">
               <ALargeSmall size={24} />
             </button>
           </div>
         </div>
+        {looping && (
+          <div className="mx-auto max-w-[44rem] border-b border-line py-0.5">
+            <MemoriseStatus />
+          </div>
+        )}
       </div>
 
       <div className="mx-auto max-w-[44rem]">
@@ -178,7 +194,7 @@ export function SurahPage({ n }: { n: number }) {
 
       {text ? (
         <ol ref={listRef} aria-label={t('verseText')} className="mt-6">
-          <Verses text={text} n={n} view={view} lang={lang} t={t} target={target} onPlay={playFrom} onOpen={setOpened} />
+          <Verses text={text} n={n} view={view} lang={lang} t={t} target={target} veiled={hideText} onPlay={playFrom} onOpen={setOpened} />
         </ol>
       ) : failed ? (
         <div className="mt-8">
@@ -221,7 +237,21 @@ export function SurahPage({ n }: { n: number }) {
       )}
       {picking && <NarrationPicker surah={n} selected={narrationId} onChoose={choose} onClose={() => setPicking(false)} />}
       {display && <TextOptions onClose={() => setDisplay(false)} />}
-      {opened > 0 && <VerseDialog surah={n} ayah={opened} onPlay={playFrom} onClose={() => setOpened(0)} />}
+      {opened > 0 && (
+        <VerseDialog surah={n} ayah={opened} onPlay={playFrom} onMemorise={setLearning} onClose={() => setOpened(0)} />
+      )}
+      {learning !== null && (
+        <MemoriseDialog
+          surah={n}
+          narrationId={narrationId}
+          from={learning || undefined}
+          onReciter={() => {
+            setLearning(null)
+            setPicking(true)
+          }}
+          onClose={() => setLearning(null)}
+        />
+      )}
     </article>
   )
 }
@@ -238,9 +268,10 @@ const Verses = memo(function Verses({
   lang,
   t,
   target,
+  veiled,
   onPlay,
   onOpen,
-}: VerseHandlers & { text: SurahText; n: number; view: TextView; lang: Lang; t: Translate; target: number }) {
+}: VerseHandlers & { veiled: boolean; text: SurahText; n: number; view: TextView; lang: Lang; t: Translate; target: number }) {
   const scale = useSettings((s) => s.arabicFontScale)
   return text.ar.map((ar, i) => (
     <Verse
@@ -254,6 +285,7 @@ const Verses = memo(function Verses({
       t={t}
       scale={scale}
       linked={target === i + 1}
+      veiled={veiled}
       onPlay={onPlay}
       onOpen={onOpen}
     />
@@ -261,11 +293,16 @@ const Verses = memo(function Verses({
 })
 
 const Verse = memo(function Verse(
-  p: VerseHandlers & { n: number; ayah: number; ar: string; en: string; view: TextView; lang: Lang; t: Translate; scale: number; linked: boolean },
+  p: VerseHandlers & { n: number; ayah: number; ar: string; en: string; view: TextView; lang: Lang; t: Translate; scale: number; linked: boolean; veiled: boolean },
 ) {
   const reciting = usePlayer((s) => s.surah === p.n && s.ayah === p.ayah && s.status !== 'idle')
+  const inRange = usePlayer((s) => s.loop !== null && s.loop.from <= p.ayah && p.ayah <= s.loop.to)
+  const [peeking, setPeeking] = useState(false)
+  const covered = p.veiled && inRange
+  const hidden = covered && !peeking
+  useEffect(() => setPeeking(false), [covered])
   // Tapping the text plays it; selecting some of it to copy must not.
-  const tap = () => window.getSelection()?.isCollapsed !== false && p.onPlay(p.ayah)
+  const tap = () => (covered ? setPeeking(!peeking) : window.getSelection()?.isCollapsed !== false && p.onPlay(p.ayah))
   return (
     <li
       id={`v${p.ayah}`}
@@ -287,7 +324,17 @@ const Verse = memo(function Verse(
           {num(p.ayah, p.lang)}
         </span>
       </button>
-      <div className="min-w-0 self-center">
+      {hidden && (
+        <button
+          className="veil"
+          aria-label={p.t('showVerse', { n: p.ayah })}
+          onClick={(e) => {
+            e.stopPropagation()
+            setPeeking(true)
+          }}
+        />
+      )}
+      <div className={`min-w-0 self-center ${hidden ? 'veiled' : ''}`} aria-hidden={hidden || undefined}>
         {p.view !== 'translation' && (
           <p lang="ar" dir="rtl" className="verse-ar text-start font-quran leading-[2.15]" style={{ fontSize: `${1.75 * p.scale}rem` }}>
             {p.ar}

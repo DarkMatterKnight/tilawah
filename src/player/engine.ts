@@ -15,6 +15,28 @@ import { ayahAt, getTimings, type Timings } from './timings'
  */
 export type Status = 'idle' | 'loading' | 'playing' | 'paused' | 'failed'
 
+/** What to learn, and how. `rounds` of 0 keeps going until stopped. */
+export interface Plan {
+  from: number
+  to: number
+  /** How many times each verse is recited before moving on. */
+  each: number
+  /** How many times the whole range is repeated. */
+  rounds: number
+  /** After each recitation, leave as long as the verse took to say it yourself. */
+  turn: boolean
+}
+
+export interface Loop extends Plan {
+  /** Where we are: verse, times it has been heard, and rounds completed. */
+  ayah: number
+  heard: number
+  round: number
+  /** True while the listener recites. The recording plays on without sound, so
+      the time is exactly right and it keeps working with the phone locked. */
+  yours: boolean
+}
+
 export interface PlayerState {
   status: Status
   surah: number
@@ -28,6 +50,8 @@ export interface PlayerState {
   repeat: boolean
   shuffle: boolean
   sleep: { until: number } | 'surah' | null
+  /** Set while memorising. */
+  loop: Loop | null
   failure: 'offline' | 'source' | null
   /** Set for one render when the listener completes all 114 surahs. */
   khatamFinished: boolean
@@ -44,6 +68,7 @@ export const usePlayer = create<PlayerState>(() => ({
   repeat: false,
   shuffle: false,
   sleep: null,
+  loop: null,
   failure: null,
   khatamFinished: false,
 }))
@@ -75,6 +100,13 @@ let lastSaved = 0
 
 function load(narration: Narration, surah: number, from: StartAt): void {
   const mine = ++generation
+  const { loop } = get()
+  if (loop && surah !== get().surah) set({ loop: null })
+  else if (loop) {
+    // Another recording of the same surah: carry on with the same verse.
+    from = { ayah: loop.ayah }
+    set({ loop: { ...loop, yours: false } })
+  }
   startAt = from
   timingsLate = false
   retried = false
@@ -96,6 +128,11 @@ function load(narration: Narration, surah: number, from: StartAt): void {
   getTimings(narration, surah).then((timings) => {
     if (mine !== generation) return
     set({ timings })
+    if (get().loop) {
+      if (!timings) set({ loop: null })
+      // The recording began before we knew where the verse was.
+      else if (!startAt) goToAyah(get().loop!.ayah)
+    }
     begin()
   })
   if (from && 'ayah' in from) {
@@ -112,7 +149,7 @@ function attach(src: string): void {
   wantsPlay = true
   landing = null
   // Stay silent until we have moved to the right place in the recording.
-  audio.muted = startAt !== null
+  audio.muted = startAt !== null || !!get().loop?.yours
   audio.src = src
   audio.playbackRate = useSettings.getState().rate
   watchForStall()
@@ -154,7 +191,7 @@ function land(): void {
     return
   }
   landing = null
-  audio.muted = false
+  audio.muted = !!get().loop?.yours
   set({ position: audio.currentTime })
   syncAyah()
 }
@@ -195,10 +232,64 @@ function reload(): void {
 // ── following along ────────────────────────────────────────────────────────
 
 function syncAyah(): void {
-  const { timings, ayah } = get()
+  const { timings, ayah, loop } = get()
   if (!timings || audio.seeking || startAt || landing) return
+  if (loop) return followLoop(false)
   const now = ayahAt(timings, audio.currentTime)
   if (now !== ayah) set({ ayah: now })
+}
+
+// ── memorising ─────────────────────────────────────────────────────────────
+
+/** At the end of a verse: say it again, leave the listener a turn, or move on. */
+function followLoop(ended: boolean): void {
+  const { loop, timings } = get()
+  if (!loop || !timings) return
+  if (!ended && audio.currentTime < (timings[loop.ayah] ?? Infinity)) {
+    if (get().ayah !== loop.ayah) set({ ayah: loop.ayah })
+    return
+  }
+  let { ayah, heard, round, yours } = loop
+  let again = true
+  if (loop.turn && !yours) yours = true
+  else {
+    yours = false
+    heard++
+    if (heard >= loop.each) {
+      heard = 0
+      again = ayah === loop.to
+      if (ayah < loop.to) ayah++
+      else {
+        ayah = loop.from
+        round++
+      }
+    }
+  }
+  const finished = loop.rounds > 0 && round >= loop.rounds
+  const asleep = round > loop.round && get().sleep === 'surah'
+  if (finished || asleep) {
+    // Ready to begin again from the top when the listener presses play.
+    set({ loop: { ...loop, ayah: loop.from, heard: 0, round: 0, yours: false }, sleep: asleep ? null : get().sleep })
+    jump(loop.from)
+    return pause()
+  }
+  set({ loop: { ...loop, ayah, heard, round, yours } })
+  // Going straight on to the next verse needs no jump, so there is no gap.
+  if (again || ended) jump(ayah)
+  else {
+    audio.muted = yours
+    set({ ayah })
+  }
+  if (ended) void audio.play().catch(() => settle('paused'))
+}
+
+/** Silent until it arrives, so nothing of another verse is heard. */
+function jump(ayah: number): void {
+  const time = get().timings![ayah - 1]
+  audio.muted = true
+  landing = { time, tries: 0 }
+  audio.currentTime = time
+  set({ ayah, position: time })
 }
 
 /** timeupdate fires only four times a second; this keeps the verse exact. */
@@ -308,6 +399,7 @@ function listen(): void {
 }
 
 function onEnded(): void {
+  if (get().loop && get().timings) return followLoop(true)
   const { surah, repeat, sleep } = get()
   if (markListened(surah)) set({ khatamFinished: true })
   if (sleep === 'surah') {
@@ -329,7 +421,8 @@ function onEnded(): void {
 
 /** Starts a recording, optionally at a verse. Call from a tap or key press. */
 export function play(narrationId: number, surah: number, ayah = 0): void {
-  const { status } = get()
+  const { status, loop } = get()
+  if (loop && ayah && (ayah < loop.from || ayah > loop.to)) stopMemorising()
   if (status !== 'idle' && status !== 'failed' && isLoaded(narrationId, surah)) {
     if (ayah) goToAyah(ayah)
     return resume()
@@ -343,6 +436,28 @@ export function continueFrom(e: { moshafId: number; surahNumber: number; positio
   if (narration?.surahs.includes(e.surahNumber)) {
     load(narration, e.surahNumber, e.position > 3 ? { time: e.position } : null)
   }
+}
+
+/** Repeats a range of verses the way the plan says. Call from a tap. */
+export function memorise(narrationId: number, surah: number, plan: Plan): void {
+  const loop: Loop = { ...plan, ayah: plan.from, heard: 0, round: 0, yours: false }
+  const { status, timings } = get()
+  set({ loop: null })
+  if (timings && status !== 'idle' && status !== 'failed' && isLoaded(narrationId, surah)) {
+    set({ loop })
+    goToAyah(plan.from)
+    return resume()
+  }
+  const narration = findNarration(narrationId)?.narration
+  if (!narration?.surahs.includes(surah)) return
+  load(narration, surah, { ayah: plan.from })
+  set({ loop })
+}
+
+export function stopMemorising(): void {
+  if (!get().loop) return
+  set({ loop: null })
+  if (!startAt && !landing) audio.muted = false
 }
 
 /** Swaps reciter or narration and carries on from the same verse. */
@@ -396,7 +511,15 @@ export function retry(): void {
 
 export function seek(time: number): void {
   if (get().status === 'idle') return
-  const target = Math.max(0, Math.min(time, get().duration || time))
+  let target = Math.max(0, Math.min(time, get().duration || time))
+  const { loop, timings } = get()
+  if (loop && timings) {
+    // Stay inside the verses being learned.
+    const ayah = Math.max(loop.from, Math.min(loop.to, ayahAt(timings, target)))
+    target = Math.max(timings[ayah - 1], Math.min(target, (timings[ayah] ?? get().duration) - 0.2))
+    set({ loop: { ...loop, ayah, heard: 0, yours: false }, ayah })
+    audio.muted = startAt !== null || landing !== null
+  }
   if (startAt) startAt = { time: target }
   else {
     if (landing) landing = { time: target, tries: 0 }
