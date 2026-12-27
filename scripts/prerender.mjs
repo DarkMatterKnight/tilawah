@@ -78,7 +78,15 @@ await writeFile(
     '/recent /library 301',
     '/famous /reciters 301',
     ...juz.map(([s, v], i) => `/juz/${i + 1} /surah/${s}?v=${v} 301`),
+    // The earlier site gave Mishary Alafasy an address of its own.
+    '/reciter/-1001 /reciter/123 301',
+    '/surah/:surah/-1001 /surah/:surah?r=123 301',
     '/surah/:surah/:reciter /surah/:surah?r=:reciter 301',
+    // Images that earlier links and installed copies may still ask for.
+    '/og.png /share/tilawah.jpg 301',
+    '/favicon.svg /favicon.png 301',
+    '/icon-192.svg /icon-192.png 301',
+    '/icon-512.svg /icon-512.png 301',
   ].join('\n') + '\n',
 )
 

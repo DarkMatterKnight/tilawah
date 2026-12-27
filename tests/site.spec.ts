@@ -49,6 +49,16 @@ test('unknown addresses are real 404s and old addresses still work', async ({ re
   await expect(page.getByRole('button', { name: /Change reciter/ })).toContainText('Al-Husary')
 })
 
+test('earlier links to Mishary Alafasy and old images still work', async ({ page, request }) => {
+  await page.goto('/reciter/-1001')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mishary Alafasy')
+  await page.goto('/surah/18/-1001')
+  await page.waitForSelector('html.ready')
+  await expect(page).toHaveURL(/\/surah\/18\?r=123$/)
+  await expect(page.getByRole('button', { name: /Change reciter/ })).toContainText('Mishary Alafasy')
+  for (const p of ['/og.png', '/favicon.svg', '/icon-192.svg', '/icon-512.svg']) expect((await request.get(p)).status(), p).toBe(200)
+})
+
 test('the sitemap lists every surah and reciter in both languages', async ({ request }) => {
   const xml = await (await request.get('/sitemap.xml')).text()
   const urls = [...xml.matchAll(/<loc>([^<]+)/g)].map((m) => m[1])
