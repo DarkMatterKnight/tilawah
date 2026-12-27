@@ -65,9 +65,32 @@ test('a page recovers by itself when the app file is briefly missing', async ({ 
   await playing(page)
 })
 
+test('blocked analytics never reload the page', async ({ page }) => {
+  // Cloudflare adds this script; ad blockers and Safari stop it.
+  await page.route(/localhost:4173\/surah\/18$/, async (route) => {
+    const res = await route.fetch()
+    const html = (await res.text()).replace('</body>', '<script defer src="https://static.cloudflareinsights.com/beacon.min.js"></script></body>')
+    await route.fulfill({ response: res, body: html })
+  })
+  let loads = 0
+  page.on('framenavigated', (f) => void (f === page.mainFrame() && loads++))
+  await open(page, '/surah/18')
+  await page.waitForTimeout(6000)
+  expect(loads).toBe(1)
+})
+
+test('a page never reloads more than twice, even if the file stays missing', async ({ page }) => {
+  await page.route(/assets\/index-.*\.js/, (route) => route.fulfill({ status: 404 }))
+  let loads = 0
+  page.on('framenavigated', (f) => void (f === page.mainFrame() && loads++))
+  await page.goto('/surah/18')
+  await page.waitForTimeout(12_000)
+  expect(loads).toBe(3)
+})
+
 test('the text can still be read if the app never loads', async ({ page }) => {
   await page.route(/assets\/index-.*\.js/, (route) => route.fulfill({ status: 404 }))
-  await page.addInitScript(() => sessionStorage.setItem('reloads', '4'))
+  await page.addInitScript(() => sessionStorage.setItem('reloads', JSON.stringify([Date.now(), Date.now()])))
   await page.goto('/')
   await expect(page.locator('main h2').first()).toBeVisible()
 })

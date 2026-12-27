@@ -9,22 +9,25 @@
         root.classList.add('js')
 
         // For a few seconds after an update goes out, a page can ask for a file
-        // that isn't there yet. Try again by itself, a little later each time.
+        // that isn't there yet. Reload for that file only: ad blockers stop other
+        // sites' scripts all the time, and that must never reload the page.
         addEventListener(
           'error',
           function (e) {
-            if (!e.target || e.target.tagName !== 'SCRIPT' || !e.target.src) return
-            var tries = 0
+            var src = e.target && e.target.tagName === 'SCRIPT' && e.target.src
+            if (!src || src.indexOf(location.origin + '/assets/') !== 0) return
+            var now = Date.now()
+            var recent = [now, now]
             try {
-              tries = Number(sessionStorage.getItem('reloads')) || 0
-              sessionStorage.setItem('reloads', tries + 1)
-            } catch (x) {
-              tries = 9
-            }
-            if (tries < 4)
+              recent = JSON.parse(sessionStorage.getItem('reloads') || '[]').filter(function (t) {
+                return now - t < 60000
+              })
+              sessionStorage.setItem('reloads', JSON.stringify(recent.concat(now)))
+            } catch (x) {}
+            if (recent.length < 2)
               setTimeout(function () {
                 location.reload()
-              }, 1500 * (tries + 1))
+              }, 2000 * (recent.length + 1))
             // The text can still be read without the app.
             else root.classList.remove('js')
           },
