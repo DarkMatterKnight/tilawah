@@ -72,7 +72,7 @@ function Shell() {
               <Link
                 key={to}
                 to={to}
-                className="flex min-h-11 items-center rounded-full px-4 text-[0.9375rem] text-soft hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
+                className="flex h-14 items-center border-b-2 border-transparent px-4 text-[0.9375rem] text-soft hover:text-ink aria-[current=page]:border-action aria-[current=page]:font-medium aria-[current=page]:text-ink"
               >
                 {t(label)}
               </Link>
@@ -102,7 +102,7 @@ function Shell() {
               <li key={to}>
                 <Link
                   to={to}
-                  className="group flex h-14 flex-col items-center justify-center gap-1 text-xs text-soft aria-[current=page]:font-medium aria-[current=page]:text-ink"
+                  className="group flex h-14 flex-col items-center justify-center gap-1 text-xs text-soft aria-[current=page]:font-medium aria-[current=page]:text-action"
                 >
                   <Icon size={22} strokeWidth={1.9} className="group-aria-[current=page]:stroke-[2.4]" />
                   {t(label)}

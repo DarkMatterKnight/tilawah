@@ -172,7 +172,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await open(page, '/surah/18')
     await page.locator('#v1 .verse-ar').click()
     await playing(page)
-    for (const name of [/Change reciter/, 'Text display', 'Player options', 'Share verse 1']) {
+    for (const name of [/Change reciter/, 'Text display', 'Player options', 'Verse 1']) {
       await page.getByRole('button', { name, exact: typeof name === 'string' }).first().click()
       await page.waitForTimeout(300)
       expect(await problems(page), String(name)).toEqual([])

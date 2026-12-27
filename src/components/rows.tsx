@@ -43,12 +43,12 @@ export function SurahRow({ surah, narrationId, note }: { surah: Surah; narration
   const { lang } = useLang()
   const facts = count(surah.ayahCount, 'verse', lang)
   return (
-    <li className="flex items-center gap-1 rounded-md pe-1 hover:bg-raised">
+    <li className="row flex items-center gap-1">
       <Link
         to={`/surah/${surah.number}${narrationId ? `?n=${narrationId}` : ''}`}
-        className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-md py-2 ps-2"
+        className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2"
       >
-        <span className="w-9 shrink-0 text-center text-sm tabular-nums text-soft">
+        <span className="w-8 shrink-0 text-sm tabular-nums text-soft">
           {lang === 'ar' ? arabicDigits(surah.number) : surah.number}
         </span>
         {lang === 'en' ? (
@@ -84,14 +84,17 @@ export function ReciterRow({ reciter }: { reciter: Reciter }) {
   const { lang } = useLang()
   const [first, ...more] = reciter.narrations
   return (
-    <li>
-      <Link to={`/reciter/${reciter.id}`} className="flex min-h-16 items-center gap-3 rounded-md px-2 py-2 hover:bg-raised">
+    <li className="row">
+      <Link to={`/reciter/${reciter.id}`} className="flex min-h-16 items-center gap-3 py-2">
         <Portrait reciter={reciter} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{reciter.name[lang]}</span>
-          <span className="block truncate text-sm text-soft">
-            {more.length ? count(more.length + 1, 'narration', lang) : first.name[lang]}
-          </span>
+          {/* Hafs is what listeners expect, so only other cases are worth a line. */}
+          {(more.length > 0 || !first.name.en.startsWith('Hafs')) && (
+            <span className="block truncate text-sm text-soft">
+              {more.length ? count(more.length + 1, 'narration', lang) : first.name[lang]}
+            </span>
+          )}
         </span>
         <ChevronRight size={18} className="shrink-0 text-soft rtl:rotate-180" />
       </Link>
@@ -99,4 +102,4 @@ export function ReciterRow({ reciter }: { reciter: Reciter }) {
   )
 }
 
-export const listClass = '-mx-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2'
+export const listClass = 'grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-10'

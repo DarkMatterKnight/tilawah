@@ -2,12 +2,12 @@ import { Pause, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { PrayerDialog } from '@/components/PrayerDialog'
 import { listClass, SurahRow, surahName, usableNarration } from '@/components/rows'
-import { Portrait, SectionTitle } from '@/components/ui'
+import { Name, Portrait, SectionTitle } from '@/components/ui'
 import { AL_KAHF, DAILY, dailyFor, FRIDAY } from '@/data/daily'
 import { getSurah, POPULAR_SURAHS } from '@/data/surahs'
 import { num } from '@/lib/i18n'
 import { usePrayers } from '@/lib/prayer'
-import { findNarration, narrationLabel, useReciters, WELL_KNOWN } from '@/lib/reciters'
+import { findNarration, useReciters, WELL_KNOWN } from '@/lib/reciters'
 import { Link, useLang } from '@/lib/router'
 import * as player from '@/player/engine'
 import { usePlayer } from '@/player/engine'
@@ -39,7 +39,7 @@ export function Home() {
 function SeeAll({ to }: { to: string }) {
   const { t } = useLang()
   return (
-    <Link to={to} className="-me-3 inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-action hover:bg-raised">
+    <Link to={to} className="-me-3 inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-action hover:bg-raised">
       {t('seeAll')}
     </Link>
   )
@@ -103,7 +103,9 @@ function PlayPanel() {
   if (!found) return null
   const active = status === 'playing' || status === 'loading'
   const ayah = started ? liveAyah : offer.kind === 'continue' ? (saved?.ayah ?? 0) : 0
-  const title = started || offer.kind === 'continue' ? t('continueTitle') : offer.kind === 'friday' ? t('fridayTitle') : t('todayTitle')
+  const style = found.narration.style?.en === 'Murattal' ? '' : found.narration.style?.[lang]
+  const by = [found.reciter.name[lang], style].filter(Boolean).join(lang === 'ar' ? '، ' : ', ')
+  const line = started || offer.kind === 'continue' ? 'recitedBy' : offer.kind === 'friday' ? 'fridayBy' : 'todayBy'
 
   const press = () => {
     if (started) player.toggle()
@@ -112,47 +114,37 @@ function PlayPanel() {
   }
 
   return (
-    <section className="overflow-hidden rounded-lg bg-panel text-on-panel">
-      <div
-        data-live
-        className="grid min-h-[20rem] grid-rows-[1fr_auto] gap-6 p-6 sm:min-h-[20rem] sm:grid-cols-[1fr_auto] sm:grid-rows-1 sm:items-end sm:p-10"
+    <section
+      data-live
+      aria-labelledby="offer"
+      className="grid min-h-[19rem] grid-rows-[1fr_auto] gap-4 rounded-lg bg-panel p-6 text-on-panel sm:min-h-[17rem] sm:grid-cols-[minmax(0,1fr)_auto] sm:grid-rows-1 sm:items-center sm:gap-10 sm:px-12 sm:py-10"
+    >
+      <p
+        lang="ar"
+        dir="rtl"
+        aria-hidden
+        className="-mt-3 self-center justify-self-center whitespace-nowrap font-quran text-[clamp(4.25rem,22vw,6.5rem)] leading-[1.7] sm:order-2 sm:mt-0 sm:-translate-y-4 sm:text-[9rem] sm:leading-[1.3]"
       >
-        <p
-          lang="ar"
-          dir="rtl"
-          aria-hidden={lang === 'en'}
-          className="self-center justify-self-center whitespace-nowrap font-quran text-[clamp(4.25rem,22vw,6.5rem)] leading-[1.7] sm:order-2 sm:text-[8.5rem] sm:leading-[1.5]"
-        >
-          {surah.nameArabic}
+        {surah.nameArabic}
+      </p>
+      <div className="min-w-0">
+        <h2 id="offer" className="text-2xl font-semibold leading-tight sm:text-4xl">
+          {t('surahN', { name: surahName(surah, lang) })}
+        </h2>
+        <p className="mt-2 leading-relaxed text-on-panel-soft">
+          <Name>{t(line, { name: by })}</Name>
         </p>
-        <div className="min-w-0">
-          <h2 className="text-[0.9375rem] text-on-panel-soft">{title}</h2>
-          <p className="mt-1 text-2xl font-semibold sm:text-3xl">{t('surahN', { name: surahName(surah, lang) })}</p>
-          <p className="mt-1 text-[0.9375rem] leading-relaxed text-on-panel-soft">
-            {found.reciter.name[lang]}
-            {found.narration.style?.en !== 'Murattal' && <>{lang === 'ar' ? '، ' : ', '}{narrationLabel(found.narration, lang)}</>}
-            {ayah > 0 && (
-              <>
-                <br />
-                {t('fromVerse', { n: ayah })}
-              </>
-            )}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button
-              className="btn bg-on-panel px-7 text-panel hover:bg-on-panel-soft"
-              onClick={press}
-            >
-              {active ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-              {t(active ? 'pause' : started || offer.kind === 'continue' ? 'continue' : 'play')}
-            </button>
-            <Link
-              to={`/surah/${surah.number}${started ? '' : `?n=${offer.narrationId}`}`}
-              className="btn text-on-panel ring-1 ring-inset ring-on-panel-soft hover:bg-on-panel hover:text-panel"
-            >
-              {t('readAlong')}
-            </Link>
-          </div>
+        <div className="mt-5 flex flex-wrap gap-3 sm:mt-7">
+          <button className="btn min-h-12 bg-on-panel px-6 text-panel hover:bg-on-panel-soft" onClick={press}>
+            {active ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+            {active ? t('pause') : ayah > 0 ? t('fromVerse', { n: ayah }) : t(started || offer.kind === 'continue' ? 'continue' : 'play')}
+          </button>
+          <Link
+            to={`/surah/${surah.number}${started ? '' : `?n=${offer.narrationId}`}`}
+            className="btn min-h-12 px-4 text-on-panel underline decoration-on-panel-soft underline-offset-4 hover:decoration-current"
+          >
+            {t('readAlong')}
+          </Link>
         </div>
       </div>
     </section>
@@ -171,7 +163,9 @@ function WellKnown() {
           <li key={r.id} className={i >= 6 ? 'hidden sm:block' : ''}>
             <Link to={`/reciter/${r.id}`} className="flex h-full flex-col items-center gap-2 rounded-md px-1 py-3 text-center hover:bg-raised">
               <Portrait reciter={r} size="md" />
-              <span className="text-sm leading-snug">{r.name[lang]}</span>
+              <span className="text-sm leading-snug [text-wrap:balance]">
+                <Name>{r.name[lang]}</Name>
+              </span>
             </Link>
           </li>
         ))}

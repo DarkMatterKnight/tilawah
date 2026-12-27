@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { PrayerDialog } from '@/components/PrayerDialog'
 import { TextControls } from '@/components/TextOptions'
-import { Choices } from '@/components/ui'
+import { Choices, Field } from '@/components/ui'
 import type { Lang } from '@/lib/reciters'
 import { href, navigate, useLang, useLocation } from '@/lib/router'
 import { setSettings, useSettings, type ThemeMode } from '@/state/settings'
@@ -19,9 +19,9 @@ export function Settings() {
   }
 
   return (
-    <div className="max-w-xl" data-live>
-      <h1 className="mb-7 mt-6 text-[1.75rem] font-semibold sm:mt-10 sm:text-4xl">{t('settings')}</h1>
-      <div className="grid gap-9">
+    <div className="max-w-3xl" data-live>
+      <h1 className="mb-3 mt-6 text-[1.75rem] font-semibold sm:mt-10 sm:text-4xl">{t('settings')}</h1>
+      <div className="settings">
         <Choices<Lang>
           name="language"
           label={t('language')}
@@ -44,15 +44,14 @@ export function Settings() {
           onChange={(themeMode) => setSettings({ themeMode })}
         />
         <TextControls />
-        <div>
-          <p className="mb-2.5 text-[0.9375rem] font-medium">{t('prayerLocation')}</p>
-          <div className="flex items-center gap-4">
+        <Field label={t('prayerLocation')}>
+          <div className="flex items-center justify-between gap-4 sm:justify-start">
             <span className="text-soft">{place ? (place.label ?? t('yourLocation')) : t('notSet')}</span>
             <button className="btn-quiet" onClick={() => setEditing(true)}>
               {t('change')}
             </button>
           </div>
-        </div>
+        </Field>
       </div>
       {editing && <PrayerDialog onClose={() => setEditing(false)} />}
     </div>

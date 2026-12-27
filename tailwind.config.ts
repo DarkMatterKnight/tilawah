@@ -29,7 +29,7 @@ export default {
       sans: ['"Readex Pro Variable"', 'system-ui', 'sans-serif'],
       quran: ['"Amiri Quran"', '"Traditional Arabic"', 'serif'],
     },
-    borderRadius: { none: '0', sm: '8px', md: '12px', lg: '20px', full: '999px' },
+    borderRadius: { none: '0', sm: '6px', md: '10px', lg: '16px', full: '999px' },
     extend: {},
   },
 } satisfies Config

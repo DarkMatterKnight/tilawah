@@ -2,7 +2,7 @@ import { Bookmark, Play, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { listClass, ReciterRow, SurahRow, surahName } from '@/components/rows'
 import { shareLink } from '@/components/ShareDialog'
-import { Choices, Portrait, say, SectionTitle } from '@/components/ui'
+import { Name, Portrait, say, SectionTitle } from '@/components/ui'
 import { getSurah } from '@/data/surahs'
 import { count } from '@/lib/i18n'
 import { narrationLabel, useReciters, type Reciter } from '@/lib/reciters'
@@ -78,9 +78,12 @@ export function ReciterPage({ reciter }: { reciter: Reciter }) {
       <header className="mb-8 mt-6 flex flex-col items-center gap-5 text-center sm:mt-10 sm:flex-row sm:text-start">
         <Portrait reciter={reciter} size="lg" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">{reciter.name[lang]}</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">
+            <Name>{reciter.name[lang]}</Name>
+          </h1>
           <p className="mt-1.5 text-[0.9375rem] text-soft">
-            {narrationLabel(narration, lang)} · {count(narration.surahs.length, 'surah', lang)}
+            {narrationLabel(narration, lang)}
+            {narration.surahs.length < 114 && `${lang === 'ar' ? '، ' : ', '}${count(narration.surahs.length, 'surah', lang)}`}
           </p>
           <div className="mt-4 flex items-center justify-center gap-2 sm:justify-start">
             <button className="btn-action" onClick={() => player.play(narration.id, narration.surahs[0])}>
@@ -106,15 +109,18 @@ export function ReciterPage({ reciter }: { reciter: Reciter }) {
         </div>
       </header>
       {reciter.narrations.length > 1 && (
-        <div className="mb-8">
-          <Choices
-            name="narration"
-            label={t('recitesIn')}
-            value={narration.id}
-            options={reciter.narrations.map((n) => ({ value: n.id, label: narrationLabel(n, lang) }))}
-            onChange={choose}
-          />
-        </div>
+        <section className="mb-10">
+          <SectionTitle>{t('recitesIn')}</SectionTitle>
+          <div role="radiogroup" aria-label={t('recitesIn')} className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            {reciter.narrations.map((n) => (
+              <label key={n.id} className="option">
+                <input type="radio" className="sr-only" name="narration" checked={n.id === narration.id} onChange={() => choose(n.id)} />
+                <span className="font-medium">{n.name[lang]}</span>
+                {n.style && <span className="text-soft">{n.style[lang]}</span>}
+              </label>
+            ))}
+          </div>
+        </section>
       )}
       <SectionTitle>{t('surahs')}</SectionTitle>
       <ul className={listClass}>

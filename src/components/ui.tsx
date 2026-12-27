@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { create } from 'zustand'
 import { PORTRAITS } from '@/data/portraits'
@@ -58,10 +58,10 @@ export function Choices<T extends string | number>(props: {
   onChange: (value: T) => void
   hideLabel?: boolean
 }) {
+  const id = `${props.name}-label`
   return (
-    <fieldset>
-      <legend className={props.hideLabel ? 'sr-only' : 'mb-2.5 text-[0.9375rem] font-medium'}>{props.label}</legend>
-      <div className="flex flex-wrap gap-2">
+    <Field id={id} label={props.label} hideLabel={props.hideLabel}>
+      <div role="radiogroup" aria-labelledby={id} className="choices">
         {props.options.map((o) => (
           <label key={o.value} className="choice">
             <input
@@ -76,9 +76,30 @@ export function Choices<T extends string | number>(props: {
           </label>
         ))}
       </div>
-    </fieldset>
+    </Field>
   )
 }
+
+/** A label and its control: stacked in dialogs, side by side in Settings. */
+export function Field({ id, label, hideLabel, children }: { id?: string; label: string; hideLabel?: boolean; children: ReactNode }) {
+  return (
+    <div className="setting">
+      <p id={id} className={hideLabel ? 'sr-only' : 'mb-2.5 text-[0.9375rem] font-medium'}>
+        {label}
+      </p>
+      <div className="min-w-0">{children}</div>
+    </div>
+  )
+}
+
+/** Keeps names like "Al-Sudais" in one piece when they wrap. */
+export const Name = ({ children }: { children: string }) =>
+  children.split(' ').map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      <span className="whitespace-nowrap">{word}</span>
+    </Fragment>
+  ))
 
 const SIZES = { sm: 'h-11 w-11 text-sm', md: 'h-16 w-16 text-lg', lg: 'h-24 w-24 text-2xl sm:h-32 sm:w-32 sm:text-3xl' }
 

@@ -1,4 +1,4 @@
-import { Image, Link2 } from 'lucide-react'
+import { Image, Link2, Play } from 'lucide-react'
 import { useState } from 'react'
 import { getSurah } from '@/data/surahs'
 import { saveBlob } from '@/lib/download'
@@ -16,7 +16,15 @@ export async function shareLink(url: string, title: string, copied: string): Pro
   say(copied)
 }
 
-export function ShareVerse({ surah, ayah, onClose }: { surah: number; ayah: number; onClose: () => void }) {
+interface VerseProps {
+  surah: number
+  ayah: number
+  onPlay: (ayah: number) => void
+  onClose: () => void
+}
+
+/** What can be done with one verse. */
+export function VerseDialog({ surah, ayah, onPlay, onClose }: VerseProps) {
   const { lang, t } = useLang()
   const [busy, setBusy] = useState(false)
   const url = `${location.origin}${href(`/surah/${surah}`, lang)}?v=${ayah}`
@@ -42,10 +50,20 @@ export function ShareVerse({ surah, ayah, onClose }: { surah: number; ayah: numb
   }
 
   const s = getSurah(surah)!
+  const name = lang === 'ar' ? s.nameArabic : s.nameTransliteration
   return (
-    <Dialog title={t('shareTitle', { n: ayah })} onClose={onClose}>
-      <p className="mb-4 text-sm text-soft">{t('surahN', { name: lang === 'ar' ? s.nameArabic : s.nameTransliteration })}</p>
-      <div className="grid gap-3">
+    <Dialog title={t('goToVerse', { name, n: ayah })} onClose={onClose}>
+      <div className="grid gap-2">
+        <button
+          className="btn-action"
+          onClick={() => {
+            onPlay(ayah)
+            onClose()
+          }}
+        >
+          <Play size={18} fill="currentColor" />
+          {t('playFromVerse', { n: ayah })}
+        </button>
         <button className="btn-quiet" onClick={() => void copy()}>
           <Link2 size={18} />
           {t('copyLink')}

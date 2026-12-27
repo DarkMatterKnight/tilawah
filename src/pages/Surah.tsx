@@ -2,7 +2,7 @@ import { ALargeSmall, ArrowDown, ArrowUp, Bookmark, ChevronDown, LoaderCircle, P
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { NarrationPicker } from '@/components/NarrationPicker'
 import { surahName, usableNarration } from '@/components/rows'
-import { shareLink, ShareVerse } from '@/components/ShareDialog'
+import { shareLink, VerseDialog } from '@/components/ShareDialog'
 import { TextOptions } from '@/components/TextOptions'
 import { Notice, Portrait } from '@/components/ui'
 import { getSurah } from '@/data/surahs'
@@ -24,7 +24,7 @@ export function SurahPage({ n }: { n: number }) {
   const view: TextView = useSettings((s) => s.textView) ?? (lang === 'ar' ? 'arabic' : 'both')
   const [picking, setPicking] = useState(false)
   const [display, setDisplay] = useState(false)
-  const [sharing, setSharing] = useState(0)
+  const [opened, setOpened] = useState(0)
 
   const linked = Number(query.get('v')) || 0
   const target = linked >= 1 && linked <= surah.ayahCount ? linked : 0
@@ -74,8 +74,7 @@ export function SurahPage({ n }: { n: number }) {
   const name = surahName(surah, lang)
   const facts = [
     lang === 'en' && surah.nameEnglish,
-    count(surah.ayahCount, 'verse', lang),
-    t(surah.revelationType === 'Meccan' ? 'meccan' : 'medinan'),
+    [count(surah.ayahCount, 'verse', lang), t(surah.revelationType === 'Meccan' ? 'meccan' : 'medinan')].join(lang === 'ar' ? '، ' : ', '),
   ].filter(Boolean)
   const narration = found?.narration
   const isHafs = narration?.name.en.startsWith('Hafs')
@@ -86,10 +85,15 @@ export function SurahPage({ n }: { n: number }) {
         {lang === 'en' ? (
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
-              <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl"><span className="sr-only">Surah </span>
+              <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">
+                <span className="sr-only">Surah </span>
                 {name}
               </h1>
-              <p className="mt-1.5 text-[0.9375rem] text-soft">{facts.join(' · ')}</p>
+              <p className="mt-1.5 flex flex-wrap gap-x-4 text-[0.9375rem] text-soft">
+                {facts.map((f) => (
+                  <span key={f as string}>{f}</span>
+                ))}
+              </p>
             </div>
             <p lang="ar" dir="rtl" aria-hidden className="shrink-0 font-quran text-[2.75rem] leading-[1.3] sm:text-6xl sm:leading-[1.3]">
               {surah.nameArabic}
@@ -101,14 +105,18 @@ export function SurahPage({ n }: { n: number }) {
               <span className="sr-only">سورة </span>
               {surah.nameArabic}
             </h1>
-            <p className="text-[0.9375rem] text-soft">{facts.join(' · ')}</p>
+            <p className="flex justify-center gap-x-4 text-[0.9375rem] text-soft">
+              {facts.map((f) => (
+                <span key={f as string}>{f}</span>
+              ))}
+            </p>
           </div>
         )}
 
         <div className="mt-6 grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center" data-live>
           {found && (
             <button
-              className="flex min-h-14 min-w-0 items-center gap-3 rounded-full bg-raised py-1.5 pe-4 ps-1.5 text-start hover:bg-pressed sm:order-2"
+              className="flex min-h-14 min-w-0 items-center gap-3 rounded-md bg-raised py-1.5 pe-4 ps-2 text-start hover:bg-pressed sm:order-2"
               onClick={() => setPicking(true)}
               aria-haspopup="dialog"
             >
@@ -136,12 +144,7 @@ export function SurahPage({ n }: { n: number }) {
               <button className="icon-btn" onClick={() => setDisplay(true)} aria-label={t('display')} aria-haspopup="dialog">
                 <ALargeSmall size={24} />
               </button>
-              <button
-                className="icon-btn"
-                onClick={() => toggleSurah(n)}
-                aria-pressed={saved}
-                aria-label={t(saved ? 'removeSurah' : 'addSurah')}
-              >
+              <button className="icon-btn" onClick={() => toggleSurah(n)} aria-pressed={saved} aria-label={t(saved ? 'removeSurah' : 'addSurah')}>
                 <Bookmark size={21} fill={saved ? 'currentColor' : 'none'} />
               </button>
               <button
@@ -169,7 +172,7 @@ export function SurahPage({ n }: { n: number }) {
 
       {text ? (
         <ol ref={listRef} aria-label={t('verseText')} className="mt-6">
-          <Verses text={text} n={n} view={view} lang={lang} t={t} target={target} onPlay={playFrom} onShare={setSharing} />
+          <Verses text={text} n={n} view={view} lang={lang} t={t} target={target} onPlay={playFrom} onOpen={setOpened} />
         </ol>
       ) : failed ? (
         <div className="mt-8">
@@ -209,14 +212,14 @@ export function SurahPage({ n }: { n: number }) {
       )}
       {picking && <NarrationPicker surah={n} selected={narrationId} onChoose={choose} onClose={() => setPicking(false)} />}
       {display && <TextOptions onClose={() => setDisplay(false)} />}
-      {sharing > 0 && <ShareVerse surah={n} ayah={sharing} onClose={() => setSharing(0)} />}
+      {opened > 0 && <VerseDialog surah={n} ayah={opened} onPlay={playFrom} onClose={() => setOpened(0)} />}
     </article>
   )
 }
 
 interface VerseHandlers {
   onPlay: (ayah: number) => void
-  onShare: (ayah: number) => void
+  onOpen: (ayah: number) => void
 }
 
 const Verses = memo(function Verses({
@@ -227,11 +230,24 @@ const Verses = memo(function Verses({
   t,
   target,
   onPlay,
-  onShare,
+  onOpen,
 }: VerseHandlers & { text: SurahText; n: number; view: TextView; lang: Lang; t: Translate; target: number }) {
   const scale = useSettings((s) => s.arabicFontScale)
   return text.ar.map((ar, i) => (
-    <Verse key={i} n={n} ayah={i + 1} ar={ar} en={text.en[i]} view={view} lang={lang} t={t} scale={scale} linked={target === i + 1} onPlay={onPlay} onShare={onShare} />
+    <Verse
+      key={i}
+      n={n}
+      ayah={i + 1}
+      ar={ar}
+      en={text.en[i]}
+      view={view}
+      lang={lang}
+      t={t}
+      scale={scale}
+      linked={target === i + 1}
+      onPlay={onPlay}
+      onOpen={onOpen}
+    />
   ))
 })
 
@@ -249,30 +265,19 @@ const Verse = memo(function Verse(
       className={`verse -mx-3 grid cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 rounded-md py-4 pe-4 ps-1 sm:gap-x-4 sm:ps-3 ${p.linked && !reciting ? 'bg-raised' : ''}`}
       onClick={tap}
     >
-      <div className="flex flex-col items-center gap-0.5">
-        <button
-          className="flex h-11 w-11 items-center justify-center"
-          onClick={(e) => {
-            e.stopPropagation()
-            p.onPlay(p.ayah)
-          }}
-          aria-label={p.t('playFromVerse', { n: p.ayah })}
-        >
-          <span className="verse-no flex h-8 min-w-8 items-center justify-center rounded-full bg-raised px-1.5 text-sm tabular-nums text-soft">
-            {num(p.ayah, p.lang)}
-          </span>
-        </button>
-        <button
-          className="flex h-11 w-11 items-center justify-center rounded-full text-soft hover:text-ink"
-          onClick={(e) => {
-            e.stopPropagation()
-            p.onShare(p.ayah)
-          }}
-          aria-label={p.t('shareVerse', { n: p.ayah })}
-        >
-          <Share2 size={16} />
-        </button>
-      </div>
+      <button
+        className="flex h-11 w-11 items-center justify-center justify-self-center sm:mt-1"
+        onClick={(e) => {
+          e.stopPropagation()
+          p.onOpen(p.ayah)
+        }}
+        aria-label={p.t('verseN', { n: p.ayah })}
+        aria-haspopup="dialog"
+      >
+        <span className="verse-no flex h-8 min-w-8 items-center justify-center rounded-full bg-raised px-1.5 text-sm tabular-nums text-soft">
+          {num(p.ayah, p.lang)}
+        </span>
+      </button>
       <div className="min-w-0 self-center">
         {p.view !== 'translation' && (
           <p lang="ar" dir="rtl" className="verse-ar text-start font-quran leading-[2.15]" style={{ fontSize: `${1.75 * p.scale}rem` }}>

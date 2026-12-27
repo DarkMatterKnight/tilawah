@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { listClass, ReciterRow, SurahRow, surahName } from '@/components/rows'
-import { Notice, SectionTitle } from '@/components/ui'
+import { ReciterRow, SurahRow, surahName } from '@/components/rows'
+import { SectionTitle } from '@/components/ui'
 import { getSurah, SURAHS } from '@/data/surahs'
 import { num } from '@/lib/i18n'
 import { findNarration, findReciter } from '@/lib/reciters'
@@ -22,36 +22,44 @@ export function Library() {
     <div data-live>
       <h1 className="mb-6 mt-6 text-[1.75rem] font-semibold sm:mt-10 sm:text-4xl">{t('library')}</h1>
 
-      <SectionTitle>{t('favorites')}</SectionTitle>
-      {reciters.length || surahNumbers.length ? (
-        <ul className={listClass}>
-          {surahNumbers.map((n) => (
-            <SurahRow key={`s${n}`} surah={getSurah(n)!} />
-          ))}
-          {reciters.map((r) => (
-            <ReciterRow key={`r${r.id}`} reciter={r} />
-          ))}
-        </ul>
-      ) : (
-        <Notice>{t('favoritesEmpty')}</Notice>
-      )}
-
-      <div className="mt-12">
-        <SectionTitle>{t('recent')}</SectionTitle>
-        {recent.length ? (
-          <ul className={listClass}>
-            {recent.flatMap((e) => {
-              const found = findNarration(e.moshafId)
-              return found ? (
-                <SurahRow key={`${e.surahNumber}-${e.moshafId}`} surah={getSurah(e.surahNumber)!} narrationId={e.moshafId} note={found.reciter.name[lang]} />
-              ) : (
-                []
-              )
-            })}
-          </ul>
-        ) : (
-          <Notice>{t('recentEmpty')}</Notice>
-        )}
+      <div className="grid gap-12 md:grid-cols-2 md:gap-x-10">
+        <section>
+          <SectionTitle>{t('favorites')}</SectionTitle>
+          {reciters.length || surahNumbers.length ? (
+            <ul className="border-t border-line">
+              {surahNumbers.map((n) => (
+                <SurahRow key={`s${n}`} surah={getSurah(n)!} />
+              ))}
+              {reciters.map((r) => (
+                <ReciterRow key={`r${r.id}`} reciter={r} />
+              ))}
+            </ul>
+          ) : (
+            <p className="border-t border-line py-5 text-soft">{t('favoritesEmpty')}</p>
+          )}
+        </section>
+        <section>
+          <SectionTitle>{t('recent')}</SectionTitle>
+          {recent.length ? (
+            <ul className="border-t border-line">
+              {recent.slice(0, 8).flatMap((e) => {
+                const found = findNarration(e.moshafId)
+                return found ? (
+                  <SurahRow
+                    key={`${e.surahNumber}-${e.moshafId}`}
+                    surah={getSurah(e.surahNumber)!}
+                    narrationId={e.moshafId}
+                    note={found.reciter.name[lang]}
+                  />
+                ) : (
+                  []
+                )
+              })}
+            </ul>
+          ) : (
+            <p className="border-t border-line py-5 text-soft">{t('recentEmpty')}</p>
+          )}
+        </section>
       </div>
 
       <div className="mt-12">

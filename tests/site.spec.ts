@@ -84,7 +84,7 @@ test('data saved by the earlier site is kept', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Ya-Sin.*Al-Husary/ })).toBeVisible()
   await open(page, '/settings')
   await expect(page.getByText('Cairo')).toBeVisible()
-  await expect(page.getByLabel('Arabic only')).toBeChecked()
+  await expect(page.getByLabel('Arabic', { exact: true })).toBeChecked()
   await expect(page.getByText('130%')).toBeVisible()
 })
 
