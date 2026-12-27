@@ -1,6 +1,6 @@
 import { PASSAGES, SURAH_ALIASES } from '@/data/aliases'
 import { SURAHS, type Surah } from '@/data/surahs'
-import { arabicDigits } from './i18n'
+import { juzLabel } from './i18n'
 import { juzName, juzParts } from './pages'
 import { WELL_KNOWN, type Reciter } from './reciters'
 
@@ -31,9 +31,46 @@ const surahIndex = SURAHS.map((s) => ({
   names: [s.nameTransliteration, s.nameEnglish, s.nameArabic, ...(SURAH_ALIASES[s.number] ?? [])].flatMap((n) => [joined(n), bare(n)]),
 }))
 
+/** Words people add that say nothing about which surah: "سورة يس مكتوبة كاملة mp3". */
+const NOISE =
+  /(^|\s)(كم عدد (ايات|آيات)|كم صفح[ةه]|في اي جزء|في أي جزء|مكتوب[ةه]?|كامل[ةه]?|كاملا|كاملاً|بالتشكيل|بخط كبير|من المصحف|تحميل|استماع|قراء[ةه]|تلاو[ةه]|مكرر[ةه]?|للاطفال|للأطفال|للحفظ|mp3|pdf|full|download|audio|recitation|listen( to)?)(?=\s|$)/gi
+export const withoutNoise = (query: string) => query.replace(NOISE, ' ').replace(NOISE, ' ').replace(/\s+/g, ' ').trim() || query.trim()
+
+/** "سورة الكهف بصوت المعيقلي", "kahf by sudais" or just "الكهف المعيقلي". */
+export function findRecorded(list: Reciter[], query: string): { surah: Surah; reciter: Reciter; narrationId: number }[] {
+  const q = withoutNoise(query)
+  const pairs: [string, string][] = []
+  const said = /^(.+?)\s+(?:بصوت|by|للشيخ|للقارئ|القارئ|الشيخ)\s+(.+)$/i.exec(q)
+  if (said) pairs.push([said[1], said[2]])
+  else {
+    const words = q.split(' ')
+    for (let i = 1; i < words.length; i++) pairs.push([words.slice(0, i).join(' '), words.slice(i).join(' ')], [words.slice(i).join(' '), words.slice(0, i).join(' ')])
+  }
+  for (const [left, right] of pairs) {
+    if (simplify(right).length < 3) continue
+    const [surah] = exactSurahs(left)
+    if (!surah) continue
+    const known = new Map(WELL_KNOWN.map((id, i) => [id, i]))
+    const found = findReciters(list, right.replace(/^(الشيخ|القارئ|sheikh|shaikh)\s+/i, ''))
+      .flatMap((reciter) => {
+        const narration = reciter.narrations.find((n) => n.surahs.includes(surah.number))
+        return narration ? [{ surah, reciter, narrationId: narration.id }] : []
+      })
+      .sort((a, b) => (known.get(a.reciter.id) ?? 99) - (known.get(b.reciter.id) ?? 99))
+    if (found.length) return found.slice(0, 4)
+  }
+  return []
+}
+
+const exactSurahs = (name: string): Surah[] => {
+  const q = name.trim().replace(/^(surah|surat|sura|سورة|سوره)\s+/i, '')
+  const wanted = [joined(q), bare(q)].filter((w) => w.length > 1)
+  return surahIndex.filter((s) => s.names.some((n) => wanted.includes(n))).map((s) => s.surah)
+}
+
 /** Exact names first, then names that begin with the search, then the rest. */
 export function findSurahs(query: string): Surah[] {
-  const q = query.trim().replace(/^(surah|surat|sura|سورة|سوره)\s+/i, '')
+  const q = withoutNoise(query).replace(/^(surah|surat|sura|سورة|سوره)\s+/i, '')
   if (!simplify(q)) return SURAHS
   if (/^\d+$/.test(simplify(q))) return SURAHS.filter((s) => String(s.number).startsWith(simplify(q)))
   const wanted = [joined(q), bare(q)]
@@ -49,25 +86,25 @@ export function findSurahs(query: string): Surah[] {
 
 /** Passages and juz known by a name, or "juz 30". */
 export function findNamed(query: string): { to: string; name: Record<'en' | 'ar', string>; surah: number }[] {
-  const q = joined(query)
+  const q = joined(withoutNoise(query))
   if (q.length < 3) return []
   // "Al-Kahf" means the surah, not a few of its verses.
-  const isSurah = surahIndex.some((s) => s.names.includes(q) || s.names.includes(bare(query)))
+  const isSurah = surahIndex.some((s) => s.names.includes(q) || s.names.includes(bare(withoutNoise(query))))
   const passages = (isSurah ? [] : PASSAGES).filter((p) => [p.name.en, p.name.ar, ...p.aliases].some((n) => joined(n).includes(q))).map((p) => ({
     to: `/${p.slug}`,
     name: p.name,
-    surah: p.surah,
+    surah: p.parts[0].surah,
   }))
   const juz = Array.from({ length: 30 }, (_, i) => i + 1)
     .filter((n) => {
       const names = [juzName(n, 'en'), juzName(n, 'ar')].filter(Boolean).map(joined)
-      return [`juz${n}`, `para${n}`, `sipara${n}`, `الجزء${n}`, `جزء${n}`].includes(q) || names.includes(q)
+      return [`juz${n}`, `para${n}`, `sipara${n}`, `الجزء${n}`, `جزء${n}`, joined(juzLabel(n, 'ar')), joined(juzLabel(n, 'ar')).replace(/^ال/, '')].includes(q) || names.includes(q)
     })
     .map((n) => ({
       to: `/juz/${n}`,
       name: {
         en: [`Juz ${n}`, juzName(n, 'en')].filter(Boolean).join(', '),
-        ar: [`الجزء ${arabicDigits(n)}`, juzName(n, 'ar')].filter(Boolean).join('، '),
+        ar: [juzLabel(n, 'ar'), juzName(n, 'ar')].filter(Boolean).join('، '),
       },
       surah: juzParts(n)[0].surah,
     }))

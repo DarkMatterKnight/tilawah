@@ -1,9 +1,9 @@
-import { PASSAGES, SURAH_ALIASES } from '@/data/aliases'
+import { ASKED_RECITERS, ASKED_SURAHS, PASSAGES, SURAH_ALIASES } from '@/data/aliases'
 import { colours } from '@/data/covers'
 import { getSurah, type Surah } from '@/data/surahs'
-import { num } from '@/lib/i18n'
+import { juzLabel, num } from '@/lib/i18n'
 import { juzName, juzOf, pageOf } from '@/lib/pages'
-import { useReciters, WELL_KNOWN } from '@/lib/reciters'
+import { useReciters, WELL_KNOWN, type Reciter } from '@/lib/reciters'
 import { Link, useLang } from '@/lib/router'
 import { SectionTitle, Portrait } from './ui'
 
@@ -12,7 +12,7 @@ const LINK = 'inline-flex min-h-8 items-center underline underline-offset-4 hove
 /** Passages people know by name, and the juz most often read on its own. */
 export function Passages({ surah }: { surah?: number }) {
   const { lang, t } = useLang()
-  const list = PASSAGES.filter((p) => !surah || p.surah === surah).map((p) => ({ to: `/${p.slug}`, name: p.name[lang], surah: p.surah }))
+  const list = PASSAGES.filter((p) => !surah || p.parts.some((x) => x.surah === surah)).map((p) => ({ to: `/${p.slug}`, name: p.name[lang], surah: p.parts[0].surah }))
   if (!surah) list.push({ to: '/juz/30', name: juzName(30, lang), surah: 78 })
   if (!list.length) return null
   return (
@@ -31,6 +31,51 @@ export function Passages({ surah }: { surah?: number }) {
   )
 }
 
+/** The four pages for learning, from the front page. */
+export function Learn() {
+  const { t } = useLang()
+  return (
+    <section className="mt-10 sm:mt-14">
+      <SectionTitle>{t('learn')}</SectionTitle>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {(
+          [
+            ['/memorise', 'repeatTitle', 36],
+            ['/teaching', 'teaching', 18],
+            ['/short-surahs', 'shortSurahsTitle', 112],
+            ['/mushaf', 'mushafTitle', 2],
+          ] as const
+        ).map(([to, key, surah]) => (
+          <li key={to}>
+            <Link to={to} className={`swatch ${colours(surah)} flex h-full min-h-16 items-center rounded-lg px-5 py-4 font-medium leading-snug hover:underline`}>
+              {t(key)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** The answers people search for: how many verses, which juz, which pages. */
+export function surahFacts(s: Surah, lang: 'en' | 'ar'): string {
+  const n = s.number
+  const juz = range(juzOf(n, 1), juzOf(n, s.ayahCount))
+  const [first, last] = [pageOf(n, 1), pageOf(n, s.ayahCount)]
+  if (lang === 'ar') {
+    return [
+      `سورة ${s.nameArabic} هي السورة رقم ${num(n, 'ar')} في ترتيب المصحف، وهي ${s.revelationType === 'Meccan' ? 'مكية' : 'مدنية'}، وعدد آياتها ${num(s.ayahCount, 'ar')}.`,
+      `تقع في ${juz.map((j) => juzLabel(j, 'ar', true)).join(' و')}،`,
+      first === last ? `في الصفحة ${num(first, 'ar')} من مصحف المدينة.` : `من الصفحة ${num(first, 'ar')} إلى الصفحة ${num(last, 'ar')} من مصحف المدينة.`,
+    ].join(' ')
+  }
+  return [
+    `Surah ${s.nameTransliteration} is surah number ${n} of the Quran, ${s.revelationType}, with ${s.ayahCount} verses.`,
+    `It is in juz ${juz.join(', ').replace(/, (?=[^,]*$)/, ' and ')},`,
+    first === last ? `on page ${first} of the Madinah Mushaf.` : `from page ${first} to page ${last} of the Madinah Mushaf.`,
+  ].join(' ')
+}
+
 /** Facts about a surah, all taken from the text itself. */
 export function AboutSurah({ surah: s }: { surah: Surah }) {
   const { lang, t } = useLang()
@@ -46,6 +91,7 @@ export function AboutSurah({ surah: s }: { surah: Surah }) {
       <h2 id="about-surah" className="text-xl font-semibold sm:text-2xl">
         {t('aboutSurah', { name })}
       </h2>
+      <p className="mt-3 leading-relaxed">{surahFacts(s, lang)}</p>
       <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-[0.9375rem] leading-8">
         <dt className="text-soft">{t('verses')}</dt>
         <dd>{num(s.ayahCount, lang)}</dd>
@@ -54,8 +100,8 @@ export function AboutSurah({ surah: s }: { surah: Surah }) {
         <dt className="text-soft">{t('juz')}</dt>
         <dd className="flex flex-wrap gap-x-4">
           {juz.map((j) => (
-            <Link key={j} to={`/juz/${j}`} className={LINK} aria-label={t('juzN', { n: j })}>
-              {num(j, lang)}
+            <Link key={j} to={`/juz/${j}`} className={LINK}>
+              {juzLabel(j, lang)}
             </Link>
           ))}
         </dd>
@@ -83,7 +129,7 @@ export function AboutSurah({ surah: s }: { surah: Surah }) {
           <ul className="grid gap-x-6 sm:grid-cols-2">
             {reciters.map((r) => (
               <li key={r.id}>
-                <Link to={`/reciter/${r.id}`} className="flex min-h-14 items-center gap-3 hover:underline">
+                <Link to={asked(r.id, n) ? `/reciter/${r.id}/${n}` : `/reciter/${r.id}`} className="flex min-h-14 items-center gap-3 hover:underline">
                   <Portrait reciter={r} />
                   <span className="truncate">{r.name[lang]}</span>
                 </Link>
@@ -96,5 +142,29 @@ export function AboutSurah({ surah: s }: { surah: Surah }) {
   )
 }
 
+/** Whether this reciter and surah have a page together. */
+export const asked = (reciter: number, surah: number) => ASKED_RECITERS.includes(reciter) && ASKED_SURAHS.includes(surah)
+
 export const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 export const nameOf = (surah: number, lang: 'en' | 'ar') => (lang === 'ar' ? getSurah(surah)!.nameArabic : getSurah(surah)!.nameTransliteration)
+
+/** On a reciter's page: the surahs people ask for in this voice. */
+export function MostAsked({ reciter }: { reciter: Reciter }) {
+  const { lang, t } = useLang()
+  const list = ASKED_SURAHS.filter((n) => asked(reciter.id, n) && reciter.narrations.some((x) => x.surahs.includes(n)))
+  if (!list.length) return null
+  return (
+    <section className="mb-10">
+      <SectionTitle>{t('mostAsked')}</SectionTitle>
+      <ul className="flex flex-wrap gap-2">
+        {list.map((n) => (
+          <li key={n}>
+            <Link to={`/reciter/${reciter.id}/${n}`} className={`swatch ${colours(n)} flex min-h-11 items-center rounded-md px-4 font-medium hover:underline`}>
+              {nameOf(n, lang)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

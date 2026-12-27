@@ -10,7 +10,8 @@ interface Memorising {
   hideText: boolean
 }
 
-function fits(surah: number, p: unknown): boolean {
+/** Whether a plan makes sense for this surah. */
+export function fits(surah: number, p: unknown): boolean {
   const last = getSurah(surah)?.ayahCount
   return (
     !!last &&
@@ -41,4 +42,5 @@ export const planFor = (surah: number): Plan =>
   useMemorise.getState().plans[surah] ?? { from: 1, to: Math.min(5, getSurah(surah)!.ayahCount), each: 3, rounds: 1, turn: false }
 
 export const savePlan = (surah: number, plan: Plan) => useMemorise.setState((s) => ({ plans: { ...s.plans, [surah]: plan } }))
+export const setHideText = (hideText: boolean) => useMemorise.setState({ hideText })
 export const toggleHideText = () => useMemorise.setState((s) => ({ hideText: !s.hideText }))

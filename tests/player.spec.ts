@@ -2,7 +2,7 @@ import { audio, dock, expect, open, openPlayerOptions, playButton, playing, reci
 
 test('switching narration changes the audio at once and keeps the verse', async ({ page }) => {
   await open(page, '/reciter/112')
-  await page.getByRole('link', { name: /Al-Kahf/ }).click()
+  await page.getByRole('link', { name: /Al-Kahf The Cave/ }).click()
   await page.getByRole('button', { name: 'Verse 6', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Play from verse 6' }).click()
   await playing(page)

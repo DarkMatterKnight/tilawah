@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowLeft, Pause, Play, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react'
 import { Cover, Swatch } from '@/components/Cover'
+import { FlowingText, type VerseActions } from '@/components/FlowingText'
 import { MemoriseDialog, MemoriseStatus } from '@/components/Memorise'
 import { NarrationPicker } from '@/components/NarrationPicker'
 import { ReadingView } from '@/components/ReadingView'
@@ -8,7 +9,7 @@ import { surahName, usableNarration } from '@/components/rows'
 import { VerseDialog } from '@/components/ShareDialog'
 import { colours } from '@/data/covers'
 import { getSurah, JUZ_STARTS } from '@/data/surahs'
-import { num } from '@/lib/i18n'
+import { juzLabel, num } from '@/lib/i18n'
 import { firstOn, getRows, hasFont, loadFont, loadRows, PAGE_COUNT, pageOf, versesOn, type Row, type Segment } from '@/lib/pages'
 import { BASMALA, getText, loadText } from '@/lib/quran'
 import { findNarration } from '@/lib/reciters'
@@ -124,14 +125,14 @@ export function Mushaf({ page }: { page: number }) {
       <div className="-mx-2 mt-4 overflow-x-clip px-2 sm:mx-auto sm:max-w-[31rem]" {...swipe}>
         <div key={page} className={`mushaf-page ${turn && `turn-${turn}`}`}>
           <p className="flex justify-between text-sm text-soft">
-            <span>{t('juzN', { n: juz })}</span>
+            <span>{juzLabel(juz, lang)}</span>
             <span>{t('surahN', { name: surahName(getSurah(verses[verses.length - 1][0])!, lang) })}</span>
           </p>
           {rows ? (
             <Lines page={page} rows={rows} onPlay={play} onOpen={(s, a) => setOpened([s, a])} />
           ) : (
             <Waiting page={page} failed={failed}>
-              <PlainText verses={verses} onPlay={play} onOpen={(s, a) => setOpened([s, a])} />
+              <FlowingText verses={verses} onPlay={play} onOpen={(s, a) => setOpened([s, a])} />
             </Waiting>
           )}
         </div>
@@ -225,11 +226,6 @@ function Waiting({ page, failed, children }: { page: number; failed: boolean; ch
   )
 }
 
-interface VerseActions {
-  onPlay: (surah: number, ayah: number) => void
-  onOpen: (surah: number, ayah: number) => void
-}
-
 function Lines({ page, rows, ...actions }: VerseActions & { page: number; rows: Row[] }) {
   const box = useRef<HTMLDivElement>(null)
   const current = usePlayer((s) => (s.status === 'idle' ? '' : `${s.surah}:${s.ayah}`))
@@ -289,39 +285,6 @@ function Part({ segment: [surah, ayah, words, end], onPlay, onOpen }: VerseActio
       )}
     </span>
   )
-}
-
-/** The same verses in the app's own Quran font, wrapped to fit. */
-function PlainText({ verses, onPlay, onOpen }: VerseActions & { verses: [number, number][] }) {
-  const { lang, t } = useLang()
-  const current = usePlayer((s) => (s.status === 'idle' ? '' : `${s.surah}:${s.ayah}`))
-  const surahs = [...new Set(verses.map(([s]) => s))]
-  return surahs.map((s) => (
-    <div key={s} lang="ar" dir="rtl">
-      {verses.some(([x, a]) => x === s && a === 1) && (
-        <Cover surah={s} className="my-3 rounded-md text-center font-quran text-2xl leading-[1.9]">
-          {`سورة ${getSurah(s)!.nameArabic}`}
-        </Cover>
-      )}
-      <p className="text-justify font-quran text-[1.6rem] leading-[2.1]">
-        {verses
-          .filter(([x]) => x === s)
-          .map(([, a]) => (
-            <span key={a} data-verse={`${s}:${a}`} data-reciting={current === `${s}:${a}` || undefined} className="mushaf-part">
-              <span onClick={() => onPlay(s, a)}>{getText(s)?.ar[a - 1]}</span>{' '}
-              <button
-                className="mx-1 inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-raised px-1 align-middle font-sans text-xs leading-none text-soft"
-                onClick={() => onOpen(s, a)}
-                aria-label={t('verseN', { n: a })}
-                aria-haspopup="dialog"
-              >
-                {num(a, lang)}
-              </button>{' '}
-            </span>
-          ))}
-      </p>
-    </div>
-  ))
 }
 
 /** Laid out like the book: the next page is to the left. */

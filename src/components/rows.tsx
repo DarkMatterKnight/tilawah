@@ -114,7 +114,7 @@ export function ReciterRow({ reciter }: { reciter: Reciter }) {
           {/* Hafs is what listeners expect, so only other cases are worth a line. */}
           {(more.length > 0 || !first.name.en.startsWith('Hafs')) && (
             <span className="block truncate text-sm text-soft">
-              {more.length ? count(more.length + 1, 'narration', lang) : first.name[lang]}
+              {more.length ? count(more.length + 1, 'recording', lang) : first.name[lang]}
             </span>
           )}
         </span>

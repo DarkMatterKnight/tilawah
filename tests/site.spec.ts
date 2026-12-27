@@ -61,7 +61,7 @@ test('earlier links to Mishary Alafasy and old images still work', async ({ page
 test('the sitemap lists every surah and reciter in both languages', async ({ request }) => {
   const index = await (await request.get('/sitemap.xml')).text()
   const maps = [...index.matchAll(/<loc>([^<]+)/g)].map((m) => new URL(m[1]).pathname)
-  expect(maps).toHaveLength(5)
+  expect(maps).toHaveLength(7)
   const xml = (await Promise.all(maps.map(async (m) => (await request.get(m)).text()))).join()
   const urls = [...xml.matchAll(/<loc>([^<]+)/g)].map((m) => m[1])
   expect(urls.length).toBeGreaterThan(2000)
@@ -117,9 +117,9 @@ test('first load stays small', async ({ page }) => {
     await open(page, p)
     expect(size(), p).toBeLessThan(110_000)
   }
-  // Animation comes later, and that stays small too.
+  // Animation and the less visited pages come later, in the background.
   await page.waitForTimeout(3000)
-  expect(size()).toBeLessThan(175_000)
+  expect(size()).toBeLessThan(195_000)
 })
 
 test('the build stops if one mark in one verse, or one word on a page, changes', () => {

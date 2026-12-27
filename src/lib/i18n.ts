@@ -54,7 +54,6 @@ const en = {
   filterSurahs: 'Find a surah by name or number',
   bySurah: 'Surah',
   byJuz: 'Juz',
-  juzN: 'Juz {n}',
   juzStart: '{surah}, verse {n}',
   noSurahs: 'No surah matches “{q}”.',
   playSurah: 'Play Surah {name}',
@@ -163,7 +162,6 @@ const en = {
   listenWith: 'Listen to it from',
   playJuz: 'Play from the start',
   inThisJuz: 'In this juz',
-  beginsWith: 'It begins with',
   versesFromTo: 'Verses {a} to {b}',
   wholeSurah: 'The whole surah',
   nextJuz: 'Next juz',
@@ -171,6 +169,38 @@ const en = {
   repeatPassage: 'Repeat',
   stopRepeating: 'Stop repeating',
   readInSurah: 'Read it in the surah',
+
+  surahsTitle: 'Surahs',
+  learn: 'Learn and memorise',
+  repeatTitle: 'Repeat verses to memorise',
+  repeatIntro: 'Choose a surah, the verses and a reciter. Each verse is repeated as often as you like, with time to say it yourself.',
+  forTeachers: 'For teachers and parents',
+  teachersIntro: 'Set the verses, the reciter and the repeats, then send the link. Whoever opens it only has to press Start. No account needed.',
+  chooseSurah: 'Choose a surah',
+  plan: 'Plan',
+  planEach: 'Each verse {n} times',
+  planEachOnce: 'Each verse once',
+  planRounds: 'The whole range {n} times',
+  planOpen: 'Repeats until stopped',
+  planTurn: 'Time to recite after each verse',
+  planHidden: 'The text is hidden until tapped',
+  changePlan: 'Change',
+  sendPlan: 'Send this plan as a link',
+  teaching: 'Teaching recordings',
+  teachingIntro: 'Slow recitations made for learning. In some, children repeat after the reciter.',
+  shortSurahsTitle: 'Short surahs to read and memorise',
+  shortSurahsIntro: 'From Ad-Duha to An-Nas, with the full text. Play each one once, or repeat it until you know it.',
+  mushafTitle: 'The whole Mushaf',
+  mushafIntro: 'All 604 pages of the Madinah Mushaf, line for line as printed.',
+  riwayat: 'Riwayat',
+  riwayatTitle: 'The riwayat of the Quran',
+  riwayatIntro: 'Recordings in each narration, by reciter. The text shown on this site is Hafs.',
+  inRiwayah: 'The Quran in the narration of {name}',
+  recordedBy: 'Surah {name} by {reciter}',
+  moreByReciter: 'More from {name}',
+  moreReciters: 'This surah by other reciters',
+  mostAsked: 'Most listened for',
+  fullText: 'Full text',
 
   copyLink: 'Copy link',
   linkCopied: 'Link copied',
@@ -270,7 +300,6 @@ const ar: Record<Key, string> = {
   filterSurahs: 'ابحث عن سورة بالاسم أو الرقم',
   bySurah: 'السور',
   byJuz: 'الأجزاء',
-  juzN: 'الجزء {n}',
   juzStart: '{surah}، الآية {n}',
   noSurahs: 'لا توجد سورة تطابق «{q}».',
   playSurah: 'استمع إلى سورة {name}',
@@ -379,7 +408,6 @@ const ar: Record<Key, string> = {
   listenWith: 'استمع إليها بصوت',
   playJuz: 'استمع من البداية',
   inThisJuz: 'في هذا الجزء',
-  beginsWith: 'يبدأ بقوله تعالى',
   versesFromTo: 'الآيات {a} إلى {b}',
   wholeSurah: 'السورة كاملة',
   nextJuz: 'الجزء التالي',
@@ -387,6 +415,38 @@ const ar: Record<Key, string> = {
   repeatPassage: 'كرّر',
   stopRepeating: 'أوقف التكرار',
   readInSurah: 'اقرأها في السورة',
+
+  surahsTitle: 'سور القرآن الكريم بالترتيب',
+  learn: 'للحفظ والتعلّم',
+  repeatTitle: 'تكرار الآيات للحفظ',
+  repeatIntro: 'اختر السورة والآيات والقارئ، وتتكرّر كل آية بالعدد الذي تريده، مع وقت لتردّدها بنفسك.',
+  forTeachers: 'للمعلّمين والآباء',
+  teachersIntro: 'حدّد الآيات والقارئ وعدد التكرار، ثم أرسل الرابط. من يفتحه يضغط «ابدأ» فقط، بلا حساب ولا تسجيل.',
+  chooseSurah: 'اختر السورة',
+  plan: 'الخطة',
+  planEach: 'تكرار كل آية: {n}',
+  planEachOnce: 'كل آية مرة واحدة',
+  planRounds: 'تكرار المقطع كاملاً: {n}',
+  planOpen: 'يستمر التكرار حتى الإيقاف',
+  planTurn: 'وقت للترديد بعد كل آية',
+  planHidden: 'النص مخفي حتى الضغط عليه',
+  changePlan: 'تعديل',
+  sendPlan: 'أرسل هذه الخطة كرابط',
+  teaching: 'المصحف المعلّم',
+  teachingIntro: 'تلاوات متأنّية للتعليم، وفي بعضها يردّد الأطفال خلف القارئ.',
+  shortSurahsTitle: 'قصار السور مكتوبة ومكرّرة للحفظ',
+  shortSurahsIntro: 'من سورة الضحى إلى سورة الناس، مكتوبة كاملة بالتشكيل. استمع إلى كل سورة مرة، أو كرّرها حتى تحفظها.',
+  mushafTitle: 'المصحف كاملاً',
+  mushafIntro: 'مصحف المدينة كاملاً، ٦٠٤ صفحات كما طُبعت سطراً بسطر.',
+  riwayat: 'الروايات',
+  riwayatTitle: 'روايات القرآن الكريم',
+  riwayatIntro: 'تلاوات كل رواية مع قرّائها. النص المعروض في الموقع برواية حفص عن عاصم.',
+  inRiwayah: 'القرآن الكريم برواية {name}',
+  recordedBy: 'سورة {name} بصوت {reciter}',
+  moreByReciter: 'سور أخرى بصوت {name}',
+  moreReciters: 'السورة بصوت قرّاء آخرين',
+  mostAsked: 'الأكثر طلباً',
+  fullText: 'النص كاملاً',
 
   copyLink: 'نسخ الرابط',
   linkCopied: 'تم نسخ الرابط',
@@ -445,21 +505,35 @@ export function translate(lang: Lang, key: Key, vars: Record<string, string | nu
   })
 }
 
+const UNITS = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع']
+/** Arabic says and searches for the parts of the Quran in words: الجزء الثامن عشر. */
+function ordinal(n: number, after: boolean): string {
+  // After a preposition the tens change: في الجزء الثلاثين.
+  const end = after ? 'ين' : 'ون'
+  if (n === 10) return 'العاشر'
+  if (n === 20) return `العشر${end}`
+  if (n === 30) return `الثلاث${end}`
+  const unit = n % 10 === 1 && n > 10 ? 'الحادي' : UNITS[n % 10]
+  return n < 10 ? unit : n < 20 ? `${unit} عشر` : `${unit} والعشر${end}`
+}
+export const juzLabel = (juz: number, lang: Lang, after = false) => (lang === 'ar' ? `الجزء ${ordinal(juz, after)}` : `Juz ${juz}`)
+
 /** Counted nouns: Arabic uses a different form for 2, for 3 to 10, and above. */
 const NOUNS = {
   verse: { en: ['verse', 'verses'], ar: ['آية واحدة', 'آيتان', 'آيات', 'آية'] },
   surah: { en: ['surah', 'surahs'], ar: ['سورة واحدة', 'سورتان', 'سور', 'سورة'] },
-  narration: { en: ['narration', 'narrations'], ar: ['رواية واحدة', 'روايتان', 'روايات', 'رواية'] },
+  recording: { en: ['recording', 'recordings'], ar: ['تسجيل واحد', 'تسجيلان', 'تسجيلات', 'تسجيلاً', 'تسجيل'] },
+  reciter: { en: ['reciter', 'reciters'], ar: ['قارئ واحد', 'قارئان', 'قرّاء', 'قارئاً', 'قارئ'] },
 } as const
 
 export function count(n: number, noun: keyof typeof NOUNS, lang: Lang): string {
   if (lang === 'en') return `${n} ${NOUNS[noun].en[n === 1 ? 0 : 1]}`
-  const [one, two, few, many] = NOUNS[noun].ar
+  const [one, two, few, many, hundreds = many] = NOUNS[noun].ar as readonly string[]
   if (n === 1) return one
   if (n === 2) return two
   const tail = n % 100
   // 100, 101 and 102 take the singular, like 11 and above.
-  return `${num(n, 'ar')} ${tail >= 3 && tail <= 10 ? few : many}`
+  return `${num(n, 'ar')} ${tail < 3 ? hundreds : tail <= 10 ? few : many}`
 }
 
 export function clock(seconds: number, lang: Lang): string {

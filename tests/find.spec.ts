@@ -62,7 +62,7 @@ test('a surah page gives its facts and leads to its juz, pages and reciters', as
   await expect(about.getByRole('link', { name: 'Juz 15' })).toHaveAttribute('href', '/juz/15')
   await expect(about.getByRole('link', { name: 'Page 293' })).toHaveAttribute('href', '/page/293')
   await expect(about.getByRole('link', { name: 'Page 304' })).toHaveAttribute('href', '/page/304')
-  await expect(about.getByRole('link', { name: 'Mishary Alafasy' })).toHaveAttribute('href', '/reciter/123')
+  await expect(about.getByRole('link', { name: 'Mishary Alafasy' })).toHaveAttribute('href', '/reciter/123/18')
   await expect(page.getByRole('link', { name: 'First ten verses of Al-Kahf' })).toBeVisible()
 })
 

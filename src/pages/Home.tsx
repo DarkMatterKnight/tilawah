@@ -2,7 +2,7 @@ import { Pause, Play } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { PrayerDialog } from '@/components/PrayerDialog'
 import { Cover, CoverName } from '@/components/Cover'
-import { Passages } from '@/components/Related'
+import { Learn, Passages } from '@/components/Related'
 import { SurahCard, surahName, usableNarration } from '@/components/rows'
 import { Name, Portrait, SectionTitle } from '@/components/ui'
 import { AL_KAHF, DAILY, dailyFor, FRIDAY } from '@/data/daily'
@@ -28,6 +28,7 @@ export function Home() {
       <Covers title={t('popularSurahs')} surahs={POPULAR_SURAHS} action={<SeeAll to="/surahs" />} />
       <WellKnown />
       <Passages />
+      <Learn />
       <Covers title={t('shortSurahs')} surahs={SHORT_SURAHS} />
     </>
   )

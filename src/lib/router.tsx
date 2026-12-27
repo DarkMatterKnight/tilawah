@@ -5,6 +5,7 @@ import { PASSAGES } from '@/data/aliases'
 import { juzParts, loadPage, loadRows, versesOn, PAGE_COUNT } from './pages'
 import { loadText } from './quran'
 import type { Lang } from './reciters'
+import { loadMore, needsMore } from './more'
 import { loadControls } from '@/components/controls'
 import { useView } from '@/state/view'
 
@@ -45,6 +46,10 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 /** Fetches what a page needs so it appears complete instead of filling in. */
 export function prepare(path: string): Promise<unknown> {
+  return needsMore(path) ? Promise.all([loadMore(), prepareData(path)]) : prepareData(path)
+}
+
+function prepareData(path: string): Promise<unknown> {
   const surah = /^\/surah\/(\d+)$/.exec(path)
   if (surah) return loadText(Number(surah[1]))
   const page = Number(/^\/page\/(\d+)$/.exec(path)?.[1])
@@ -54,9 +59,19 @@ export function prepare(path: string): Promise<unknown> {
     return Promise.all([loadRows(page), ...texts, Promise.race([loadPage(page).catch(() => {}), wait(2500)])])
   }
   const juz = Number(/^\/juz\/(\d+)$/.exec(path)?.[1])
-  if (juz >= 1 && juz <= 30) return loadText(juzParts(juz)[0].surah)
   const passage = PASSAGES.find((p) => path === `/${p.slug}`)
-  if (passage) return loadText(passage.surah)
+  const plan = Number(/^\/memorise\/(\d+)$/.exec(path)?.[1])
+  const texts =
+    juz >= 1 && juz <= 30
+      ? juzParts(juz).map((p) => p.surah)
+      : passage
+        ? passage.parts.map((p) => p.surah)
+        : path === '/short-surahs'
+          ? Array.from({ length: 22 }, (_, i) => 93 + i)
+          : plan >= 1 && plan <= 114
+            ? [plan]
+            : []
+  if (texts.length) return Promise.all([...[...new Set(texts)].map(loadText), plan ? loadControls() : null])
   return path === '/settings' || path === '/surahs' ? loadControls() : Promise.resolve()
 }
 

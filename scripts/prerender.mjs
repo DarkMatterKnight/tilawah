@@ -12,7 +12,7 @@ const { fontUrl, textFor, headFor, href, indexedPaths, prepareData, renderPage }
 const json = async (file) => JSON.parse(await readFile(file, 'utf8'))
 
 const texts = await Promise.all(Array.from({ length: 114 }, (_, i) => json(`public/data/surah/${i + 1}.json`)))
-prepareData(await json('public/data/reciters.json'), texts)
+await prepareData(await json('public/data/reciters.json'), texts)
 
 // Cloudflare's Rocket Loader delays scripts unless they say otherwise. Ours set
 // the theme before anything is drawn, so waiting would show the wrong one.

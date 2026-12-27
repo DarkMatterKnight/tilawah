@@ -1,12 +1,13 @@
 import { Bookmark, Play, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { MostAsked } from '@/components/Related'
 import { listClass, ReciterRow, SurahRow, surahName } from '@/components/rows'
 import { shareLink } from '@/components/ShareDialog'
 import { Name, Portrait, say, SectionTitle } from '@/components/ui'
 import { getSurah } from '@/data/surahs'
 import { count } from '@/lib/i18n'
 import { narrationLabel, useReciters, type Reciter } from '@/lib/reciters'
-import { href, useLang } from '@/lib/router'
+import { href, Link, useLang } from '@/lib/router'
 import { findReciters, orderReciters } from '@/lib/search'
 import * as player from '@/player/engine'
 import { usePlayer } from '@/player/engine'
@@ -30,6 +31,15 @@ export function Reciters() {
         placeholder={t('filterReciters')}
         aria-label={t('filterReciters')}
       />
+      {!query && (
+        <p className="-mt-3 mb-6 flex flex-wrap gap-x-6">
+          {(['teaching', 'riwayat'] as const).map((k) => (
+            <Link key={k} to={`/${k}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+              {t(k)}
+            </Link>
+          ))}
+        </p>
+      )}
       {found ? (
         found.length ? (
           <List reciters={found} />
@@ -122,6 +132,7 @@ export function ReciterPage({ reciter }: { reciter: Reciter }) {
           </div>
         </section>
       )}
+      <MostAsked reciter={reciter} />
       <SectionTitle>{t('surahs')}</SectionTitle>
       <ul className={listClass}>
         {narration.surahs.map((n) => (

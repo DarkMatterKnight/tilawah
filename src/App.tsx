@@ -5,24 +5,21 @@ import { Cover } from '@/components/Cover'
 import { CurrentVerse } from '@/components/CurrentVerse'
 import { Dock } from '@/components/Dock'
 import { NowPlayingHost, warmNowPlaying } from '@/components/NowPlayingHost'
+import { asked } from '@/components/Related'
 import { surahName } from '@/components/rows'
 import { Messages, Notice, say } from '@/components/ui'
+import { findPassage, findRiwayah } from '@/data/aliases'
 import { colours } from '@/data/covers'
 import { getSurah } from '@/data/surahs'
 import { headFor } from '@/lib/head'
 import { fetchDay, nextPrayer, type Prayer } from '@/lib/prayer'
+import { getMore, loadMore, needsMore } from '@/lib/more'
 import { PAGE_COUNT } from '@/lib/pages'
 import { loadReciters, useReciters } from '@/lib/reciters'
 import { href, Link, navigate, useLang, useLocation } from '@/lib/router'
-import { About } from '@/pages/About'
 import { Home } from '@/pages/Home'
-import { Juz } from '@/pages/Juz'
-import { Library } from '@/pages/Library'
 import { Mushaf } from '@/pages/Mushaf'
-import { findPassage, Passage } from '@/pages/Passage'
 import { ReciterPage, Reciters } from '@/pages/Reciters'
-import { Search } from '@/pages/Search'
-import { Settings } from '@/pages/Settings'
 import { SurahPage } from '@/pages/Surah'
 import { Surahs } from '@/pages/Surahs'
 import * as player from '@/player/engine'
@@ -76,6 +73,7 @@ function Shell() {
     const timer = setTimeout(() => {
       void loadControls()
       warmNowPlaying()
+      void loadMore().catch(() => {})
     }, 1500)
     return () => clearTimeout(timer)
   }, [])
@@ -202,28 +200,65 @@ function NowCard() {
 
 function Page() {
   const { path } = useLocation()
-  const [, section, id, extra] = path.split('/')
+  const [, section, id, extra, deeper] = path.split('/')
   const reciter = useReciters((s) => (section === 'reciter' ? s.list.find((r) => String(r.id) === id) : undefined))
   const missingList = useReciters((s) => !s.list.length)
-  if (missingList && ['', 'reciter', 'reciters'].includes(section)) return <ListFailed />
+  if (missingList && ['', 'reciter', 'reciters', 'teaching', 'riwayat'].includes(section)) return <ListFailed />
+  const more = getMore()
+  if (needsMore(path) && !more) return <Loading />
+  if (more && reciter && extra !== undefined && deeper === undefined && asked(reciter.id, Number(extra)) && String(Number(extra)) === extra) {
+    if (reciter.narrations.some((n) => n.surahs.includes(Number(extra)))) return <more.Recorded key={path} reciter={reciter} surah={Number(extra)} />
+  }
   if (extra === undefined) {
     if (section === 'surah' && /^\d+$/.test(id ?? '') && getSurah(Number(id))) return <SurahPage key={id} n={Number(id)} />
     if (section === 'page' && /^[1-9]\d*$/.test(id ?? '') && Number(id) <= PAGE_COUNT) return <Mushaf page={Number(id)} />
-    if (section === 'juz' && /^([1-9]|[12]\d|30)$/.test(id ?? '')) return <Juz key={id} juz={Number(id)} />
+    if (more && section === 'memorise' && /^[1-9]\d*$/.test(id ?? '') && getSurah(Number(id))) return <more.MemorisePage key={id} n={Number(id)} />
+    if (more && section === 'riwayat' && id && findRiwayah(id)) return <more.Riwayah key={id} slug={id} />
+    if (more && section === 'juz' && /^([1-9]|[12]\d|30)$/.test(id ?? '')) return <more.Juz key={id} juz={Number(id)} />
     if (reciter) return <ReciterPage key={id} reciter={reciter} />
     if (id === undefined) {
       const passage = findPassage(section)
-      if (passage) return <Passage key={section} passage={passage} />
+      if (more && passage) return <more.Passage key={section} passage={passage} />
       if (section === '') return <Home />
+      if (more && section === 'memorise') return <more.MemoriseHome />
+      if (more && section === 'teaching') return <more.Teaching />
+      if (more && section === 'riwayat') return <more.Riwayat />
+      if (more && section === 'short-surahs') return <more.ShortSurahs />
+      if (more && section === 'mushaf') return <more.MushafHome />
       if (section === 'surahs') return <Surahs />
       if (section === 'reciters') return <Reciters />
-      if (section === 'library') return <Library />
-      if (section === 'settings') return <Settings />
-      if (section === 'search') return <Search />
-      if (section === 'about') return <About />
+      if (more && section === 'library') return <more.Library />
+      if (more && section === 'settings') return <more.Settings />
+      if (more && section === 'search') return <more.Search />
+      if (more && section === 'about') return <more.About />
     }
   }
   return <NotFound />
+}
+
+/** While a page's own code arrives; it says so if it can't. */
+function Loading() {
+  const { t } = useLang()
+  const [state, setState] = useState<'loading' | 'failed' | 'ready'>('loading')
+  const { path } = useLocation()
+  useEffect(() => {
+    if (state === 'loading') loadMore().then(() => setState('ready'), () => setState('failed'))
+  }, [state])
+  if (state === 'ready') return <Page key={path} />
+  if (state === 'loading') return <div className="min-h-dvh" aria-busy="true" />
+  return (
+    <div className="pt-10">
+      <Notice
+        action={
+          <button className="btn-action" onClick={() => setState('loading')}>
+            {t('tryAgain')}
+          </button>
+        }
+      >
+        {t('loadFailed')}
+      </Notice>
+    </div>
+  )
 }
 
 function ListFailed() {

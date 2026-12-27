@@ -85,7 +85,8 @@ export function CoverName({ surah, most = 34, className = '' }: { surah: number;
       dir="rtl"
       aria-hidden
       className={`whitespace-nowrap text-center font-quran leading-[1.6] ${className}`}
-      style={{ fontSize: `${Math.min(most, 175 / name.length)}cqi` }}
+      // A hamza below the line (الإخلاص) needs room, or it touches what follows.
+      style={{ fontSize: `${Math.min(most, 175 / name.length)}cqi`, paddingBottom: name.includes('إ') ? '0.28em' : undefined }}
     >
       {name}
     </p>

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { listClass, ReciterRow, SurahRow, surahName } from '@/components/rows'
-import { SectionTitle } from '@/components/ui'
+import { Portrait, SectionTitle } from '@/components/ui'
 import { colours } from '@/data/covers'
 import { getText, loadText } from '@/lib/quran'
 import { useReciters } from '@/lib/reciters'
 import { href, Link, navigate, useLang, useLocation } from '@/lib/router'
-import { findNamed, findReciters, findSurahs, findVerse } from '@/lib/search'
+import { findNamed, findRecorded, findReciters, findSurahs, findVerse } from '@/lib/search'
 
 export function Search() {
   const { lang, t } = useLang()
@@ -25,6 +25,7 @@ export function Search() {
   const typed = query.trim()
   const verse = findVerse(typed)
   const surahs = typed ? findSurahs(typed) : []
+  const recorded = typed ? findRecorded(list, typed) : []
   const named = typed ? findNamed(typed) : []
   const reciters = typed && !/^[\d٠-٩:\s]+$/.test(typed) ? findReciters(list, typed) : []
   const [preview, setPreview] = useState('')
@@ -71,6 +72,18 @@ export function Search() {
           ))}
         </ul>
       )}
+      {recorded.length > 0 && (
+        <ul className={`${listClass} mb-8`}>
+          {recorded.map((r) => (
+            <li key={r.reciter.id} className="row">
+              <Link to={`/surah/${r.surah.number}?n=${r.narrationId}`} className="flex min-h-16 items-center gap-3 py-2">
+                <Portrait reciter={r.reciter} />
+                <span className="font-medium">{t('recordedBy', { name: surahName(r.surah, lang), reciter: r.reciter.name[lang] })}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {surahs.length > 0 && !verse && (
         <section className="mb-10">
           <SectionTitle>{t('surahs')}</SectionTitle>
@@ -91,7 +104,7 @@ export function Search() {
           </ul>
         </section>
       )}
-      {typed && !verse && !named.length && !surahs.length && !reciters.length && <p className="text-soft">{t('noResults', { q: typed })}</p>}
+      {typed && !verse && !named.length && !recorded.length && !surahs.length && !reciters.length && <p className="text-soft">{t('noResults', { q: typed })}</p>}
     </>
   )
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { listClass, SurahRow, surahName } from '@/components/rows'
 import { Segment } from '@/components/ui'
 import { getSurah, JUZ_STARTS } from '@/data/surahs'
-import { num } from '@/lib/i18n'
+import { juzLabel, num } from '@/lib/i18n'
 import { juzName } from '@/lib/pages'
 import { Link, useLang } from '@/lib/router'
 import { findSurahs } from '@/lib/search'
@@ -14,7 +14,7 @@ export function Surahs() {
   const found = findSurahs(query)
   return (
     <>
-      <h1 className="mb-5 mt-6 text-[1.75rem] font-semibold sm:mt-10 sm:text-4xl">{t('surahs')}</h1>
+      <h1 className="mb-5 mt-6 text-[1.75rem] font-semibold sm:mt-10 sm:text-4xl">{t('surahsTitle')}</h1>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Segment
           label={t('surahs')}
@@ -43,7 +43,7 @@ export function Surahs() {
             <li key={i}>
               <Link to={`/juz/${i + 1}`} className="flex min-h-16 items-center justify-between gap-4 rounded-md px-3 hover:bg-raised">
                 <span className="font-medium">
-                  {t('juzN', { n: i + 1 })}
+                  {juzLabel(i + 1, lang)}
                   {juzName(i + 1, lang) && <span className="text-soft"> {juzName(i + 1, lang)}</span>}
                 </span>
                 <span className="text-sm text-soft">{t('juzStart', { surah: surahName(getSurah(surah)!, lang), n: num(verse, lang) })}</span>
