@@ -1,6 +1,7 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { persist, type PersistStorage } from 'zustand/middleware'
 import { getSurah } from '@/data/surahs'
+import { isRecord, saved, whole } from '@/lib/storage'
 import type { Plan } from '@/player/engine'
 
 interface Memorising {
@@ -9,8 +10,31 @@ interface Memorising {
   hideText: boolean
 }
 
+function fits(surah: number, p: unknown): boolean {
+  const last = getSurah(surah)?.ayahCount
+  return (
+    !!last &&
+    isRecord(p) &&
+    whole(p.from, 1, last) &&
+    whole(p.to, p.from, last) &&
+    whole(p.each, 1, 20) &&
+    whole(p.rounds, 0, 20) &&
+    typeof p.turn === 'boolean'
+  )
+}
+
 export const useMemorise = create<Memorising>()(
-  persist(() => ({ plans: {}, hideText: false }) as Memorising, { name: 'tilawah:memorise' }),
+  persist(() => ({ plans: {}, hideText: false }) as Memorising, {
+    name: 'tilawah:memorise',
+    storage: saved as PersistStorage<Memorising>,
+    merge: (state) => ({
+      hideText: isRecord(state) && state.hideText === true,
+      plans: Object.fromEntries(Object.entries(isRecord(state) && isRecord(state.plans) ? state.plans : {}).filter(([n, p]) => fits(Number(n), p))) as Record<
+        number,
+        Plan
+      >,
+    }),
+  }),
 )
 
 export const planFor = (surah: number): Plan =>

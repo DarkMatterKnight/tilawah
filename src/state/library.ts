@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { read, write } from '@/lib/storage'
+import { persist, type PersistStorage } from 'zustand/middleware'
+import { isRecord, numbers, read, saved, whole, within, write } from '@/lib/storage'
 import { DEFAULT_NARRATION, findReciter } from '@/lib/reciters'
 
 interface Favorites {
@@ -16,13 +16,18 @@ export const useFavorites = create<Favorites>()(
   persist(() => ({ reciterIds: [], surahNumbers: [] }) as Favorites, {
     name: 'sama:favorites',
     version: 1,
+    storage: saved as PersistStorage<Favorites>,
     migrate: (state) => {
-      const old = state as Favorites
+      const ids = isRecord(state) && Array.isArray(state.reciterIds) ? state.reciterIds : []
       return {
-        reciterIds: [...new Set(old.reciterIds.map((id) => (id === LEGACY_ALAFASY ? ALAFASY : id)))],
-        surahNumbers: old.surahNumbers,
+        reciterIds: ids.map((id) => (id === LEGACY_ALAFASY ? ALAFASY : id)),
+        surahNumbers: isRecord(state) ? (state.surahNumbers as number[]) : [],
       }
     },
+    merge: (state) => ({
+      reciterIds: numbers(isRecord(state) && state.reciterIds, 1, 1e7),
+      surahNumbers: numbers(isRecord(state) && state.surahNumbers, 1, 114),
+    }),
   }),
 )
 
@@ -36,7 +41,14 @@ interface Khatam {
 }
 
 export const useKhatam = create<Khatam>()(
-  persist(() => ({ completed: [], khatamCount: 0 }) as Khatam, { name: 'sama:khatam' }),
+  persist(() => ({ completed: [], khatamCount: 0 }) as Khatam, {
+    name: 'sama:khatam',
+    storage: saved as PersistStorage<Khatam>,
+    merge: (state) => ({
+      completed: numbers(isRecord(state) && state.completed, 1, 114),
+      khatamCount: isRecord(state) && whole(state.khatamCount, 0, 1e6) ? state.khatamCount : 0,
+    }),
+  }),
 )
 
 /** Returns true when this surah completes a full khatam. */
@@ -64,6 +76,7 @@ const RECENT_MAX = 16
 
 /** Entries point at a recording; older ones may name one that no longer exists. */
 function repair(e: HistoryEntry): HistoryEntry | null {
+  if (!isRecord(e) || !whole(e.surahNumber, 1, 114) || !within(e.position, 0, 1e6)) return null
   if (e.reciterId === LEGACY_ALAFASY) return { ...e, reciterId: ALAFASY, moshafId: DEFAULT_NARRATION }
   if (e.reciterId < 0) return null
   if (e.moshafId) return e
@@ -73,13 +86,15 @@ function repair(e: HistoryEntry): HistoryEntry | null {
 
 export const getContinue = (): HistoryEntry | null => {
   const entry = read<HistoryEntry>('continue-listening')
-  return entry && repair(entry)
+  return entry ? repair(entry) : null
 }
 
 export const saveContinue = (entry: HistoryEntry) => write('continue-listening', entry)
 
-export const getRecent = (): HistoryEntry[] =>
-  (read<HistoryEntry[]>('recently-played') ?? []).map(repair).filter((e): e is HistoryEntry => e !== null)
+export const getRecent = (): HistoryEntry[] => {
+  const list = read<HistoryEntry[]>('recently-played')
+  return Array.isArray(list) ? list.map(repair).filter((e): e is HistoryEntry => e !== null) : []
+}
 
 export function addRecent(entry: HistoryEntry): void {
   const rest = getRecent().filter((e) => e.surahNumber !== entry.surahNumber || e.reciterId !== entry.reciterId)

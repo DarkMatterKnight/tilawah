@@ -128,6 +128,8 @@ function load(narration: Narration, surah: number, from: StartAt): void {
   getTimings(narration, surah).then((timings) => {
     if (mine !== generation) return
     set({ timings })
+    // Without times nobody knows which verse this is, so none is marked.
+    if (!timings) set({ ayah: 0 })
     if (get().loop) {
       if (!timings) set({ loop: null })
       // The recording began before we knew where the verse was.
@@ -139,14 +141,20 @@ function load(narration: Narration, surah: number, from: StartAt): void {
     window.setTimeout(() => {
       if (mine !== generation || get().timings !== undefined) return
       timingsLate = true
+      set({ ayah: 0 })
       begin()
     }, TIMINGS_WAIT_MS)
   }
 }
 
+// One recitation at a time: starting here pauses any other open tab.
+let tabs: BroadcastChannel | null = null
+const claimSound = () => tabs?.postMessage('playing')
+
 /** Must run inside the tap that asked for sound, or iOS refuses to play. */
 function attach(src: string): void {
   wantsPlay = true
+  claimSound()
   landing = null
   // Stay silent until we have moved to the right place in the recording.
   audio.muted = startAt !== null || !!get().loop?.yours
@@ -480,6 +488,7 @@ export function resume(): void {
   if (status === 'idle' || status === 'playing') return
   if (status === 'failed') return retry()
   wantsPlay = true
+  claimSound()
   set({ status: 'loading' })
   watchForStall()
   void audio.play().catch((error: DOMException) => error.name === 'NotAllowedError' && settle('paused'))
@@ -588,6 +597,10 @@ export function setupPlayer(): void {
   audio.volume = useSettings.getState().volume
   document.body.append(audio)
   listen()
+  if (typeof BroadcastChannel !== 'undefined') {
+    tabs = new BroadcastChannel('tilawah')
+    tabs.onmessage = () => ['playing', 'loading'].includes(get().status) && pause()
+  }
   bindControls({ play: resume, pause, next: () => step(1), previous, seek })
   window.setInterval(checkSleep, 1_000)
 }

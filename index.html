@@ -53,7 +53,7 @@
           return location.replace(other + location.search + location.hash)
         }
 
-        if (theme === 'system') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         root.dataset.theme = theme
         var bar = document.createElement('meta')
         bar.name = 'theme-color'

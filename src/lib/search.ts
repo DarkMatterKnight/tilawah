@@ -1,3 +1,4 @@
+import { SURAH_ALIASES } from '@/data/aliases'
 import { SURAHS, type Surah } from '@/data/surahs'
 import { WELL_KNOWN, type Reciter } from './reciters'
 
@@ -19,16 +20,29 @@ export function simplify(text: string): string {
     .trim()
 }
 
+const joined = (text: string) => simplify(text).replace(/ /g, '')
+/** "al kahf", "al-kahf" and "kahf" are the same name. */
+const bare = (text: string) => simplify(text.replace(/-/g, ' ')).replace(/^(al|ar|as|ash|ad|adh|an|at|az|aal) (e )?(?=\S{2})/, '').replace(/ /g, '')
+
 const surahIndex = SURAHS.map((s) => ({
   surah: s,
-  text: simplify(`${s.nameTransliteration} ${s.nameEnglish} ${s.nameArabic} ${s.nameTransliteration.replace(/^.+?-/, '')}`),
+  names: [s.nameTransliteration, s.nameEnglish, s.nameArabic, ...(SURAH_ALIASES[s.number] ?? [])].flatMap((n) => [joined(n), bare(n)]),
 }))
 
+/** Exact names first, then names that begin with the search, then the rest. */
 export function findSurahs(query: string): Surah[] {
-  const q = simplify(query).replace(/^(surah|surat|سوره) /, '')
-  if (!q) return SURAHS
-  if (/^\d+$/.test(q)) return SURAHS.filter((s) => String(s.number).startsWith(q))
-  return surahIndex.filter((e) => e.text.includes(q)).map((e) => e.surah)
+  const q = query.trim().replace(/^(surah|surat|sura|سورة|سوره)\s+/i, '')
+  if (!simplify(q)) return SURAHS
+  if (/^\d+$/.test(simplify(q))) return SURAHS.filter((s) => String(s.number).startsWith(simplify(q)))
+  const wanted = [joined(q), bare(q)]
+  return surahIndex
+    .map(({ surah, names }) => ({
+      surah,
+      rank: names.some((n) => wanted.includes(n)) ? 0 : names.some((n) => wanted.some((w) => n.startsWith(w))) ? 1 : names.some((n) => n.includes(wanted[0])) ? 2 : 3,
+    }))
+    .filter((r) => r.rank < 3)
+    .sort((x, y) => x.rank - y.rank)
+    .map((r) => r.surah)
 }
 
 export function findReciters(list: Reciter[], query: string): Reciter[] {
