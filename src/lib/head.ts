@@ -1,5 +1,6 @@
 import { getSurah, SURAHS } from '@/data/surahs'
-import { count } from './i18n'
+import { count, num } from './i18n'
+import { firstOn, PAGE_COUNT } from './pages'
 import { findReciter, useReciters, type Lang } from './reciters'
 import { href, type Location } from './router'
 
@@ -65,6 +66,17 @@ export function headFor({ lang, path }: Location): Head {
           [ar ? `سورة ${surah.nameArabic}` : `Surah ${surah.nameTransliteration}`, path],
         ]),
       },
+    )
+  }
+  const number = section === 'page' && /^[1-9]\d*$/.test(id ?? '') ? Number(id) : 0
+  if (number && number <= PAGE_COUNT) {
+    const s = getSurah(firstOn(number)[0])!
+    return page(
+      ar ? `الصفحة ${num(number, 'ar')} من المصحف، سورة ${s.nameArabic}` : `Page ${number} of the Quran, Surah ${s.nameTransliteration}`,
+      ar
+        ? `اقرأ الصفحة ${num(number, 'ar')} من مصحف المدينة كما طُبعت، واستمع إليها بصوت قارئك المفضّل.`
+        : `Read page ${number} of the Madinah Mushaf line for line as it is printed, and listen to it from the reciter you prefer.`,
+      { image: `${SITE}/share/surah-${s.number}.jpg` },
     )
   }
   const reciter = section === 'reciter' ? findReciter(Number(id)) : undefined
@@ -147,4 +159,5 @@ export const indexedPaths = (): string[] => [
   '/about',
   ...SURAHS.map((s) => `/surah/${s.number}`),
   ...useReciters.getState().list.map((r) => `/reciter/${r.id}`),
+  ...Array.from({ length: PAGE_COUNT }, (_, i) => `/page/${i + 1}`),
 ]

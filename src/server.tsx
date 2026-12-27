@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server'
 import { App } from './App'
 import { headFor, headHtml, indexedPaths } from './lib/head'
 import { setText, type SurahText } from './lib/quran'
+import { fontUrl } from './lib/pages'
 import { setReciters, unpack, useReciters, type Packed } from './lib/reciters'
 import { href, parse, ServerLocationProvider } from './lib/router'
 
@@ -25,4 +26,4 @@ export function renderPage(url: string) {
   }
 }
 
-export { headFor, href, indexedPaths }
+export { fontUrl, headFor, href, indexedPaths }

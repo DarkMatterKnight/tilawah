@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { audio, dock, expect, open, openPlayerOptions, playButton, playing, test } from './fixtures'
 
-const PAGES = ['/', '/surahs', '/surah/18', '/reciters', '/reciter/118', '/library', '/settings', '/search?q=kahf', '/about']
+const PAGES = ['/', '/surahs', '/surah/18', '/page/562', '/reciters', '/reciter/118', '/library', '/settings', '/search?q=kahf', '/about']
 const both = PAGES.flatMap((p) => [p, p === '/' ? '/ar' : `/ar${p}`])
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 const bar = (page: Page) => page.locator('meta[name="theme-color"]').getAttribute('content')
@@ -248,6 +248,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test(`accessibility: ${p} in ${scheme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme })
       await open(page, p)
+      if (p === '/page/562') await expect(page.locator('.mushaf-line')).toHaveCount(13)
       if (p.includes('surah/')) {
         await page.locator('#v1 .verse-ar').click()
         await playing(page)

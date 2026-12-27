@@ -109,9 +109,9 @@ test('first load stays small', async ({ page }) => {
   expect(size()).toBeLessThan(175_000)
 })
 
-test('the build stops if one mark in one verse changes', () => {
+test('the build stops if one mark in one verse, or one word on a page, changes', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'quran-'))
-  for (const d of ['public/data', 'scripts']) cpSync(d, path.join(dir, d), { recursive: true })
+  for (const d of ['public/data', 'scripts', 'src/data']) cpSync(d, path.join(dir, d), { recursive: true })
   const check = () => execFileSync('node', ['scripts/verify-text.mjs'], { cwd: dir, encoding: 'utf8', stdio: 'pipe' })
   expect(check()).toContain('6236 verses match')
   const file = path.join(dir, 'public/data/surah/112.json')
@@ -119,6 +119,10 @@ test('the build stops if one mark in one verse changes', () => {
   text.ar[0] = text.ar[0].replace(/\u064E/, '\u0650') // one fatha becomes a kasra
   writeFileSync(file, JSON.stringify(text))
   expect(check).toThrow(/112:1 differs/)
+  // Two words change places on one Mushaf page.
+  const sheet = path.join(dir, 'public/data/page/300.json')
+  writeFileSync(sheet, readFileSync(sheet, 'utf8').replace(/([\uFC43])([\uFC44])/, '$2$1'))
+  expect(check).toThrow(/Page 300: words are out of order/)
 })
 
 test('data saved by the earlier site is kept', async ({ page }) => {

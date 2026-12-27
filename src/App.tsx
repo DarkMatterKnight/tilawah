@@ -11,11 +11,13 @@ import { colours } from '@/data/covers'
 import { getSurah } from '@/data/surahs'
 import { headFor } from '@/lib/head'
 import { fetchDay, nextPrayer, type Prayer } from '@/lib/prayer'
+import { PAGE_COUNT } from '@/lib/pages'
 import { loadReciters, useReciters } from '@/lib/reciters'
 import { Link, useLang, useLocation } from '@/lib/router'
 import { About } from '@/pages/About'
 import { Home } from '@/pages/Home'
 import { Library } from '@/pages/Library'
+import { Mushaf } from '@/pages/Mushaf'
 import { ReciterPage, Reciters } from '@/pages/Reciters'
 import { Search } from '@/pages/Search'
 import { Settings } from '@/pages/Settings'
@@ -204,6 +206,7 @@ function Page() {
   if (missingList && ['', 'reciter', 'reciters'].includes(section)) return <ListFailed />
   if (extra === undefined) {
     if (section === 'surah' && /^\d+$/.test(id ?? '') && getSurah(Number(id))) return <SurahPage key={id} n={Number(id)} />
+    if (section === 'page' && /^[1-9]\d*$/.test(id ?? '') && Number(id) <= PAGE_COUNT) return <Mushaf page={Number(id)} />
     if (reciter) return <ReciterPage key={id} reciter={reciter} />
     if (id === undefined) {
       if (section === '') return <Home />

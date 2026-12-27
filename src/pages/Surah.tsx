@@ -3,6 +3,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Cover, CoverName, Swatch } from '@/components/Cover'
 import { MemoriseDialog, MemoriseStatus } from '@/components/Memorise'
 import { NarrationPicker } from '@/components/NarrationPicker'
+import { ReadingView } from '@/components/ReadingView'
 import { surahName, usableNarration } from '@/components/rows'
 import { shareLink, VerseDialog } from '@/components/ShareDialog'
 import { TextOptions } from '@/components/TextOptions'
@@ -10,6 +11,7 @@ import { Notice, Portrait } from '@/components/ui'
 import { colours } from '@/data/covers'
 import { getSurah } from '@/data/surahs'
 import { count, num } from '@/lib/i18n'
+import { pageOf } from '@/lib/pages'
 import { BASMALA, getText, hasBasmala, loadText, type SurahText } from '@/lib/quran'
 import { findNarration, findReciter, narrationLabel, type Lang } from '@/lib/reciters'
 import { href, Link, navigate, useLang, useLocation, type Translate } from '@/lib/router'
@@ -73,6 +75,14 @@ export function SurahPage({ n }: { n: number }) {
     follow()
     if (loaded && status !== 'idle') player.resume()
     else player.play(narrationId, n, target)
+  }
+
+  /** The page with the verse being recited, linked to, or at the top of the screen. */
+  const openMushaf = () => {
+    const { surah: s, ayah, status: now } = usePlayer.getState()
+    const top = [...document.querySelectorAll<HTMLElement>('.verse')].find((v) => v.getBoundingClientRect().bottom > pinned() + 24)
+    const verse = s === n && now !== 'idle' && ayah ? ayah : past ? Number(top?.dataset.ayah) : target
+    void navigate(href(`/page/${pageOf(n, verse || 1)}`, lang))
   }
 
   const choose = (id: number) => {
@@ -152,20 +162,22 @@ export function SurahPage({ n }: { n: number }) {
       </header>
 
       <div id="surah-bar" className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 -mx-5 bg-page px-5 lg:top-0 lg:-mx-10 lg:px-10">
-        <div className="mx-auto flex min-h-14 max-w-[44rem] items-center gap-3 border-b border-line">
+        <div className="mx-auto flex min-h-14 max-w-[44rem] items-center gap-2 border-b sm:gap-3 border-line">
           <button
-            className={`flex min-w-0 items-center gap-3 text-start transition-opacity duration-200 ${past ? '' : 'invisible opacity-0'}`}
+            className={`flex items-center gap-3 overflow-hidden text-start transition-[max-width,opacity] duration-200 ${past ? 'max-w-48 shrink-0 sm:shrink' : 'invisible -me-3 max-w-0 opacity-0'}`}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
             <Swatch surah={n} className="h-9 w-9 text-sm">
               {num(n, lang)}
             </Swatch>
-            <span className="truncate font-medium">{name}</span>
+            <span className="hidden truncate font-medium sm:block">{name}</span>
+            <span className="sr-only sm:hidden">{name}</span>
           </button>
+          <ReadingView value="verses" onMushaf={openMushaf} />
           <div className="ms-auto flex items-center" data-live>
-            <button className="btn px-3 text-ink hover:bg-raised" onClick={() => setLearning(0)} aria-haspopup="dialog">
+            <button className="btn gap-2 px-2.5 text-ink hover:bg-raised" onClick={() => setLearning(0)} aria-haspopup="dialog">
               <Repeat size={18} />
-              {t('memorise')}
+              <span className="max-[384px]:sr-only">{t('memorise')}</span>
             </button>
             <button className="icon-btn -me-2" onClick={() => setDisplay(true)} aria-label={t('display')} aria-haspopup="dialog">
               <ALargeSmall size={24} />

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useSyncExternalStore, type AnchorHTMLAttributes } from 'react'
 import { flushSync } from 'react-dom'
 import { translate, type Key } from './i18n'
+import { loadPage, loadRows, versesOn, PAGE_COUNT } from './pages'
 import { loadText } from './quran'
 import type { Lang } from './reciters'
 import { loadControls } from '@/components/controls'
@@ -39,14 +40,20 @@ const subscribe = (fn: () => void) => {
   return () => void listeners.delete(fn)
 }
 
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
 /** Fetches what a page needs so it appears complete instead of filling in. */
 export function prepare(path: string): Promise<unknown> {
   const surah = /^\/surah\/(\d+)$/.exec(path)
   if (surah) return loadText(Number(surah[1]))
+  const page = Number(/^\/page\/(\d+)$/.exec(path)?.[1])
+  if (page >= 1 && page <= PAGE_COUNT) {
+    const texts = [...new Set(versesOn(page).map(([s]) => s))].map(loadText)
+    // The font comes from another site, so never wait long for it.
+    return Promise.all([loadRows(page), ...texts, Promise.race([loadPage(page).catch(() => {}), wait(2500)])])
+  }
   return path === '/settings' || path === '/surahs' ? loadControls() : Promise.resolve()
 }
-
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 export async function navigate(url: string, options: { replace?: boolean; keepScroll?: boolean } = {}): Promise<void> {
   // Give the next page a moment to be ready, but never hold up a slow network.

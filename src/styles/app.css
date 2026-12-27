@@ -330,3 +330,75 @@
     }
   }
 }
+
+@layer components {
+  /* A Mushaf page: 15 lines, each as wide as the page. The fonts are drawn so
+     that a full line is 15.5 to 16 times the letter size. */
+  .mushaf-page {
+    container-type: inline-size;
+  }
+  .mushaf {
+    font-size: calc(100cqi / 16.4);
+    height: calc(15 * 1.92em);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  /* The first two pages have 8 short lines in larger letters. */
+  .mushaf-opening {
+    font-size: calc(100cqi / 12);
+    height: calc(8 * 1.92em);
+  }
+  .mushaf-row {
+    height: 1.92em;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1.92em;
+  }
+  .mushaf-line {
+    display: block;
+    text-align: center;
+    font-family: var(--page-font);
+  }
+  .mushaf-part > span {
+    cursor: pointer;
+  }
+  .mushaf-part[data-reciting] {
+    background: var(--tint);
+    color: var(--recited);
+    border-radius: 0.25em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  /* Until the page's font is ready its space is kept, empty. */
+  .mushaf-waiting {
+    overflow: hidden;
+  }
+  html.js .mushaf-waiting > * {
+    visibility: hidden;
+  }
+  .veiled-inline {
+    filter: blur(0.35em);
+    opacity: 0.6;
+  }
+  .turn-next {
+    animation: turn-next 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .turn-previous {
+    animation: turn-previous 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes turn-next {
+    from {
+      opacity: 0;
+      transform: translateX(-32px);
+    }
+  }
+  @keyframes turn-previous {
+    from {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+  }
+}

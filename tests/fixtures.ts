@@ -23,6 +23,8 @@ function silence(seconds: number): Buffer {
 export interface Hosts {
   /** Set to make every recording fail. */
   audioDown: boolean
+  /** Set to make the Mushaf's page fonts fail. */
+  fontsDown: boolean
   /** Length of every fake recording. */
   seconds: number
   /** Seconds each verse lasts, after a 2-second basmala. */
@@ -36,7 +38,7 @@ const verses = (n: number) => (JSON.parse(readFileSync(`public/data/surah/${n}.j
 export const test = base.extend<{ hosts: Hosts }>({
   hosts: [
     async ({ context }, use) => {
-      const hosts: Hosts = { audioDown: false, seconds: 60, verseSeconds: 3, requested: [] }
+      const hosts: Hosts = { audioDown: false, fontsDown: false, seconds: 60, verseSeconds: 3, requested: [] }
       await context.route(/^https?:\/\/(?!localhost)/, (route) => route.abort())
       await context.route(/mp3quran\.net\/.*\.mp3/, (route) => {
         hosts.requested.push(route.request().url())
@@ -52,6 +54,16 @@ export const test = base.extend<{ hosts: Hosts }>({
           body: body.subarray(from, to + 1),
         })
       })
+      // Any font will do: tests check what happens, not the lettering.
+      await context.route(/verses\.quran\.foundation/, (route) =>
+        hosts.fontsDown
+          ? route.abort()
+          : route.fulfill({
+              path: 'node_modules/@fontsource/amiri-quran/files/amiri-quran-latin-400-normal.woff2',
+              contentType: 'font/woff2',
+              headers: { 'access-control-allow-origin': '*' },
+            }),
+      )
       await context.route(/ayat_timing/, (route) => {
         const q = new URL(route.request().url()).searchParams
         const count = verses(Number(q.get('surah')))

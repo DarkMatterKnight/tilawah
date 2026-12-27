@@ -7,7 +7,7 @@ import { generateSW } from 'workbox-build'
 
 const DIST = 'dist'
 const SERVER = 'node_modules/.tilawah-server'
-const { headFor, href, indexedPaths, prepareData, renderPage } = await import(pathToFileURL(path.resolve(SERVER, 'server.js')))
+const { fontUrl, headFor, href, indexedPaths, prepareData, renderPage } = await import(pathToFileURL(path.resolve(SERVER, 'server.js')))
 const json = async (file) => JSON.parse(await readFile(file, 'utf8'))
 
 const texts = await Promise.all(Array.from({ length: 114 }, (_, i) => json(`public/data/surah/${i + 1}.json`)))
@@ -31,7 +31,9 @@ async function page(url, file, { empty = false } = {}) {
   // Every page has one heading; a page that failed to render has none.
   if (!empty && !/<h1/.test(html)) throw new Error(`${url} was built without its content`)
   const surah = /\/surah\/(\d+)$/.exec(url)
+  const mushaf = /\/page\/(\d+)$/.exec(url)
   const preload = [...FONTS[lang], data('reciters'), ...(surah ? [data(`surah/${surah[1]}`)] : [])]
+  if (mushaf) preload.push(data(`page/${mushaf[1]}`), `<link rel="preload" as="font" type="font/woff2" crossorigin href="${fontUrl(mushaf[1])}" />`)
   const out = template
     .replace('<html lang="en" dir="ltr"', `<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`)
     .replace('<!--head-->', () => [empty ? '<title>Tilawah</title>' : head, ...preload].join('\n    '))
@@ -85,7 +87,7 @@ const { count, size, warnings } = await generateSW({
   swDest: `${DIST}/sw.js`,
   globPatterns: ['assets/*.{js,css,woff2}', 'data/**/*.json', 'reciters/*.webp', '*.png', 'app.html', 'manifest.webmanifest'],
   // Only the scripts the two interface languages use.
-  globIgnores: ['assets/*-{vietnamese,extra,latin-ext}-*', 'assets/amiri-quran-latin*'],
+  globIgnores: ['assets/*-{vietnamese,extra,latin-ext}-*', 'assets/amiri-quran-latin*', 'data/page/*'],
   dontCacheBustURLsMatching: /^assets\//,
   // Cloudflare serves app.html at /app.
   manifestTransforms: [(entries) => ({ manifest: entries.map((e) => (e.url === 'app.html' ? { ...e, url: 'app' } : e)), warnings: [] })],
@@ -95,6 +97,12 @@ const { count, size, warnings } = await generateSW({
   clientsClaim: true,
   cleanupOutdatedCaches: true,
   runtimeCaching: [
+    {
+      // Mushaf pages that were opened once can be read offline.
+      urlPattern: ({ url }) => url.pathname.startsWith('/data/page/') || url.pathname.startsWith('/fonts/quran/'),
+      handler: 'CacheFirst',
+      options: { cacheName: 'mushaf', expiration: { maxEntries: 1300 }, cacheableResponse: { statuses: [200] } },
+    },
     {
       urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/covers/'),
       handler: 'StaleWhileRevalidate',

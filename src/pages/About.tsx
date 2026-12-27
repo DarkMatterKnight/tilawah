@@ -43,6 +43,22 @@ export function About() {
           </dd>
         </div>
         <div>
+          <dt className="font-semibold">{ar ? 'صفحات المصحف' : 'Mushaf pages'}</dt>
+          <dd>
+            {ar ? (
+              <>
+                مصحف المدينة، طبعة ١٤٢١هـ، بخطوط مجمع الملك فهد لطباعة المصحف الشريف. تُحمَّل الخطوط من{' '}
+                <A href="https://quran.foundation">مؤسسة القرآن</A> عند فتح الصفحة.
+              </>
+            ) : (
+              <>
+                The Madinah Mushaf, 1421 AH edition, in the lettering of the King Fahd Quran Printing Complex. Each page's font is loaded from{' '}
+                <A href="https://quran.foundation">Quran Foundation</A> when you open it.
+              </>
+            )}
+          </dd>
+        </div>
+        <div>
           <dt className="font-semibold">{ar ? 'الترجمة' : 'Translation'}</dt>
           <dd>{ar ? 'ترجمة صحيح إنترناشونال إلى الإنجليزية، كما ينشرها موقع القرآن الكريم.' : 'Saheeh International, as published on quran.com.'}</dd>
         </div>
