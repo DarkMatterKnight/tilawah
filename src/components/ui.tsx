@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { create } from 'zustand'
-import { PORTRAITS } from '@/data/portraits'
+import { reciterColours } from '@/data/covers'
+import { hasPortrait } from '@/data/portraits'
 import type { Reciter } from '@/lib/reciters'
 import { useLang } from '@/lib/router'
 import { SegmentControl, SwitchControl } from './controls'
@@ -133,28 +134,37 @@ export const Name = ({ children }: { children: string }) =>
     </Fragment>
   ))
 
-const SIZES = { sm: 'h-11 w-11 text-sm', md: 'h-20 w-20 text-xl sm:h-24 sm:w-24', lg: 'h-32 w-32 text-3xl sm:h-44 sm:w-44 sm:text-4xl' }
+const SIZES = { sm: 'h-11 w-11', md: 'h-20 w-20 sm:h-24 sm:w-24', lg: 'h-32 w-32 sm:h-44 sm:w-44' }
 
+/** A photo where there is one, otherwise the reciter's name as a picture. */
 export function Portrait({ reciter, size = 'sm' }: { reciter: Reciter; size?: keyof typeof SIZES }) {
-  const { lang } = useLang()
-  if (PORTRAITS[reciter.id]) {
+  const [broken, setBroken] = useState(0)
+  if (hasPortrait(reciter.id) && broken !== reciter.id) {
     return (
       <img
         src={`/reciters/${reciter.id}.webp`}
         alt=""
-        width={112}
-        height={112}
+        width={320}
+        height={320}
         loading="lazy"
         decoding="async"
+        data-portrait="photo"
+        onError={() => setBroken(reciter.id)}
         className={`${SIZES[size]} shrink-0 rounded-full bg-raised object-cover`}
       />
     )
   }
-  const words = reciter.name[lang].replace(/(^|\s)(Al-|El-|ال)/g, '$1').split(/\s+/)
-  const initials = lang === 'ar' ? words[0][0] : words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')
+  const name = reciter.name.ar.split(/\s+/).pop()!
   return (
-    <span aria-hidden className={`${SIZES[size]} flex shrink-0 items-center justify-center rounded-full bg-pressed font-medium text-soft`}>
-      {initials}
+    <span
+      aria-hidden
+      data-portrait="name"
+      className={`${SIZES[size]} ${reciterColours(reciter.id)} swatch flex shrink-0 items-center justify-center overflow-hidden rounded-full [container-type:inline-size]`}
+      style={{ '--turn': `${(reciter.id * 47) % 360}deg` } as CSSProperties}
+    >
+      <span lang="ar" className="-translate-y-[0.12em] whitespace-nowrap font-quran leading-none" style={{ fontSize: `${Math.min(36, 150 / name.length)}cqi` }}>
+        {name}
+      </span>
     </span>
   )
 }

@@ -86,7 +86,20 @@ export function About() {
         <div>
           <dt className="font-semibold">{ar ? 'صور القرّاء' : 'Portraits'}</dt>
           <dd>
-            <p>{ar ? 'من ويكيميديا كومنز، مع اقتصاصها:' : 'From Wikimedia Commons, cropped:'}</p>
+            <p>
+              {ar ? (
+                <>
+                  معظم الصور من تطبيق <A href="https://github.com/thebayaan/Bayaan">بيان</A> مفتوح المصدر، مع اقتصاصها. لا يذكر التطبيق أسماء المصوّرين.
+                  لتغيير صورة أو إزالتها، <A href="https://github.com/DarkMatterKnight/tilawah/issues">راسلنا هنا</A>.
+                </>
+              ) : (
+                <>
+                  Most photos come from the open-source app <A href="https://github.com/thebayaan/Bayaan">Bayaan</A>, cropped. It doesn't name the
+                  photographers. To have a photo changed or removed, <A href="https://github.com/DarkMatterKnight/tilawah/issues">tell us here</A>.
+                </>
+              )}
+            </p>
+            <p className="mt-3">{ar ? 'وهذه من ويكيميديا كومنز، مع اقتصاصها:' : 'These are from Wikimedia Commons, cropped:'}</p>
             <ul className="mt-2 grid gap-1 text-sm">
               {Object.entries(PORTRAITS).map(([id, p]) => (
                 <li key={id}>

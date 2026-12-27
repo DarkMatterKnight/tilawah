@@ -53,7 +53,7 @@ Don't edit `public/data/surah/` by hand. `npm run data:text` downloads it again 
 - Translation: Saheeh International.
 - Recordings and verse timings: [mp3quran.net](https://www.mp3quran.net).
 - Prayer times: [aladhan.com](https://aladhan.com). City names: bigdatacloud.com.
-- Portraits: Wikimedia Commons, credited on the site's About page.
+- Photos of reciters: Wikimedia Commons, credited one by one on the site's About page, and the open-source app [Bayaan](https://github.com/thebayaan/Bayaan). See `public/reciters/NOTICE.md`.
 
 ## Contributing
 
@@ -61,6 +61,6 @@ Issues and pull requests are welcome. Please keep it free of accounts, tracking 
 
 ## Licence
 
-MIT, except `src/components/reactbits/`. Those files come from [React Bits](https://reactbits.dev) under **MIT with the Commons Clause** (see the licence in that folder): you may use them in a site or app, but not sell or republish them as components.
+MIT, except the photos in `public/reciters/` (see the notice there) and `src/components/reactbits/`. The latter come from [React Bits](https://reactbits.dev) under **MIT with the Commons Clause** (see the licence in that folder): you may use them in a site or app, but not sell or republish them as components.
 
 May it benefit whoever listens.

@@ -48,6 +48,9 @@ const CHOSEN: Partial<Record<number, PaletteName>> = {
 
 export const paletteOf = (surah: number): PaletteName => CHOSEN[surah] ?? NAMES[(surah * 7) % NAMES.length]
 
+/** The same colours for people, so a reciter without a photo keeps one look. */
+export const reciterColours = (id: number) => `pal-${NAMES[(id * 5) % NAMES.length]}`
+
 /** The class that puts a surah's colours on an element and everything in it. */
 export const colours = (surah: number) => `pal-${paletteOf(surah)}`
 

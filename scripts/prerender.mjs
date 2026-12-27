@@ -93,7 +93,7 @@ await writeFile(
 const { count, size, warnings } = await generateSW({
   globDirectory: DIST,
   swDest: `${DIST}/sw.js`,
-  globPatterns: ['assets/*.{js,css,woff2}', 'data/**/*.json', 'reciters/*.webp', '*.png', 'app.html', 'manifest.webmanifest'],
+  globPatterns: ['assets/*.{js,css,woff2}', 'data/**/*.json', '*.png', 'app.html', 'manifest.webmanifest'],
   // Only the scripts the two interface languages use.
   globIgnores: ['assets/*-{vietnamese,extra,latin-ext}-*', 'assets/amiri-quran-latin*', 'data/page/*'],
   dontCacheBustURLsMatching: /^assets\//,
@@ -112,9 +112,9 @@ const { count, size, warnings } = await generateSW({
       options: { cacheName: 'mushaf', expiration: { maxEntries: 1300 }, cacheableResponse: { statuses: [200] } },
     },
     {
-      urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/covers/'),
+      urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(covers|reciters)\//.test(url.pathname),
       handler: 'StaleWhileRevalidate',
-      options: { cacheName: 'covers', expiration: { maxEntries: 228 }, cacheableResponse: { statuses: [200] } },
+      options: { cacheName: 'covers', expiration: { maxEntries: 500 }, cacheableResponse: { statuses: [200] } },
     },
     {
       // Pages come from the network whenever there is one, so an update is

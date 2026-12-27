@@ -1,4 +1,13 @@
-/** Freely licensed portraits from Wikimedia Commons, cropped. Everyone else gets initials. */
+import shared from './portraits.json'
+
+/**
+ * Reciters with a photo from the open-source app Bayaan. To take one away,
+ * delete it from scripts/portraits.json and run: npm run data:portraits
+ */
+export const SHARED_PORTRAITS: readonly number[] = shared
+export const hasPortrait = (id: number) => id in PORTRAITS || SHARED_PORTRAITS.includes(id)
+
+/** Freely licensed photos from Wikimedia Commons, cropped. */
 export const PORTRAITS: Record<number, { file: string; author: string; license: string }> = {
   30: { file: 'Saad al Ghamdi.jpg', author: 'الشيخ هيثم الدخين', license: 'CC BY-SA 4.0' },
   31: { file: 'Saud Shuraim doing the Khutbah.png', author: 'Sobi2203', license: 'CC BY-SA 4.0' },

@@ -13,6 +13,7 @@
     "test": "playwright test",
     "data:text": "node scripts/build-text.mjs",
     "data:pages": "node scripts/build-pages.mjs",
+    "data:portraits": "node scripts/build-portraits.mjs",
     "data:reciters": "node scripts/build-reciters.mjs",
     "data:covers": "node scripts/build-palettes.mjs && node scripts/build-covers.mjs",
     "data:images": "node scripts/build-images.mjs"
