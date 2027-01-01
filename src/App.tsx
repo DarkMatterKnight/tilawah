@@ -11,7 +11,6 @@ import { Messages, Notice, say } from '@/components/ui'
 import { findPassage, findRiwayah } from '@/data/aliases'
 import { colours } from '@/data/covers'
 import { getSurah } from '@/data/surahs'
-import { headFor } from '@/lib/head'
 import { fetchDay, nextPrayer, type Prayer } from '@/lib/prayer'
 import { getMore, loadMore, needsMore } from '@/lib/more'
 import { PAGE_COUNT } from '@/lib/pages'
@@ -24,6 +23,7 @@ import { SurahPage } from '@/pages/Surah'
 import { Surahs } from '@/pages/Surahs'
 import * as player from '@/player/engine'
 import { usePlayer } from '@/player/engine'
+import { followPages } from '@/player/follow'
 import { setSettings, useSettings } from '@/state/settings'
 import { openNowPlaying, useView } from '@/state/view'
 
@@ -59,6 +59,7 @@ function Shell() {
     player.dismissKhatam()
   }, [finished, t])
   useEffect(() => player.setPlayerLanguage(lang), [lang])
+  useEffect(() => followPages(() => say(t('khatamDone'))), [t])
 
   // Pages leave exactly enough room for whatever is docked at the bottom.
   useEffect(() => {
@@ -220,6 +221,7 @@ function Page() {
       const passage = findPassage(section)
       if (more && passage) return <more.Passage key={section} passage={passage} />
       if (section === '') return <Home />
+      if (more && section === 'khatam') return <more.Khatam />
       if (more && section === 'memorise') return <more.MemoriseHome />
       if (more && section === 'teaching') return <more.Teaching />
       if (more && section === 'riwayat') return <more.Riwayat />
@@ -231,6 +233,7 @@ function Page() {
       if (more && section === 'settings') return <more.Settings />
       if (more && section === 'search') return <more.Search />
       if (more && section === 'about') return <more.About />
+      if (more && section === 'privacy') return <more.Privacy />
     }
   }
   return <NotFound />
@@ -316,6 +319,9 @@ function Footer() {
         <Link to="/about" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">
           {t('about')}
         </Link>
+        <Link to="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">
+          {t('privacy')}
+        </Link>
         <a
           className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink"
           href={href(path, other)}
@@ -380,12 +386,20 @@ function useDocument(): void {
     document.documentElement.dir = location.lang === 'ar' ? 'rtl' : 'ltr'
   }, [location.lang])
 
+  const arrived = useRef(location)
   useEffect(() => {
-    const head = headFor(location)
-    document.title = head.title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', head.description)
-    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
-    if (canonical && head.canonical) canonical.href = head.canonical
+    // The first page arrives with its own title.
+    if (location === arrived.current) return
+    let current = true
+    void import('@/lib/head').then(({ headFor }) => {
+      if (!current) return
+      const head = headFor(location)
+      document.title = head.title
+      document.querySelector('meta[name="description"]')?.setAttribute('content', head.description)
+      const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+      if (canonical && head.canonical) canonical.href = head.canonical
+    }, () => undefined)
+    return () => void (current = false)
   }, [location])
 
   useEffect(() => {

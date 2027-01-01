@@ -1,0 +1,6 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "org.fourys.tilawah", "sha256_cert_fingerprints": ["C4:A3:BA:A8:56:E1:49:07:52:C7:7F:81:9D:33:AE:FC:28:A7:93:FC:6B:C3:BD:04:EA:1C:F9:4F:7C:06:3B:75"] }
+  }
+]

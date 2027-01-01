@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowLeft, Pause, Play, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Check, Pause, Play, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react'
 import { Cover, Swatch } from '@/components/Cover'
 import { FlowingText, type VerseActions } from '@/components/FlowingText'
@@ -6,6 +6,8 @@ import { MemoriseDialog, MemoriseStatus } from '@/components/Memorise'
 import { NarrationPicker } from '@/components/NarrationPicker'
 import { ReadingView } from '@/components/ReadingView'
 import { surahName, usableNarration } from '@/components/rows'
+import { usePortion } from '@/components/Today'
+import { say } from '@/components/ui'
 import { VerseDialog } from '@/components/ShareDialog'
 import { colours } from '@/data/covers'
 import { getSurah, JUZ_STARTS } from '@/data/surahs'
@@ -16,8 +18,13 @@ import { findNarration } from '@/lib/reciters'
 import { href, Link, navigate, useLang } from '@/lib/router'
 import * as player from '@/player/engine'
 import { usePlayer } from '@/player/engine'
+import { unread } from '@/lib/khatam'
+import { markPages, useKhatam } from '@/state/library'
 import { useMemorise } from '@/state/memorise'
 import { setSettings, useSettings } from '@/state/settings'
+
+/** Turning sooner than this is looking for a page, not reading one. */
+const READ_MS = 15_000
 
 type Turn = 'next' | 'previous' | ''
 
@@ -45,14 +52,18 @@ export function Mushaf({ page }: { page: number }) {
   const [picking, setPicking] = useState(0)
   const [turn, setTurn] = useState<Turn>('')
 
+  // A page that was open long enough to read counts once it is turned.
+  const since = useRef(Date.now())
+  useEffect(() => void (since.current = Date.now()), [page])
   const go = useCallback(
     (to: number) => {
       if (to < 1 || to > PAGE_COUNT || to === page) return
+      if (to === page + 1 && useKhatam.getState().plan && Date.now() - since.current > READ_MS && markPages(page)) say(t('khatamDone'))
       setTurn(to > page ? 'next' : 'previous')
       // Replacing keeps Back as the way out, however many pages were turned.
       void navigate(href(`/page/${to}`, lang), { replace: true, keepScroll: window.scrollY < 200 })
     },
-    [page, lang],
+    [page, lang, t],
   )
 
   // Turn the page with the recitation, unless the reader has gone elsewhere.
@@ -138,6 +149,7 @@ export function Mushaf({ page }: { page: number }) {
         </div>
       </div>
 
+      <PortionStrip page={page} />
       <PageNav page={page} go={go} />
 
       {now > 0 && now !== page && (
@@ -284,6 +296,33 @@ function Part({ segment: [surah, ayah, words, end], onPlay, onOpen }: VerseActio
         </button>
       )}
     </span>
+  )
+}
+
+/** Where this page falls in today's part, and a way to finish it. */
+function PortionStrip({ page }: { page: number }) {
+  const { t } = useLang()
+  const portion = usePortion()
+  const pages = useKhatam((s) => s.pages)
+  if (!portion || page < portion.from || page > portion.to) return null
+  const total = portion.to - portion.from + 1
+  const open = unread(pages, portion.from, portion.to).length > 0
+  return (
+    <div data-live className="mx-auto mt-5 flex max-w-[31rem] flex-wrap items-center justify-between gap-3 rounded-lg bg-raised px-4 py-2.5">
+      <p className="font-medium">
+        {t('todaysPart')} <span className="font-normal text-soft">{t('loopTimes', { a: page - portion.from + 1, b: total })}</span>
+      </p>
+      {!open ? (
+        <p className="text-sm">{t('partFinished')}</p>
+      ) : (
+        page === portion.to && (
+          <button className="btn-action" onClick={() => markPages(portion.from, portion.to) && say(t('khatamDone'))}>
+            <Check size={18} />
+            {t('finishPart')}
+          </button>
+        )
+      )}
+    </div>
   )
 }
 

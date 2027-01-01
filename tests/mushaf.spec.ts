@@ -110,3 +110,9 @@ test('without its font a page is still complete', async ({ page, hosts }) => {
 test('addresses that are not pages are not found', async ({ page }) => {
   for (const p of ['/page/0', '/page/605', '/page/x']) expect((await page.goto(p))!.status(), p).toBe(404)
 })
+
+test('the first two words of a page keep their distance', async ({ page }) => {
+  await open(page, '/page/2')
+  // The fonts would otherwise pull them a quarter of a letter into each other.
+  await expect(page.locator('.mushaf-line').first()).toHaveCSS('font-kerning', 'none')
+})

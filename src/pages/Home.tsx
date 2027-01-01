@@ -1,9 +1,9 @@
 import { Pause, Play } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
-import { PrayerDialog } from '@/components/PrayerDialog'
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Cover, CoverName } from '@/components/Cover'
 import { Learn, Passages } from '@/components/Related'
 import { SurahCard, surahName, usableNarration } from '@/components/rows'
+import { KhatamShelf, TodayPanel, usePortion } from '@/components/Today'
 import { Name, Portrait, SectionTitle } from '@/components/ui'
 import { AL_KAHF, DAILY, dailyFor, FRIDAY } from '@/data/daily'
 import { getSurah, POPULAR_SURAHS } from '@/data/surahs'
@@ -16,6 +16,8 @@ import { usePlayer } from '@/player/engine'
 import { getContinue, type HistoryEntry } from '@/state/library'
 import { useSettings } from '@/state/settings'
 
+const PrayerDialog = lazy(() => import('@/components/PrayerDialog').then((m) => ({ default: m.PrayerDialog })))
+
 export function Home() {
   const { t } = useLang()
   return (
@@ -24,7 +26,8 @@ export function Home() {
         <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">{t('homeTitle')}</h1>
         <PrayerLine />
       </div>
-      <PlayPanel />
+      <First />
+      <KhatamShelf />
       <Covers title={t('popularSurahs')} surahs={POPULAR_SURAHS} action={<SeeAll to="/surahs" />} />
       <WellKnown />
       <Passages />
@@ -58,6 +61,12 @@ function SeeAll({ to }: { to: string }) {
   )
 }
 
+/** Today's part comes first while there is one; otherwise something to play. */
+function First() {
+  const portion = usePortion()
+  return portion ? <TodayPanel portion={portion} /> : <PlayPanel />
+}
+
 function PrayerLine() {
   const { lang, t } = useLang()
   const [open, setOpen] = useState(false)
@@ -83,7 +92,11 @@ function PrayerLine() {
       >
         {text}
       </button>
-      {open && <PrayerDialog onClose={() => setOpen(false)} />}
+      {open && (
+        <Suspense fallback={null}>
+          <PrayerDialog onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
     </p>
   )
 }

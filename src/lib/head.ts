@@ -209,6 +209,12 @@ export function headFor({ lang, path }: Location): Head {
     memorise: ar
       ? ['موقع تكرار الآيات للحفظ بصوت قارئك المفضّل', 'كرّر آيات القرآن للحفظ: اختر السورة والآيات والقارئ وعدد التكرار، مع وقت للترديد وإخفاء النص. وللمعلّمين رابط جاهز لكل واجب. مجاناً وبلا حساب.']
       : ['Repeat Quran Verses to Memorise Them', 'Repeat any verses of the Quran to memorise them: choose the reciter and the repeats, with time to recite. Teachers can send a ready-made link. Free, no account.'],
+    privacy: ar
+      ? ['الخصوصية في الموقع والتطبيق', 'ما يحفظه موقع تلاوة وتطبيقه على جهازك، وما يُجلب من الإنترنت، وأذونات التطبيق. بلا حسابات ولا إعلانات ولا بيع للبيانات.']
+      : ['Privacy on the Website and in the App', 'What the Tilawah website and Android app keep on your device, what they fetch from the internet, and why the app asks for permissions.'],
+    khatam: ar
+      ? ['جدول ختم القرآن في رمضان أو في شهر أو أسبوع', 'اختم القرآن الكريم في المدة التي تختارها: ورد يومي بالصفحات، في رمضان أو في شهر أو ١٠ أيام أو أسبوع، قراءة أو استماعاً، مع تذكير يومي. مجاناً.']
+      : ['Finish the Quran in Ramadan or Any Number of Days', 'Finish the whole Quran in Ramadan, a month, ten days or a week. Each day has its pages to read or hear, with a daily reminder. Free, no account.'],
     teaching: ar
       ? ['المصحف المعلّم للأطفال والكبار: الحصري والمنشاوي', 'المصحف المعلّم بصوت محمود خليل الحصري ومحمد صديق المنشاوي وغيرهما، تلاوة متأنّية للتعليم والحفظ، استماع وتحميل mp3 مع تتبّع الآيات.']
       : ['Teaching Recitations of the Quran for Children and Adults', 'Slow recitations of the Quran made for learning, by Al-Husary, El-Minshawi and others, with the text to follow and downloads.'],
@@ -336,7 +342,9 @@ export const indexedPaths = (): Record<string, string[]> => ({
     '/surahs',
     '/reciters',
     '/about',
+    '/privacy',
     '/memorise',
+    '/khatam',
     '/teaching',
     '/short-surahs',
     '/mushaf',
