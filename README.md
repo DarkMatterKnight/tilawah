@@ -15,6 +15,8 @@ The website lives on the `main` branch: https://quran.4ys.org
 - **Teach:** a notebook for students. Touch each word a student misses, give a mark, and send a report with the next homework as a link.
 - **Offline:** the text is inside the app, and any surah can be downloaded.
 
+Ready to install: [`release/tilawah-1.0.0.apk`](release/tilawah-1.0.0.apk), for Android 8 and newer.
+
 ## Building
 
 Needs JDK 21 and the Android SDK. Gradle fetches the rest.
