@@ -233,6 +233,7 @@ function Page() {
       if (more && section === 'settings') return <more.Settings />
       if (more && section === 'search') return <more.Search />
       if (more && section === 'about') return <more.About />
+      if (more && section === 'privacy') return <more.Privacy />
     }
   }
   return <NotFound />
@@ -317,6 +318,9 @@ function Footer() {
       <div className="flex flex-wrap items-center gap-x-6 border-t border-line pt-3">
         <Link to="/about" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">
           {t('about')}
+        </Link>
+        <Link to="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">
+          {t('privacy')}
         </Link>
         <a
           className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink"

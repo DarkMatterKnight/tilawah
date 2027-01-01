@@ -1,6 +1,5 @@
 import { Pause, Play } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
-import { PrayerDialog } from '@/components/PrayerDialog'
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Cover, CoverName } from '@/components/Cover'
 import { Learn, Passages } from '@/components/Related'
 import { SurahCard, surahName, usableNarration } from '@/components/rows'
@@ -16,6 +15,8 @@ import * as player from '@/player/engine'
 import { usePlayer } from '@/player/engine'
 import { getContinue, type HistoryEntry } from '@/state/library'
 import { useSettings } from '@/state/settings'
+
+const PrayerDialog = lazy(() => import('@/components/PrayerDialog').then((m) => ({ default: m.PrayerDialog })))
 
 export function Home() {
   const { t } = useLang()
@@ -91,7 +92,11 @@ function PrayerLine() {
       >
         {text}
       </button>
-      {open && <PrayerDialog onClose={() => setOpen(false)} />}
+      {open && (
+        <Suspense fallback={null}>
+          <PrayerDialog onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
     </p>
   )
 }

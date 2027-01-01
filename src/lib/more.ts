@@ -14,7 +14,7 @@ export const loadMore = () =>
     },
   ))
 
-const SECTIONS = ['about', 'library', 'search', 'settings', 'juz', 'khatam', 'memorise', 'teaching', 'riwayat', 'short-surahs', 'mushaf']
+const SECTIONS = ['about', 'library', 'search', 'settings', 'juz', 'khatam', 'privacy', 'memorise', 'teaching', 'riwayat', 'short-surahs', 'mushaf']
 /** Whether an address is one of those pages. */
 export const needsMore = (path: string) => {
   const [, section, id, extra] = path.split('/')
