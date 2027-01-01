@@ -1,4 +1,4 @@
-import starts from '@/data/pages.json'
+import starts from '@/data/pages.json' with { type: 'json' }
 import { JUZ_ALIASES } from '@/data/aliases'
 import { JUZ_STARTS, SURAHS } from '@/data/surahs'
 import type { Lang } from './reciters'

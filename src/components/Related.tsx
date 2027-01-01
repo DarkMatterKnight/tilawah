@@ -1,3 +1,4 @@
+import { BookOpen, GraduationCap, ListMusic, Repeat } from 'lucide-react'
 import { ASKED_RECITERS, ASKED_SURAHS, PASSAGES, SURAH_ALIASES } from '@/data/aliases'
 import { colours } from '@/data/covers'
 import { getSurah, type Surah } from '@/data/surahs'
@@ -7,7 +8,7 @@ import { useReciters, WELL_KNOWN, type Reciter } from '@/lib/reciters'
 import { Link, useLang } from '@/lib/router'
 import { SectionTitle, Portrait } from './ui'
 
-const LINK = 'inline-flex min-h-8 items-center underline underline-offset-4 hover:text-soft'
+const LINK = 'inline-flex min-h-11 min-w-11 items-center underline underline-offset-4 hover:text-soft'
 
 /** Passages people know by name, and the juz most often read on its own. */
 export function Passages({ surah }: { surah?: number }) {
@@ -18,11 +19,11 @@ export function Passages({ surah }: { surah?: number }) {
   return (
     <section className="mt-10 sm:mt-14">
       <SectionTitle>{t('passages')}</SectionTitle>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="index grid grid-cols-2 gap-x-6 lg:grid-cols-4">
         {list.map((p) => (
           <li key={p.to}>
-            <Link to={p.to} className={`swatch ${colours(p.surah)} flex h-full min-h-16 items-center rounded-lg px-5 py-4 font-medium leading-snug hover:underline`}>
-              {p.name}
+            <Link to={p.to}>
+              <span className="leading-snug [text-wrap:balance]">{p.name}</span>
             </Link>
           </li>
         ))}
@@ -37,18 +38,19 @@ export function Learn() {
   return (
     <section className="mt-10 sm:mt-14">
       <SectionTitle>{t('learn')}</SectionTitle>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="index grid gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
         {(
           [
-            ['/memorise', 'repeatTitle', 36],
-            ['/teaching', 'teaching', 18],
-            ['/short-surahs', 'shortSurahsTitle', 112],
-            ['/mushaf', 'mushafTitle', 2],
+            ['/memorise', 'repeatTitle', Repeat],
+            ['/teaching', 'teaching', GraduationCap],
+            ['/short-surahs', 'shortSurahsTitle', ListMusic],
+            ['/mushaf', 'mushafTitle', BookOpen],
           ] as const
-        ).map(([to, key, surah]) => (
+        ).map(([to, key, Icon]) => (
           <li key={to}>
-            <Link to={to} className={`swatch ${colours(surah)} flex h-full min-h-16 items-center rounded-lg px-5 py-4 font-medium leading-snug hover:underline`}>
-              {t(key)}
+            <Link to={to} className="!justify-start">
+              <Icon size={20} className="shrink-0 text-soft" />
+              <span className="leading-snug">{t(key)}</span>
             </Link>
           </li>
         ))}
@@ -92,7 +94,7 @@ export function AboutSurah({ surah: s }: { surah: Surah }) {
         {t('aboutSurah', { name })}
       </h2>
       <p className="mt-3 leading-relaxed">{surahFacts(s, lang)}</p>
-      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-[0.9375rem] leading-8">
+      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 items-center text-[0.9375rem] leading-relaxed [&>dt]:min-h-11 [&>dt]:content-center">
         <dt className="text-soft">{t('verses')}</dt>
         <dd>{num(s.ayahCount, lang)}</dd>
         <dt className="text-soft">{t('revelation')}</dt>

@@ -158,8 +158,11 @@ test('data saved by the earlier site is kept', async ({ page }) => {
   await open(page, '/library')
   await expect(page.getByRole('link', { name: /Mishary Alafasy/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Al-Sudais/ })).toBeVisible()
-  await expect(page.getByText('2 of 114 surahs')).toBeVisible()
+  // Page 1 is Al-Fatihah's; page 604 also holds two surahs that were not heard.
+  await expect(page.getByText(/^1 of 604 pages read/)).toBeVisible()
+  await open(page, '/khatam')
   await expect(page.getByText('Completed once')).toBeVisible()
+  await open(page, '/library')
   await expect(page.getByRole('link', { name: /Ya-Sin.*Al-Husary/ })).toBeVisible()
   await open(page, '/settings')
   await expect(page.getByText('Cairo')).toBeVisible()

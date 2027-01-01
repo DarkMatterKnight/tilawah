@@ -1,4 +1,4 @@
-import shared from './portraits.json'
+import shared from './portraits.json' with { type: 'json' }
 
 /**
  * Reciters with a photo from the open-source app Bayaan. To take one away,

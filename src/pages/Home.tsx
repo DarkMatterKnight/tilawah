@@ -4,6 +4,7 @@ import { PrayerDialog } from '@/components/PrayerDialog'
 import { Cover, CoverName } from '@/components/Cover'
 import { Learn, Passages } from '@/components/Related'
 import { SurahCard, surahName, usableNarration } from '@/components/rows'
+import { KhatamShelf, TodayPanel, usePortion } from '@/components/Today'
 import { Name, Portrait, SectionTitle } from '@/components/ui'
 import { AL_KAHF, DAILY, dailyFor, FRIDAY } from '@/data/daily'
 import { getSurah, POPULAR_SURAHS } from '@/data/surahs'
@@ -24,7 +25,8 @@ export function Home() {
         <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-4xl">{t('homeTitle')}</h1>
         <PrayerLine />
       </div>
-      <PlayPanel />
+      <First />
+      <KhatamShelf />
       <Covers title={t('popularSurahs')} surahs={POPULAR_SURAHS} action={<SeeAll to="/surahs" />} />
       <WellKnown />
       <Passages />
@@ -56,6 +58,12 @@ function SeeAll({ to }: { to: string }) {
       {t('seeAll')}
     </Link>
   )
+}
+
+/** Today's part comes first while there is one; otherwise something to play. */
+function First() {
+  const portion = usePortion()
+  return portion ? <TodayPanel portion={portion} /> : <PlayPanel />
 }
 
 function PrayerLine() {

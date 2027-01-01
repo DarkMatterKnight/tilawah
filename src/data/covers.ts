@@ -1,4 +1,4 @@
-import palettes from './palettes.json'
+import palettes from './palettes.json' with { type: 'json' }
 
 export type PaletteName = keyof typeof palettes
 export const PALETTES = palettes

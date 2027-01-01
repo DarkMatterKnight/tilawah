@@ -1,4 +1,4 @@
-import juz from './juz.json'
+import juz from './juz.json' with { type: 'json' }
 
 export interface Surah {
   number: number
