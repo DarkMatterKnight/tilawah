@@ -67,7 +67,7 @@
     <string name="sleep_fade">The sound fades out slowly at the end.</string>
     <string name="night">Night screen</string>
     <string name="night_hint">Touch the screen for the controls</string>
-    <string name="failed">The recording couldn’t be loaded. Check your connection.</string>
+    <string name="failed">Couldn’t load it. Check your connection.</string>
     <string name="retry">Try again</string>
     <string name="memorise">Memorise</string>
     <string name="memorise_title">Repeat to memorise</string>
@@ -118,7 +118,7 @@
     <string name="cancel">Cancel</string>
     <string name="reminder">Daily reminder</string>
     <string name="reminder_at">Every day at %1$s</string>
-    <string name="reminder_hint">A quiet notification with your part for the day.</string>
+    <string name="reminder_hint">A quiet notification with what there is to do today.</string>
     <string name="reminder_blocked">Notifications are turned off for this app in your phone’s settings.</string>
     <string name="open_settings">Open settings</string>
     <string name="widget_about">Your part of the Quran for today</string>
@@ -136,7 +136,6 @@
     <string name="location_failed">Your location couldn’t be found. Turn on location and try again.</string>
     <string name="method">Calculation method</string>
     <string name="prayer_note">Calculated, so they can differ by a few minutes from your mosque.</string>
-    <string name="next_prayer">%1$s at %2$s</string>
     <string name="fajr">Fajr</string>
     <string name="dhuhr">Dhuhr</string>
     <string name="asr">Asr</string>
@@ -184,10 +183,10 @@
     <string name="recording">Recording. Recite now.</string>
     <string name="mic_blocked">The microphone is turned off for this app in your phone’s settings.</string>
     <string name="me">Me</string>
+    <string name="the_reciter">Reciter</string>
     <string name="delete">Delete</string>
     <string name="choose_part">Choose the verses</string>
     <string name="choose_surah">Choose a surah</string>
-    <string name="add_student">Add a student</string>
     <string name="student_name">Student’s name</string>
     <string name="add">Add</string>
     <string name="no_lessons">No lessons yet</string>

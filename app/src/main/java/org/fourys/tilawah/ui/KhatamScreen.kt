@@ -141,7 +141,7 @@ private fun Setup(day: LocalDate) {
 }
 
 @Composable
-private fun ReminderSetting(modifier: Modifier) {
+fun ReminderSetting(modifier: Modifier) {
     val context = LocalContext.current
     val minutes = Store.khatam.flow.collectAsStateWithLifecycle().value.reminder
     var choosing by remember { mutableStateOf(false) }

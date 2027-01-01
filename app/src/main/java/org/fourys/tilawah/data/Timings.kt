@@ -9,6 +9,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -27,12 +28,15 @@ object Timings {
 
     fun canFollow(narration: Narration, surah: Int) = narration.hafsNumbering || surah in sameInAllReadings
 
-    /** Start of each verse in milliseconds, or null when the recording cannot be followed. */
+    /**
+     * Start of each verse in milliseconds, or null when the recording cannot be followed.
+     * Throws when there is no connection, which says nothing about the recording.
+     */
     suspend fun get(narration: Narration, surah: Int): LongArray? = withContext(Dispatchers.IO) {
         if (!canFollow(narration, surah)) return@withContext null
         val file = File(folder, "${narration.id}-$surah.json")
-        val text = if (file.exists()) file.readText() else runCatching { fetch("https://www.mp3quran.net/api/v3/ayat_timing?surah=$surah&read=${narration.id}") }.getOrNull()
-        val times = text?.let { parse(it, Quran.surah(surah).verses) }
+        val text = if (file.exists()) file.readText() else fetch("https://www.mp3quran.net/api/v3/ayat_timing?surah=$surah&read=${narration.id}")
+        val times = parse(text, Quran.surah(surah).verses)
         if (times != null && !file.exists()) file.writeText(text)
         times
     }
@@ -51,7 +55,7 @@ object Timings {
         c.connectTimeout = 10_000
         c.readTimeout = 15_000
         return try {
-            check(c.responseCode == 200)
+            if (c.responseCode != 200) throw IOException("Verse times: ${c.responseCode}")
             c.inputStream.bufferedReader().use { it.readText() }
         } finally {
             c.disconnect()

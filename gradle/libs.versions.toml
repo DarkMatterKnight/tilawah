@@ -15,6 +15,7 @@ robolectric = "4.18.1"
 roborazzi = "1.85.0"
 serialization = "1.13.0"
 splash = "1.2.0"
+work = "2.12.0"
 
 [libraries]
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
@@ -42,6 +43,8 @@ roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = 
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 splash = { module = "androidx.core:core-splashscreen", version.ref = "splash" }
+
+work = { module = "androidx.work:work-runtime", version.ref = "work" }
 
 [plugins]
 android = { id = "com.android.application", version.ref = "agp" }

@@ -1,10 +1,11 @@
 package org.fourys.tilawah
 
 import android.content.Context
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -85,12 +86,22 @@ class ShotsTest(private val name: String, private val route: String?, private va
             }
         }
         rule.mainClock.advanceTimeBy(1500)
+        fun press(x: Float, y: Float) {
+            rule.onRoot().performTouchInput { click(Offset(width * x, height * y)) }
+            rule.mainClock.advanceTimeBy(400)
+        }
+        // In use, not empty: two slips marked, and the first verse uncovered.
+        if ("store" in name && "hear" in name) { press(0.72f, 0.235f); press(0.4f, 0.41f); press(0.4f, 0.41f) }
+        if ("store" in name && "test" in name) press(if ("ar" in name) 0.3f else 0.7f, 0.945f)
         rule.onRoot().captureRoboImage("build/shots/$name.png")
     }
 
     companion object {
         private const val AR = "ar-rEG-w393dp-h852dp-xhdpi"
         private const val EN = "en-rGB-w393dp-h852dp-xhdpi"
+        /** The pictures for the store page; store/pictures.cjs puts a line of text above each. */
+        private val STORE = listOf("player" to "player", "khatam" to "khatam", "page" to "page/106", "test" to "test/67/1/5?page=562", "learn" to "learn", "hear" to "hear/1/67/1/5", "surah" to "surah/67")
+        private val DARK = setOf("player", "khatam")
         private const val WIDE = "ar-rEG-w1000dp-h700dp-land-mdpi"
 
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
@@ -111,6 +122,7 @@ class ShotsTest(private val name: String, private val route: String?, private va
             arrayOf("player-turn-ar-light", "player-turn", AR, Look.Light, false), arrayOf("night-ar", "night", AR, Look.Dark, false),
             arrayOf("surah-wide-light", "surah/67", WIDE, Look.Light, false), arrayOf("home-small-big-text", null, "ar-rEG-w320dp-h640dp-xhdpi", Look.Light, true),
             arrayOf("test-small", "test/67/1/5?page=562", "en-rGB-w320dp-h640dp-xhdpi", Look.Dark, true),
+            *STORE.flatMap { (name, route) -> listOf(arrayOf<Any?>("store-ar-$name", route, "ar-rEG-w360dp-h720dp-xxhdpi", if (name in DARK) Look.Dark else Look.Light, true), arrayOf<Any?>("store-en-$name", route, "en-rGB-w360dp-h720dp-xxhdpi", if (name in DARK) Look.Dark else Look.Light, true)) }.toTypedArray(),
             arrayOf("home-wide-dark", null, WIDE, Look.Dark, true),
         )
     }

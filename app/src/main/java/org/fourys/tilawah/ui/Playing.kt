@@ -1,8 +1,8 @@
 package org.fourys.tilawah.ui
 
-import android.app.Activity
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -53,7 +53,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -99,7 +98,7 @@ fun MiniPlayer(now: Now, open: () -> Unit) {
             Cover(now.surah, Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)))
             Column(Modifier.weight(1f)) {
                 Txt(t(R.string.surah_name, Quran.surah(now.surah).name(arabic)), style = Strong, lines = 1)
-                Txt(if (now.failed) t(R.string.failed) else planLine(now) ?: narration.first.name(arabic), style = Small, color = tones.soft, lines = 1)
+                Txt(if (now.failed) t(R.string.failed) else planLine(now) ?: narration.first.name(arabic), style = Small, color = tones.soft, lines = if (now.failed) 2 else 1)
             }
             PlayButton(now, 48, tones.ink, tones.page)
         }
@@ -276,7 +275,7 @@ private fun PlayerOptions(now: Now, close: () -> Unit, night: () -> Unit) = Shee
 @Composable
 fun NightScreen(now: Now, close: () -> Unit) {
     BackHandler(onBack = close)
-    val window = (LocalContext.current as? Activity)?.window
+    val window = LocalActivity.current?.window
     DisposableEffect(window) {
         val before = window?.attributes?.screenBrightness
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

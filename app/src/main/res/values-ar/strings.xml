@@ -67,7 +67,7 @@
     <string name="sleep_fade">ينخفض الصوت تدريجياً في النهاية.</string>
     <string name="night">شاشة الليل</string>
     <string name="night_hint">المس الشاشة لتظهر الأزرار</string>
-    <string name="failed">تعذّر تحميل التسجيل. تحقّق من الاتصال بالإنترنت.</string>
+    <string name="failed">تعذّر التحميل. تحقّق من الاتصال بالإنترنت.</string>
     <string name="retry">حاول مرة أخرى</string>
     <string name="memorise">الحفظ</string>
     <string name="memorise_title">كرّر لتحفظ</string>
@@ -118,7 +118,7 @@
     <string name="cancel">إلغاء</string>
     <string name="reminder">تذكير يومي</string>
     <string name="reminder_at">كل يوم الساعة %1$s</string>
-    <string name="reminder_hint">إشعار هادئ فيه ورد اليوم.</string>
+    <string name="reminder_hint">إشعار هادئ فيه ورد اليوم ومراجعته.</string>
     <string name="reminder_blocked">الإشعارات معطّلة لهذا التطبيق في إعدادات الهاتف.</string>
     <string name="open_settings">افتح الإعدادات</string>
     <string name="widget_about">وردك من القرآن لهذا اليوم</string>
@@ -136,7 +136,6 @@
     <string name="location_failed">تعذّر تحديد موقعك. فعّل خدمة الموقع وحاول مرة أخرى.</string>
     <string name="method">طريقة الحساب</string>
     <string name="prayer_note">المواقيت محسوبة، وقد تختلف دقائق عن مسجدك.</string>
-    <string name="next_prayer">%1$s الساعة %2$s</string>
     <string name="fajr">الفجر</string>
     <string name="dhuhr">الظهر</string>
     <string name="asr">العصر</string>
@@ -184,10 +183,10 @@
     <string name="recording">جارٍ التسجيل، اقرأ الآن.</string>
     <string name="mic_blocked">الميكروفون معطّل لهذا التطبيق في إعدادات الهاتف.</string>
     <string name="me">أنا</string>
+    <string name="the_reciter">القارئ</string>
     <string name="delete">حذف</string>
     <string name="choose_part">اختر الآيات</string>
     <string name="choose_surah">اختر سورة</string>
-    <string name="add_student">أضف طالباً</string>
     <string name="student_name">اسم الطالب</string>
     <string name="add">أضف</string>
     <string name="no_lessons">لا دروس بعد</string>

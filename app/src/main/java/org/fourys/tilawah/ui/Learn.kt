@@ -150,6 +150,7 @@ fun Learn(go: (String) -> Unit, pad: PaddingValues) {
         item { Lead(R.drawable.ic_repeat, t(R.string.learn_new), t(R.string.learn_new_text)) { choosing = "repeat" } }
         item { Lead(R.drawable.ic_hide, t(R.string.test_self), t(R.string.test_text)) { choosing = "test" } }
         item { Lead(R.drawable.ic_mic, t(R.string.my_recordings), t(R.string.recordings_text)) { go("recordings") } }
+        if (hifz.cards.isNotEmpty()) item { ReminderSetting(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) }
         item { Section(t(R.string.for_teachers), Modifier.padding(top = 18.dp)) }
         item { Lead(R.drawable.ic_notebook, t(R.string.notebook), t(R.string.notebook_text)) { go("students") } }
     }
@@ -386,7 +387,7 @@ fun Compare(file: File, surah: Int, from: Int, to: Int, recorder: Recorder, modi
             }
             playing = !playing
         }
-        Action(org.fourys.tilawah.data.Reciters.find(narration)?.first?.name(arabic).orEmpty(), Modifier.weight(1.6f), R.drawable.ic_play, Kind.Quiet) {
+        Action(t(R.string.the_reciter), Modifier.weight(1f), R.drawable.ic_play, Kind.Quiet) {
             recorder.stopPlaying()
             playing = false
             Engine.memorise(Plan(surah, from, to, each = 1), narration)

@@ -69,7 +69,8 @@ android {
     }
     lint {
         abortOnError = true
-        warningsAsErrors = false
+        // The whole module opts in to Media3's newer parts, see compilerOptions below.
+        disable += "UnsafeOptInUsageError"
     }
 }
 
@@ -95,6 +96,7 @@ dependencies {
     implementation(libs.navigation)
     implementation(libs.serialization)
     implementation(libs.splash)
+    implementation(libs.work) // newer than the one the widget library asks for
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)

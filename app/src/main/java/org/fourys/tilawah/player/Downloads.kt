@@ -59,7 +59,7 @@ object Downloads {
         prefs.edit { putLong(key, manager.enqueue(request)) }
         state.value += key to 0f
         // The verse times come along, so it can be followed without a connection too.
-        scope.launch { Timings.get(recording, surah) }
+        scope.launch { runCatching { Timings.get(recording, surah) } }
         watch()
     }
 

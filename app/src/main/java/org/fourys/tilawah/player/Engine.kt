@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -256,7 +257,16 @@ object Engine {
         state.update { it.copy(ayah = 0, followed = true) }
         timesJob?.cancel()
         timesJob = scope.launch {
-            val found = Reciters.find(narration)?.second?.let { Timings.get(it, surah) }
+            val recording = Reciters.find(narration)?.second ?: return@launch
+            var found: LongArray? = null
+            // Without a connection it keeps trying, more and more patiently.
+            var wait = 4_000L
+            while (true) {
+                val answer = runCatching { Timings.get(recording, surah) }
+                if (answer.isSuccess) { found = answer.getOrNull(); break }
+                delay(wait)
+                wait = minOf(wait * 2, 60_000)
+            }
             if (timesFor != key) return@launch
             times = found
             state.update { it.copy(followed = found != null) }

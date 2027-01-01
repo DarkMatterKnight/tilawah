@@ -47,7 +47,7 @@ fun routeFor(link: Uri): String? {
         "juz" -> if (number in 1..30) "page/${org.fourys.tilawah.data.Quran.juzPages(number).first}" else null
         "reciter" -> if (org.fourys.tilawah.data.Reciters.reciter(number) != null) "reciter/$number" else null
         "memorise" -> org.fourys.tilawah.player.Plan.read(link)?.let { "memorise?link=${Uri.encode(link.toString())}" } ?: if (number in 1..114) "surah/$number" else null
-        "khatam" -> "khatam"
+        "khatam", "learn" -> path.first()
         else -> null
     }
 }

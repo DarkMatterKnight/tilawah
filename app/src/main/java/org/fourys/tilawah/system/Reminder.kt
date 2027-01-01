@@ -48,15 +48,17 @@ object Reminder {
         val day = LocalDate.now().toEpochDay()
         Store.khatam.update { Khatam.onDay(it, day) }
         val state = Store.khatam.value
-        val part = state.today ?: return
-        if (part.pages.all { state.pages.has(it) }) return
+        val ar = context.resources.configuration.locales[0].language == "ar"
+        val page = state.today?.pages?.firstOrNull { !state.pages.has(it) }
+        val due = Store.hifz.value.due(day).size
+        if (page == null && due == 0) return
+        val review = if (due == 0) null else context.getString(R.string.review_today) + (if (ar) "، " else ", ") + context.resources.getQuantityString(R.plurals.n_parts, due, due.toString()).digits(ar)
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && android.os.Build.VERSION.SDK_INT >= 33) return
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.reminder), NotificationManager.IMPORTANCE_DEFAULT))
-        val page = part.pages.first { !state.pages.has(it) }
         val open = PendingIntent.getActivity(
             context, 2,
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://quran.4ys.org/page/$page"), context, MainActivity::class.java),
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://quran.4ys.org/" + if (page != null) "page/$page" else "learn"), context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         manager.notify(
@@ -64,8 +66,8 @@ object Reminder {
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_mark)
                 .setColor(0xFFD43A2C.toInt())
-                .setContentTitle(context.getString(R.string.todays_part))
-                .setContentText(partName(context, part.from, part.to))
+                .setContentTitle(if (page != null) context.getString(R.string.todays_part) else review)
+                .setContentText(if (page != null) listOfNotNull(partName(context, state.today!!.from, state.today.to), review).joinToString("\n") else context.getString(R.string.review_invite_text))
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .setAutoCancel(true)
