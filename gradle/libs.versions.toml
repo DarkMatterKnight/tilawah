@@ -1,0 +1,49 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.4.21"
+composeBom = "2026.12.00"
+activity = "1.13.1"
+appcompat = "1.7.1"
+core = "1.18.0"
+coil = "3.5.0"
+adhan = "0.0.7"
+glance = "1.2.0"
+lifecycle = "2.11.1"
+media3 = "1.11.2"
+navigation = "2.10.2"
+robolectric = "4.18.1"
+roborazzi = "1.85.0"
+serialization = "1.13.0"
+splash = "1.2.0"
+
+[libraries]
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+adhan = { module = "com.batoulapps.adhan:adhan2", version.ref = "adhan" }
+appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+coil = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-network = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+compose-foundation = { module = "androidx.compose.foundation:foundation" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-ui = { module = "androidx.compose.ui:ui" }
+compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+core = { module = "androidx.core:core-ktx", version.ref = "core" }
+glance = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+junit = { module = "junit:junit", version = "4.13.2" }
+lifecycle = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+media3-database = { module = "androidx.media3:media3-database", version.ref = "media3" }
+media3-datasource = { module = "androidx.media3:media3-datasource", version.ref = "media3" }
+media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
+media3-session = { module = "androidx.media3:media3-session", version.ref = "media3" }
+navigation = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+splash = { module = "androidx.core:core-splashscreen", version.ref = "splash" }
+
+[plugins]
+android = { id = "com.android.application", version.ref = "agp" }
+compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
