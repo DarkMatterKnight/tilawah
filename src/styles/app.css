@@ -361,6 +361,8 @@
     display: block;
     text-align: center;
     font-family: var(--page-font);
+    /* The fonts carry a stray rule that pushes the first two words of every page into each other. */
+    font-kerning: none;
   }
   .mushaf-part > span {
     cursor: pointer;
